@@ -113,6 +113,7 @@ internal fun ConnectScreen(state: AppState) {
         ScreenTitle("Connect", "Your devices, and where the music is")
         CompositionLocalProvider(LocalSettingHighlight provides highlight) {
             LazyColumn(state = list, contentPadding = chromePadding(24.dp)) {
+                item(key = "together") { TogetherCard(state) }
                 item(key = "switch") {
                     SettingsCardShell {
                         ConnectSwitch(on, connect) { haptics.tick(); state.setConnectEnabled(it) }
@@ -143,8 +144,8 @@ internal fun ConnectScreen(state: AppState) {
     }
 }
 
-/** Where the address card is in the tab's list: the switch, the music, the devices, the help, then it. */
-private const val ADDRESS_ITEM = 4
+/** Where the address card is in the tab's list: listening together, the switch, the music, the devices, the help, then it. */
+private const val ADDRESS_ITEM = 5
 
 /** Long enough for the list to reach the card and the card to be lit and fade. */
 private const val TAB_HIGHLIGHT_MS = 3_500L

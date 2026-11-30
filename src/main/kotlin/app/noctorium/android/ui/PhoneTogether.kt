@@ -1,0 +1,113 @@
+package app.noctorium.android.ui
+
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.noctorium.core.AppState
+import app.noctorium.together.TogetherState
+import coil.compose.AsyncImage
+
+/**
+ * Listen Together on the Connect tab: making or joining a room with other people, and, in one, its code to send
+ * them, who is there, and whose the controls are. What plays is the player's own to show.
+ */
+@Composable
+internal fun TogetherCard(state: AppState) {
+    val together by state.together.collectAsState()
+    val signedIn = state.account.collectAsState().value.signedIn
+    SettingsCardShell {
+        CardHeading(Glyph.DEVICES.image, "Listen together")
+        Line(if (signedIn || together.inRoom) together.says else "Rooms are for people with a Noctorium account. Sign in under Settings to make or join one.")
+        together.message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
+        Spacer(Modifier.height(8.dp))
+        when {
+            together.inRoom -> InTheRoom(together, state)
+            signedIn -> MakeOrJoin(together.busy, state)
+        }
+    }
+}
+
+@Composable
+private fun Line(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
+}
+
+@Composable
+private fun MakeOrJoin(busy: Boolean, state: AppState) {
+    var code by remember { mutableStateOf("") }
+    SkinnedButton(state::startRoom, enabled = !busy) { Text("Start a room") }
+    Spacer(Modifier.height(8.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(code, { code = it.take(80) }, label = { Text("Room code or link") }, singleLine = true, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
+        SkinnedButton({ state.joinRoom(code) }, enabled = !busy && code.isNotBlank()) { Text("Join") }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InTheRoom(together: TogetherState, state: AppState) {
+    val context = LocalContext.current
+    Text(together.code.orEmpty(), fontSize = 28.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    FlowRow(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        together.view?.members.orEmpty().forEach { member ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                member.avatar?.let {
+                    AsyncImage(it, null, Modifier.size(24.dp).clip(CircleShape))
+                    Spacer(Modifier.width(7.dp))
+                }
+                Text(if (member.host) "${member.name} (host)" else member.name, fontSize = 13.sp)
+            }
+        }
+    }
+    if (together.isHost) {
+        val everyone = together.view?.room?.everyone == true
+        Row(
+            Modifier.fillMaxWidth().toggleable(everyone, role = Role.Switch, onValueChange = state::setRoomForEveryone).padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Everyone can play, pause and skip", fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            Switch(everyone, onCheckedChange = null)
+        }
+    }
+    Row {
+        SkinnedButton(
+            {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, together.link)
+                runCatching { context.startActivity(Intent.createChooser(send, null)) }
+            },
+        ) { Text("Send the link") }
+        Spacer(Modifier.width(8.dp))
+        SkinnedTextButton(state::leaveRoom) { Text("Leave") }
+    }
+}

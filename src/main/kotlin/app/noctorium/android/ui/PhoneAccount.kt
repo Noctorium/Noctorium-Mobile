@@ -114,6 +114,7 @@ private fun PhoneProfileCards(state: AppState, user: NoctoriumUser, account: app
             Text("Save name")
         }
     }
+    PeopleCard(state, user, busy)
     SettingsCardShell {
         CardHeading(Glyph.LOCK.image, "Email and password")
         Text(
