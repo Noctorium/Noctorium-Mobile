@@ -163,8 +163,9 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        // NewPipe is written with records since 0.27, which are only made ready for Android at 17.
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
         // NewPipeExtractor and core both reach for java.time and java.nio.file, which on API 26 need the
         // library that comes with them backported into the APK.
         isCoreLibraryDesugaringEnabled = true
@@ -200,7 +201,7 @@ kotlin {
         // Matched to compileOptions above. The toolchain is what compiles; this is what it targets, and
         // AGP refuses the build outright when Java and Kotlin disagree rather than letting the mismatch
         // surface later as a class-version error on a device.
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -248,7 +249,7 @@ dependencies {
      * YouTube track: v0.24.6 answers every stream request with "The page needs to be reloaded", YouTube not
      * accepting that version of its HTML5 client any more.
      */
-    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:${property("newPipe")}")
     // The Noctorium engine, the listener's other choice. Built against the same NewPipe.
     implementation(files(tasks.named("fetchEngineAar")))
 
@@ -290,6 +291,16 @@ dependencies {
         testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.46.1")
         testImplementation("androidx.compose.ui:ui-test-junit4")
         testImplementation("androidx.test.ext:junit:1.2.1")
+    }
+}
+
+// NewPipeLiveTest, against the services themselves: -Plive.
+if (providers.gradleProperty("live").isPresent) {
+    // The backend writes to Android's log, which is not there off a phone.
+    android.testOptions.unitTests.isReturnDefaultValues = true
+    tasks.withType<Test>().configureEach {
+        systemProperty("noctorium.live", "true")
+        outputs.upToDateWhen { false }
     }
 }
 
