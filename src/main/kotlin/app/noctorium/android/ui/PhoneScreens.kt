@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.settings.HomeLayout
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -330,11 +331,17 @@ private fun TrackCarousel(
     preferences: NoctoriumPreferences,
 ) {
     if (tracks.isEmpty()) return
-    val width = preferences.cardSize.phoneWidth()
+    val width = if (preferences.homeLayout == HomeLayout.TILES) HOME_TILE else preferences.cardSize.phoneWidth()
     val showBadges = preferences.badgePolicy.showsFor(tracks)
     Column(Modifier.padding(top = 14.dp)) {
         ShelfHeading(title, subtitle)
         Spacer(Modifier.height(10.dp))
+        if (preferences.homeLayout == HomeLayout.COMPACT) {
+            tracks.take(HOME_LIST_MOST).forEach { track ->
+                HomeListRow(track.title, track.artistLine.ifBlank { track.provider.displayName }, { Artwork(track.artworkUrl, 46.dp, corner = 8.dp) }) { state.playFromHome(track, tracks) }
+            }
+            return@Column
+        }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -497,12 +504,21 @@ internal fun PlaylistCarousel(
     // Once each: a service that lists the same album twice would otherwise stop the row with a repeated key.
     val shown = remember(playlists) { playlists.distinctBy(Playlist::playlistKey) }
     if (shown.isEmpty()) return
-    val width = preferences.cardSize.phoneWidth()
+    val width = if (preferences.homeLayout == HomeLayout.TILES) HOME_TILE else preferences.cardSize.phoneWidth()
     // A Hybrid search's albums and artists come from several services, as a mixed shelf's songs do.
     val showBadges = preferences.badgePolicy.showsForServices(shown.map(Playlist::provider))
     Column(Modifier.padding(top = 14.dp)) {
         ShelfHeading(title, subtitle)
         Spacer(Modifier.height(10.dp))
+        if (preferences.homeLayout == HomeLayout.COMPACT) {
+            shown.take(HOME_LIST_MOST).forEach { playlist ->
+                HomeListRow(playlist.title, playlist.ownerName, { Artwork(playlist.artworkUrl, 46.dp, corner = if (isArtistPlaylist(playlist)) 23.dp else 8.dp) }) {
+                    state.openPlaylist(playlist)
+                    state.navigate(Destination.LIBRARY)
+                }
+            }
+            return@Column
+        }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.settings.VolumeStyle
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -60,7 +61,7 @@ internal fun NoctoriumTheme(
     val skin = preferences.themeSkin
     val glow = preferences.themeGlow
     // Only looked at when something takes its colour from it, so every other theme and accent decodes nothing.
-    val artwork = rememberArtworkColour(artworkUrl.takeIf { preferences.accent == AccentPreset.ARTWORK || glow?.followsArtwork == true })
+    val artwork = rememberArtworkColour(artworkUrl.takeIf { preferences.accent == AccentPreset.ARTWORK || glow?.followsArtwork == true || preferences.volumeLook.style == VolumeStyle.COVER })
     // A colour taken from the cover glides to the next song's, the accent and the light together, as on the desktop.
     // Any other change of colour -- a theme picked, an accent chosen -- is there at once, as it always was.
     val accent by easedColour(preferences.resolvedAccent(artwork), preferences.accent == AccentPreset.ARTWORK && preferences.animations)
@@ -69,6 +70,7 @@ internal fun NoctoriumTheme(
     // The secret theme's picture and streaks, under the pages with its glow.
     val shadow = preferences.theme == ThemePreset.SHADOW
     val shadowPicture = rememberShadowPicture(if (shadow) preferences.shadowPicture else "")
+    val pagePicture = rememberPagePicture(preferences.pageBackdrop)
     val chaos = preferences.theme == ThemePreset.SHADOW_CHAOS
     val chaosPicture = rememberChaosPicture(chaos)
     val shadowBackdrop = when {
@@ -103,6 +105,11 @@ internal fun NoctoriumTheme(
             LocalServiceBadgeStyle provides preferences.serviceBadgeStyle,
             LocalPageGlow provides pageGlow,
             LocalShadowBackdrop provides shadowBackdrop,
+            LocalPagePicture provides pagePicture,
+            LocalCoverColour provides artwork,
+            LocalButtonShape provides preferences.buttonShape,
+            LocalLikeIcon provides preferences.likeIcon,
+            LocalButtonOrder provides preferences.playerButtonOrder,
             content = content,
         )
     }

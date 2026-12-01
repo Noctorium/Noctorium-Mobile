@@ -31,7 +31,7 @@ class GlowThemesTest {
 
     @Test
     fun `the four Glow themes are the ones with a light, and the theme picker finds them as a family of their own`() {
-        assertEquals(listOf(ThemePreset.AFTERGLOW, ThemePreset.CINDER, ThemePreset.VELVET, ThemePreset.SMOKE), glowThemes)
+        assertEquals(listOf(ThemePreset.AFTERGLOW, ThemePreset.CINDER, ThemePreset.VELVET, ThemePreset.SMOKE, ThemePreset.AURORA, ThemePreset.EMBER, ThemePreset.LAGOON, ThemePreset.NEBULA), glowThemes)
         assertEquals(glowThemes, offeredThemes.groupBy { it.family }.getValue("Glow"))
     }
 

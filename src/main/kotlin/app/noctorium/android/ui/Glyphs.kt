@@ -1,5 +1,10 @@
 package app.noctorium.android.ui
 
+import app.noctorium.settings.LikeIcon
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.automirrored.outlined.*
@@ -160,7 +165,18 @@ internal enum class Glyph {
     /** This glyph in the set in force. */
     val image: ImageVector
         @Composable @ReadOnlyComposable
-        get() = vector(LocalIconSet.current)
+        get() = asLike(LocalLikeIcon.current) ?: vector(LocalIconSet.current)
+
+    /** The like's star or thumb in place of its heart; null for every other glyph, and for the heart itself. */
+    private fun asLike(icon: LikeIcon): ImageVector? {
+        if (icon == LikeIcon.HEART) return null
+        val star = icon == LikeIcon.STAR
+        return when (this) {
+            FAVORITE -> if (star) Icons.Filled.Star else Icons.Filled.ThumbUp
+            FAVORITE_BORDER -> if (star) Icons.Outlined.StarBorder else Icons.Outlined.ThumbUp
+            else -> null
+        }
+    }
 
     /** Exactly the icon the phone has always drawn for it. */
     private fun standard(): ImageVector = when (this) {

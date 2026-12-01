@@ -66,8 +66,13 @@ internal fun VisualiserDrawing(style: VisualiserStyle, levels: VisualiserLevels,
         when (style) {
             VisualiserStyle.BARS -> drawBars(levels, skin, accent, faint, win98)
             VisualiserStyle.LEVEL_METER -> drawMeter(levels, skin, accent, faint, win98)
+            VisualiserStyle.WAVE -> drawSoundWave(levels.bars, accent)
+            VisualiserStyle.MIRROR -> drawSoundMirror(levels.bars, accent, faint)
+            VisualiserStyle.DOTS -> drawSoundDots(levels.bars, accent, faint)
+            VisualiserStyle.RING -> drawSoundRing(levels.bars, accent, faint)
             VisualiserStyle.OFF -> Unit
         }
+        levels.touch()
     }
 }
 

@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.settings.ButtonShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -405,19 +406,24 @@ private fun NowPlayingToolbar(screen: NowPlaying) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        if (showsPlayerButton(hidden, PlayerButton.DEVICES, inUse = connect.target != null)) {
-            DevicesButton(screen.state, screen.haptics, screen.openConnect)
-        }
-        if (showsPlayerButton(hidden, PlayerButton.SLEEP_TIMER, inUse = sleepTimer != null)) {
-            SleepTimerButton(screen.state, screen.haptics)
-        }
-        if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
-            IconButton(screen.toggleLyrics) {
-                Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        ToolsInOrder(TOP_TOOLS) { button ->
+            when (button) {
+                PlayerButton.DEVICES -> if (showsPlayerButton(hidden, PlayerButton.DEVICES, inUse = connect.target != null)) {
+                    DevicesButton(screen.state, screen.haptics, screen.openConnect)
+                }
+                PlayerButton.SPEED -> Unit
+                PlayerButton.SLEEP_TIMER -> if (showsPlayerButton(hidden, PlayerButton.SLEEP_TIMER, inUse = sleepTimer != null)) {
+                    SleepTimerButton(screen.state, screen.haptics)
+                }
+                PlayerButton.LYRICS -> if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
+                    IconButton(screen.toggleLyrics) {
+                        Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                else -> if (showsPlayerButton(hidden, PlayerButton.QUEUE)) {
+                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, "Queue") }
+                }
             }
-        }
-        if (showsPlayerButton(hidden, PlayerButton.QUEUE)) {
-            IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, "Queue") }
         }
     }
 }
@@ -592,20 +598,24 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
             fontSize = 12.sp,
         )
         Spacer(Modifier.weight(1f))
-        if (showsPlayerButton(hidden, PlayerButton.DEVICES, inUse = connect.target != null)) {
-            DevicesButton(screen.state, screen.haptics, screen.openConnect)
-        }
-        if (speedOnTop) SpeedButtonFor(screen)
-        if (showsPlayerButton(hidden, PlayerButton.SLEEP_TIMER, inUse = sleepTimer != null)) {
-            SleepTimerButton(screen.state, screen.haptics)
-        }
-        if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
-            IconButton(screen.toggleLyrics) {
-                Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        ToolsInOrder(TOP_TOOLS) { button ->
+            when (button) {
+                PlayerButton.DEVICES -> if (showsPlayerButton(hidden, PlayerButton.DEVICES, inUse = connect.target != null)) {
+                    DevicesButton(screen.state, screen.haptics, screen.openConnect)
+                }
+                PlayerButton.SPEED -> if (speedOnTop) SpeedButtonFor(screen)
+                PlayerButton.SLEEP_TIMER -> if (showsPlayerButton(hidden, PlayerButton.SLEEP_TIMER, inUse = sleepTimer != null)) {
+                    SleepTimerButton(screen.state, screen.haptics)
+                }
+                PlayerButton.LYRICS -> if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
+                    IconButton(screen.toggleLyrics) {
+                        Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                else -> if (queueButton && showsPlayerButton(hidden, PlayerButton.QUEUE)) {
+                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, "Queue") }
+                }
             }
-        }
-        if (queueButton && showsPlayerButton(hidden, PlayerButton.QUEUE)) {
-            IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, "Queue") }
         }
     }
 }
@@ -723,7 +733,7 @@ internal fun TransportRow(screen: NowPlaying) {
             Spacer(Modifier.size(48.dp))
         }
         IconButton(state::previous) { Icon(Glyph.SKIP_PREVIOUS.image, "Previous", Modifier.size(34.dp)) }
-        PlayPauseButton(screen.playback, state, size = 44.dp)
+        ShapedPlay { PlayPauseButton(screen.playback, state, size = if (LocalButtonShape.current == ButtonShape.SQUARE) 38.dp else 44.dp) }
         // Stop, once it has been asked for: beside play, which it is the other half of.
         if (showsPlayerButton(hidden, PlayerButton.STOP, shown = screen.shown)) StopButton(state, size = 30.dp)
         IconButton(state::next, enabled = queue.hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next", Modifier.size(34.dp)) }
@@ -742,6 +752,15 @@ internal fun TransportRow(screen: NowPlaying) {
         } else {
             Spacer(Modifier.size(48.dp))
         }
+    }
+}
+
+/** Play on a square of the accent, for whoever asked for one; as it always was otherwise. */
+@Composable
+private fun ShapedPlay(play: @Composable () -> Unit) {
+    if (LocalButtonShape.current != ButtonShape.SQUARE) return play()
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+        Box(Modifier.padding(6.dp)) { play() }
     }
 }
 

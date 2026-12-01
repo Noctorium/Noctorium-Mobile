@@ -982,7 +982,11 @@ private fun SpotlightBar(track: Track, playback: PlaybackState, state: AppState,
             }
         }
         Spacer(Modifier.width(6.dp))
-        FilledIconButton(state::togglePlayback, Modifier.size(48.dp)) {
+        FilledIconButton(
+            state::togglePlayback,
+            Modifier.size(48.dp),
+            shape = if (LocalButtonShape.current == app.noctorium.settings.ButtonShape.SQUARE) RoundedCornerShape(14.dp) else androidx.compose.material3.IconButtonDefaults.filledShape,
+        ) {
             when {
                 playback.status == PlaybackStatus.RESOLVING ->
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)

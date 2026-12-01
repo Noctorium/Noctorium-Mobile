@@ -1,5 +1,9 @@
 package app.noctorium.android.ui
 
+import app.noctorium.settings.VolumeStyle
+import app.noctorium.settings.VolumeShape
+import app.noctorium.settings.VolumeOpens
+import app.noctorium.settings.VolumeLook
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,18 +69,27 @@ internal fun VolumeButton(
     var open by remember { mutableStateOf(false) }
     val boost = shownBoost(settings, playback)
     val lit = playback.isMuted || boost != null
+    val look = settings.preferences.volumeLook
+    val inline = look.opens == VolumeOpens.INLINE && !flat
     val icon = when {
         playback.isMuted || playback.volume <= 0f -> Glyph.VOLUME_OFF.image
         playback.volume < .5f -> Glyph.VOLUME_DOWN.image
         else -> Glyph.VOLUME_UP.image
     }
-    Box(modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    if (inline) {
+        val colours = volumeColours(look, settings.preferences)
+        androidx.compose.runtime.CompositionLocalProvider(LocalVolumeInk provides androidx.compose.ui.graphics.Color(colours.text)) {
+            VolumeFace(look.copy(shape = if (look.shape == VolumeShape.PILL || look.shape == VolumeShape.STEPS) look.shape else VolumeShape.CARD), colours, playback.volume, playback.isMuted, state::setVolume, Modifier.width(92.dp).height(28.dp))
+        }
+    }
+    Box {
         if (flat) {
             FlatButton(volumeDescription(playback, boost), lit = lit, enabled = true, onClick = { open = true }) { ink ->
                 Icon(icon, null, Modifier.size(size), tint = ink)
             }
         } else {
-            IconButton({ open = true }, Modifier.semantics { contentDescription = volumeDescription(playback, boost) }) {
+            IconButton({ if (inline && boost == null) state.toggleMute() else open = true }, Modifier.semantics { contentDescription = volumeDescription(playback, boost) }) {
                 Icon(
                     icon,
                     null,
@@ -87,11 +100,29 @@ internal fun VolumeButton(
         }
         // Over the button rather than in it, which would cut it to its circle; taps go through to the button.
         if (boost != null) BoostMark(boost, Modifier.align(Alignment.BottomEnd).offset(x = (-1).dp, y = (-5).dp))
-        SkinnedDropdownMenu(open, { open = false }) {
-            Column(Modifier.width(272.dp).padding(horizontal = 14.dp, vertical = 10.dp)) {
-                VolumeControls(playback, state, settings)
+        val panel: @Composable () -> Unit = {
+            VolumeFrame(look, volumeColours(look, settings.preferences)) {
+                Column(
+                    Modifier.width(272.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalAlignment = if (look.shape == VolumeShape.VERTICAL || look.shape == VolumeShape.DIAL) Alignment.CenterHorizontally else Alignment.Start,
+                ) {
+                    VolumeControls(playback, state, settings, look)
+                }
             }
         }
+        if (look.style == VolumeStyle.THEME) {
+            SkinnedDropdownMenu(open, { open = false }) { panel() }
+        } else {
+            // Its own style rather than the menu's, whatever the theme is.
+            androidx.compose.material3.DropdownMenu(
+                open, { open = false },
+                shape = RoundedCornerShape(volumeCorner(look.style)),
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+            ) { panel() }
+        }
+    }
     }
 }
 
@@ -136,43 +167,76 @@ private fun BoostMark(percent: Int, modifier: Modifier = Modifier) {
 
 /** The volume, mute and the booster: the volume button's popover, and its card in Settings. */
 @Composable
-internal fun VolumeControls(playback: PlaybackState, state: AppState, settings: SettingsState) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Volume", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-        Text(
-            "${(playback.volume * 100).roundToInt()}%",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
+internal fun VolumeControls(playback: PlaybackState, state: AppState, settings: SettingsState, look: VolumeLook = VolumeLook()) {
+    if (look.shape != VolumeShape.NUMBER) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Volume", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            if (look.percentage && look.shape != VolumeShape.DIAL) {
+                Text(
+                    "${(playback.volume * 100).roundToInt()}%",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
     }
-    SkinnedSlider(
-        value = playback.volume.coerceIn(0f, 1f),
-        onValueChange = state::setVolume,
-        valueRange = 0f..1f,
-    )
+    if (look.shape == VolumeShape.CARD && look.style == VolumeStyle.THEME) {
+        SkinnedSlider(
+            value = playback.volume.coerceIn(0f, 1f),
+            onValueChange = state::setVolume,
+            valueRange = 0f..1f,
+        )
+    } else {
+        Spacer(Modifier.height(6.dp))
+        VolumeFace(look, volumeColours(look, settings.preferences), playback.volume, playback.isMuted, state::setVolume)
+        Spacer(Modifier.height(8.dp))
+    }
+    if (look.quickLevels) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            VolumeLook.QUICK_LEVELS.forEach { level ->
+                SkinnedFilterChip(
+                    selected = !playback.isMuted && (playback.volume * 100).roundToInt() == level,
+                    onClick = { state.setVolume(level / 100f) },
+                    label = { Text("$level%", fontSize = 11.sp, maxLines = 1) },
+                )
+            }
+        }
+    }
     val level = settings.preferences.volumeBoostPercent
     val available = boostAvailable(settings, playback)
     val on = VolumeBoost.isOn(level) && available
     // Taller than the same two chips on the desktop. Thirty density-independent pixels is a comfortable click
     // and an awkward tap; this is what a thumb wants.
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        SkinnedFilterChip(
-            selected = playback.isMuted,
-            onClick = state::toggleMute,
-            label = { Text(if (playback.isMuted) "Muted" else "Mute", fontSize = 12.sp) },
-            modifier = Modifier.height(38.dp),
-        )
-        SkinnedFilterChip(
-            selected = on,
-            onClick = state::toggleVolumeBoost,
-            enabled = available,
-            label = { Text(if (on) "Boost ${VolumeBoost.timesLabel(level)}" else "Boost", fontSize = 12.sp) },
-            leadingIcon = { Icon(Glyph.BOLT.image, null, Modifier.size(16.dp)) },
-            modifier = Modifier.height(38.dp),
-        )
+        if (look.showsMute(playback.isMuted)) {
+            SkinnedFilterChip(
+                selected = playback.isMuted,
+                onClick = state::toggleMute,
+                label = { Text(if (playback.isMuted) "Muted" else "Mute", fontSize = 12.sp) },
+                modifier = Modifier.height(38.dp),
+            )
+        }
+        if (look.showsBoost(on)) {
+            SkinnedFilterChip(
+                selected = on,
+                onClick = state::toggleVolumeBoost,
+                enabled = available,
+                label = { Text(if (on) "Boost ${VolumeBoost.timesLabel(level)}" else "Boost", fontSize = 12.sp) },
+                leadingIcon = { Icon(Glyph.BOLT.image, null, Modifier.size(16.dp)) },
+                modifier = Modifier.height(38.dp),
+            )
+        }
     }
-    BoosterLevel(level, available, state)
+    if (look.showsBoost(on)) BoosterLevel(level, available, state)
+    if (look.speed) {
+        val speed = settings.preferences.playbackSpeed
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            listOf(.75f, 1f, 1.25f, 1.5f).forEach { step ->
+                SkinnedFilterChip(selected = speed == step, onClick = { state.setPlaybackSpeed(step) }, label = { Text("${step.toString().removeSuffix(".0")}×", fontSize = 11.sp, maxLines = 1) })
+            }
+        }
+    }
 }
 
 /**

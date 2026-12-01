@@ -513,13 +513,19 @@ private fun pageCards(
     )
     SettingsPage.THEME -> listOf(
         "theme" to { ThemeCard(settings, state) },
+        "looks" to { WholeLooksCard(settings, state) },
+        "day-and-night" to { DayAndNightCard(settings, state) },
+        "own-themes" to { OwnThemesCard(settings, state) },
         "colour" to { ColourCard(settings, state) },
+        "page-picture" to { PagePictureCard(settings, state) },
     )
     SettingsPage.TEXT_AND_LAYOUT -> listOf("text" to { TextAndLayoutCard(settings, state) })
     SettingsPage.HOME_LOOK -> listOf("home" to { HomeLookCard(settings, state) })
     SettingsPage.PLAYER_BAR -> listOf(
         "player-bar" to { PlayerBarCard(settings, state) },
         "player-buttons" to { PlayerButtonsCard(settings, state) },
+        "volume-look" to { VolumeLookCard(settings, state) },
+        "button-looks" to { ButtonLookCard(settings, state) },
     )
     SettingsPage.NOW_PLAYING -> listOf(
         "now-playing" to { NowPlayingLookCard(settings, state) },

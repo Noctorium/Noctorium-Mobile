@@ -122,6 +122,7 @@ class MainActivity : ComponentActivity() {
             // The cover the player shows -- another device's, while this phone is its remote -- for the colour taken
             // from it by "Match the artwork" and by Afterglow.
             NoctoriumTheme(settings.preferences, equalizerAvailable, artworkUrl = state.playerPlayback().track?.artworkUrl) {
+                app.noctorium.android.ui.FollowSystemTheme(state)
                 NoctoriumPhone(state)
             }
         }

@@ -167,7 +167,7 @@ internal fun ShadowPictureCard(picture: String, state: AppState) {
 }
 
 /** Up to [limit] bytes of this stream: enough to tell a picture that is too big from one that is not. */
-private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
+internal fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
     val out = java.io.ByteArrayOutputStream()
     val buffer = ByteArray(64 * 1024)
     while (out.size() < limit) {

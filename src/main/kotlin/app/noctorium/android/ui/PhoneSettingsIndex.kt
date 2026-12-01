@@ -156,6 +156,20 @@ internal object SettingIds {
     const val LYRICS_SIZE = "lyrics-size"
     const val LYRICS_ALIGNMENT = "lyrics-alignment"
     const val LYRICS_DIM = "lyrics-dim"
+    const val LYRICS_FONT = "lyrics-font"
+    const val LYRICS_SPACING = "lyrics-spacing"
+    const val LYRICS_HIGHLIGHT = "lyrics-highlight"
+    const val VOLUME_SHAPE = "volume-shape"
+    const val VOLUME_STYLE = "volume-style"
+    const val VOLUME_OPENS = "volume-opens"
+    const val VOLUME_PARTS = "volume-parts"
+    const val LIKE_ICON = "like-icon"
+    const val BUTTON_SHAPE = "button-shape"
+    const val BUTTON_ORDER = "button-order"
+    const val DAY_AND_NIGHT = "day-and-night"
+    const val OWN_THEMES = "own-themes"
+    const val PAGE_PICTURE = "page-picture"
+    const val LOOKS = "looks"
     const val LAST_FM = "lastfm"
     const val LIBRE_FM = "librefm"
     const val LISTENBRAINZ = "listenbrainz"
@@ -275,8 +289,92 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         stores = listOf("font"),
     ),
     PhoneSetting(
+        SettingIds.LOOKS, "Looks", SettingsPage.THEME, "looks",
+        "The theme, bars, seek bar, font, volume and lyrics together, in one tap; and your own, kept, exported and imported.",
+        listOf("presets", "whole look", "skin", "export look", "import look", "undo look"),
+        stores = listOf("savedLooks"),
+    ),
+    PhoneSetting(
+        SettingIds.DAY_AND_NIGHT, "Day and night", SettingsPage.THEME, "day-and-night",
+        "One look by day and another by night: with the phone's own, or by the clock.",
+        listOf("automatic", "schedule", "follow system", "sunset"),
+        stores = listOf("dayAndNight"),
+    ),
+    PhoneSetting(
+        SettingIds.OWN_THEMES, "Your own colours", SettingsPage.THEME, "own-themes",
+        "Keep colours of your own by name, and send them as a short code.",
+        listOf("share colours", "theme code", "paste code", "saved themes"),
+        stores = listOf("savedThemes"),
+    ),
+    PhoneSetting(
+        SettingIds.PAGE_PICTURE, "Picture behind the pages", SettingsPage.THEME, "page-picture",
+        "Your own picture behind the pages, with blur and darkness.",
+        listOf("wallpaper", "photo", "image behind", "background picture"),
+        stores = listOf("pageBackdrop"),
+    ),
+    PhoneSetting(
+        SettingIds.VOLUME_SHAPE, "Shape of the volume", SettingsPage.PLAYER_BAR, "volume-look",
+        "A card, a tall slider, a dial, steps, a pill or a big number.",
+        listOf("pop-out", "knob", "vertical slider", "dial", "popup"),
+        stores = listOf("volumeLook"),
+    ),
+    PhoneSetting(
+        SettingIds.VOLUME_STYLE, "Look of the volume", SettingsPage.PLAYER_BAR, "volume-look",
+        "Liquid glass, neon, retro, studio, paper, the cover's colours or a terminal.",
+        listOf("glass volume", "neon volume"),
+        stores = listOf("volumeLook"),
+    ),
+    PhoneSetting(
+        SettingIds.VOLUME_OPENS, "How the volume opens", SettingsPage.PLAYER_BAR, "volume-look",
+        "On a tap, or always beside its button.",
+        listOf("inline volume"),
+        stores = listOf("volumeLook"),
+    ),
+    PhoneSetting(
+        SettingIds.VOLUME_PARTS, "What is in the volume", SettingsPage.PLAYER_BAR, "volume-look",
+        "The percentage, mute, speed and quick levels, and how far a step goes.",
+        listOf("quick levels", "mute button", "volume step"),
+        stores = listOf("volumeLook"),
+    ),
+    PhoneSetting(
+        SettingIds.LIKE_ICON, "Like icon", SettingsPage.PLAYER_BAR, "button-looks",
+        "A heart, a star or a thumb.",
+        listOf("heart", "star", "thumb", "favourite icon"),
+        stores = listOf("likeIcon"),
+    ),
+    PhoneSetting(
+        SettingIds.BUTTON_SHAPE, "Play button's shape", SettingsPage.PLAYER_BAR, "button-looks",
+        "Round, square or plain.",
+        listOf("round button", "square button"),
+        stores = listOf("buttonShape"),
+    ),
+    PhoneSetting(
+        SettingIds.BUTTON_ORDER, "Order of the buttons", SettingsPage.PLAYER_BAR, "button-looks",
+        "Which of the now playing screen's buttons comes first.",
+        listOf("rearrange", "reorder", "move buttons"),
+        stores = listOf("playerButtonOrder"),
+    ),
+    PhoneSetting(
+        SettingIds.LYRICS_FONT, "Lyrics typeface", SettingsPage.LYRICS, "lyrics-look",
+        "The lyrics in letters of their own.",
+        listOf("lyrics font"),
+        stores = listOf("lyrics"),
+    ),
+    PhoneSetting(
+        SettingIds.LYRICS_SPACING, "Lyrics line spacing", SettingsPage.LYRICS, "lyrics-look",
+        "How wide apart the lines are.",
+        listOf("gap between lines"),
+        stores = listOf("lyrics"),
+    ),
+    PhoneSetting(
+        SettingIds.LYRICS_HIGHLIGHT, "The line being sung", SettingsPage.LYRICS, "lyrics-look",
+        "In colour, on a pill or a size up, with a light round it or not.",
+        listOf("karaoke", "highlight", "active line", "lyrics glow"),
+        stores = listOf("lyrics"),
+    ),
+    PhoneSetting(
         SettingIds.HOME_LAYOUT, "Home layout", SettingsPage.TEXT_AND_LAYOUT, "text",
-        "How Home is laid out: Classic, with more layouts to come.",
+        "How Home is laid out: cards, short lists or big tiles.",
         listOf("home style", "home design", "layouts", "home page look"),
         stores = listOf("homeLayout"),
     ),
@@ -803,6 +901,8 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
  * holds to that, so a setting added to Base is not quietly left out of the phone's search.
  */
 internal val NOT_PHONE_SETTINGS: Map<String, String> = mapOf(
+    "lookBefore" to "Not a setting: how things were before the last look, for its Undo.",
+    "themeBefore" to "Not a setting: whether themes followed the day before the last look, for its Undo.",
     "shadowPicture" to "A secret, kept out of search: only the code in Experimental shows it.",
     "setupDone" to "Not a setting: whether the first-time setup has been finished or skipped, which it sets itself.",
     "playerBarStyle" to "The desktop's player bar; the phone's is phone.playerBarStyle.",

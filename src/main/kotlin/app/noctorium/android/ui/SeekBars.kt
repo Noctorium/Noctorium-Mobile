@@ -381,6 +381,10 @@ internal fun DrawScope.drawSeekBar(
         }
 
         ProgressBarStyle.SLIDER -> drawSlider(fraction, showHead, track, filled, face, skin, win98)
+        ProgressBarStyle.GRADIENT -> drawGradientSeek(size.width * fraction.coerceIn(0f, 1f), size.height / 2f, showHead, track, filled)
+        ProgressBarStyle.DOTTED -> drawDottedSeek(size.width * fraction.coerceIn(0f, 1f), size.height / 2f, showHead, track, filled)
+        ProgressBarStyle.THICK -> drawThickSeek(size.width * fraction.coerceIn(0f, 1f), size.height / 2f, showHead, track, filled, face)
+        ProgressBarStyle.CASSETTE -> drawCassetteSeek(fraction, size.height / 2f, showHead, track, filled, face)
     }
 }
 

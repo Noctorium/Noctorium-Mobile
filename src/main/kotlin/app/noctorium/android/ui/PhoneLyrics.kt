@@ -1,5 +1,12 @@
 package app.noctorium.android.ui
 
+import app.noctorium.settings.LyricsSpacing
+import app.noctorium.settings.LyricsHighlight
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.DragInteraction
@@ -328,7 +335,7 @@ internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: Lyr
         label = "lyric-colour",
     )
     val scale by animateFloatAsState(
-        if (active || !synced || !dim) 1f else .8f,
+        (if (active || !synced || !dim) 1f else .8f) * if (!active && look.highlight == LyricsHighlight.LARGER) .86f else 1f,
         motionSpec(MotionTiming.STANDARD),
         label = "lyric-scale",
     )
@@ -342,8 +349,11 @@ internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: Lyr
         // "As laid out" is centred on a phone, which is how the lyrics here have always been set.
         textAlign = if (start) TextAlign.Start else TextAlign.Center,
         lineHeight = 30.sp * look.size.scale,
+        fontFamily = look.font?.let { noctoriumTypography(it).bodyMedium.fontFamily },
+        style = if (active && look.glow) LocalTextStyle.current.copy(shadow = Shadow(MaterialTheme.colorScheme.primary.copy(alpha = .75f), Offset.Zero, 24f)) else LocalTextStyle.current,
         modifier = modifier
             .fillMaxWidth()
+            .then(if (active && look.highlight == LyricsHighlight.PILL) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = .18f), RoundedCornerShape(16.dp)) else Modifier)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -351,6 +361,6 @@ internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: Lyr
                 // pull every line not being sung away from the margin the others are lined up on.
                 if (start) transformOrigin = TransformOrigin(if (rightToLeft) 1f else 0f, .5f)
             }
-            .padding(vertical = 6.dp, horizontal = 4.dp),
+            .padding(vertical = 6.dp * look.spacing.scale * if (look.spacing == LyricsSpacing.WIDE) 1.5f else 1f, horizontal = 4.dp),
     )
 }

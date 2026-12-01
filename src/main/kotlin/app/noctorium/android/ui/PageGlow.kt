@@ -79,12 +79,15 @@ internal fun glowBrush(glow: ThemeGlow, shape: GlowShape, colour: Color, page: S
  */
 @Composable
 internal fun Modifier.pageGlow(): Modifier {
-    val glow = LocalPageGlow.current ?: return this
+    val glow = LocalPageGlow.current
+    val picture = LocalPagePicture.current
+    if (glow == null && picture == null) return this
+    val page = androidx.compose.material3.MaterialTheme.colorScheme.background
     val shadow = LocalShadowBackdrop.current
     return drawWithCache {
-        val colour = glow.colour
-        val brushes = glow.glow.placement.shapes.map { glowBrush(glow.glow, it, colour, size) }
+        val brushes = glow?.let { lit -> val colour = lit.colour; lit.glow.placement.shapes.map { glowBrush(lit.glow, it, colour, size) } }.orEmpty()
         onDrawBehind {
+            picture?.let { drawPagePicture(it, page) }
             brushes.forEach { drawRect(it) }
             shadow?.let { drawShadowBackdrop(it, size) }
         }

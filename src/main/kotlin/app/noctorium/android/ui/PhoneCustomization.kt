@@ -1,5 +1,7 @@
 package app.noctorium.android.ui
 
+import app.noctorium.settings.LyricsSpacing
+import app.noctorium.settings.LyricsHighlight
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -387,7 +389,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
                 }
             }
             Text(
-                preferences.homeLayout.description + " More layouts are on their way.",
+                preferences.homeLayout.description,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 10.dp),
@@ -869,6 +871,28 @@ internal fun LyricsLookCard(settings: SettingsState, state: AppState) {
                 "So the eye finds the one being sung. Off sets every line at full strength, with that one in the accent.",
                 look.dimOtherLines,
             ) { dim -> state.updateLyricsLook { copy(dimOtherLines = dim) } }
+        }
+        SettingAnchor(SettingIds.LYRICS_FONT) {
+            ChoiceRow("Typeface") {
+                (listOf<FontChoice?>(null) + FontChoice.entries).forEach { font ->
+                    SkinnedFilterChip(selected = look.font == font, onClick = { state.updateLyricsLook { copy(font = font) } }, label = { Text(font?.displayName ?: "As everywhere", fontSize = 11.sp) })
+                }
+            }
+        }
+        SettingAnchor(SettingIds.LYRICS_SPACING) {
+            ChoiceRow("Line spacing") {
+                LyricsSpacing.entries.forEach { spacing ->
+                    SkinnedFilterChip(selected = look.spacing == spacing, onClick = { state.updateLyricsLook { copy(spacing = spacing) } }, label = { Text(spacing.displayName, fontSize = 11.sp) })
+                }
+            }
+        }
+        SettingAnchor(SettingIds.LYRICS_HIGHLIGHT) {
+            ChoiceRow("The line being sung") {
+                LyricsHighlight.entries.forEach { highlight ->
+                    SkinnedFilterChip(selected = look.highlight == highlight, onClick = { state.updateLyricsLook { copy(highlight = highlight) } }, label = { Text(highlight.displayName, fontSize = 11.sp) })
+                }
+            }
+            Toggle("Light round it", "A soft light round the line being sung.", look.glow) { on -> state.updateLyricsLook { copy(glow = on) } }
         }
     }
 }
