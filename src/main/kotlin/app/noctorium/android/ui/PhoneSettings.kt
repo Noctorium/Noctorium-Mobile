@@ -948,15 +948,14 @@ private fun SoundCloudProfileField(saved: String, state: AppState) = SettingAnch
 }
 
 /**
- * Spotify, through Noctorium's own Spotify app: two sign-ins, one for any account and one for Premium.
+ * Spotify, through a Spotify app of the listener's own: two sign-ins, one for any account and one for Premium.
  *
  * Any account brings its playlists, liked songs and search here, with hearts that save to Liked Songs and
  * two rows on Home, and its songs play matched to the same recordings on YouTube Music. The Premium sign-in
  * also lets Noctorium tell the account's own Spotify app what to play -- which is the only way Spotify's
  * audio is ever heard here, since nothing but Spotify decodes it.
  *
- * A Spotify app of the listener's own is still offered, folded away, for somebody who would rather sign in
- * through that. The desktop and the phone use the same redirect address, so one registration serves both.
+ * That app is given here, and its card is open until there is one. The desktop and the phone use the same redirect address, so one registration serves both.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -966,7 +965,7 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
     var clientId by remember(settings.preferences.spotifyClientId) {
         mutableStateOf(settings.preferences.spotifyClientId)
     }
-    var ownAppOpen by remember { mutableStateOf(settings.preferences.spotifyClientId.isNotBlank()) }
+    var ownAppOpen by remember(spotify.configured) { mutableStateOf(spotify.ownApp || !spotify.configured) }
     // Not while a Client ID is typed and not yet in use: that sign-in would go through the app being left.
     val canConnect = !spotify.connecting && clientId == settings.preferences.spotifyClientId
     val who = spotify.accountName.takeIf(String::isNotBlank)?.let { " as $it" }.orEmpty()
@@ -1039,7 +1038,7 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
                 Text("Use your own Spotify app", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 // Said folded as well as open: it is the reason a Spotify app answers nothing at all.
                 Text(
-                    (if (spotify.ownApp) "In use." else "Optional.") +
+                    (if (spotify.ownApp) "In use." else if (spotify.configured) "Optional." else "Needed to sign in.") +
                         " In development mode, the Spotify app's owner needs Premium.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
@@ -1087,7 +1086,7 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
                     enabled = clientId.isNotBlank() && clientId != settings.preferences.spotifyClientId,
                 ) { Icon(Glyph.SAVE.image, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Use this app") }
                 if (spotify.ownApp) {
-                    SkinnedOutlinedButton({ clientId = ""; state.setSpotifyClientId("") }) { Text("Use Noctorium's") }
+                    SkinnedOutlinedButton({ clientId = ""; state.setSpotifyClientId("") }) { Text("Remove") }
                 }
             }
         }

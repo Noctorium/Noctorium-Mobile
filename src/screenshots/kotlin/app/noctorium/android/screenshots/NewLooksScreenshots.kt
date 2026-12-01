@@ -283,7 +283,7 @@ private fun boosterLooks(): List<Look> = KINDS.map { (kind, preferences) ->
     // A song playing in Spotify's own app: the booster says it cannot reach it, rather than offering a slider.
     Look(
         "new-booster-spotify-night",
-        NoctoriumPreferences(volumeBoostPercent = 400, spotifyCanPlay = true, spotifyPlayback = SpotifyPlayback.ON_SPOTIFY),
+        NoctoriumPreferences(volumeBoostPercent = 400, spotifyClientId = "0123456789abcdef0123456789abcdef", spotifyCanPlay = true, spotifyPlayback = SpotifyPlayback.ON_SPOTIFY),
         playing = { Still.spotifyPlaying },
         prepare = { it.waitUntil { settings.value.spotify.playsOnSpotify } },
         act = openVolume,

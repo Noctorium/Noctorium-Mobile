@@ -443,7 +443,8 @@ internal fun tidalSummary(tidal: TidalConnectionState): String = when {
     tidal.connected && tidal.accountName.isNotBlank() -> "Signed in as ${tidal.accountName}"
     tidal.connected -> "Signed in"
     tidal.readsCatalogue -> "Search works; connect for your collection"
-    else -> "Your Tidal app is set; connect to sign in"
+    tidal.ownApp -> "Your Tidal app is set; connect to sign in"
+    else -> "Not connected"
 }
 
 /**

@@ -509,6 +509,7 @@ class PhoneServiceRulesTest {
         assertEquals("Signed in as Odile", tidalSummary(TidalConnectionState(configured = true, connected = true, accountName = "Odile")))
         assertEquals("Signed in", tidalSummary(TidalConnectionState(configured = true, connected = true)))
         assertEquals("Search works; connect for your collection", tidalSummary(TidalConnectionState(configured = true, readsCatalogue = true)))
+        assertEquals("Not connected", tidalSummary(TidalConnectionState(configured = true)))
         assertTrue(tidalSummary(TidalConnectionState(configured = true, ownApp = true)).contains("connect"))
     }
 

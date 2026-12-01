@@ -314,18 +314,18 @@ internal fun TidalCard(settings: SettingsState, state: AppState) {
 }
 
 /**
- * The Tidal app Noctorium signs in through: one the listener registers at developer.tidal.com, with this phone's
+ * A Tidal app to sign in through instead of Noctorium's: one the listener registers at developer.tidal.com, with this phone's
  * redirect address among its redirect URIs, and its client id here -- and its secret too, if Tidal is to be searched
  * without signing in.
  *
- * Open until there is one, since nothing works without it, and folded away once there is. Both are kept in the
+ * Folded away unless there is no app at all, since nothing works without one. Both are kept in the
  * credential store and never read back, so the fields start empty and the heading says whether one is in use.
  */
 @Composable
 internal fun TidalAppCard(settings: SettingsState, state: AppState) {
     val tidal = settings.tidal
     val focus = LocalFocusManager.current
-    var open by remember { mutableStateOf(!tidal.ownApp) }
+    var open by remember(tidal.configured) { mutableStateOf(!tidal.configured) }
     var clientId by remember { mutableStateOf("") }
     var secret by remember { mutableStateOf("") }
 

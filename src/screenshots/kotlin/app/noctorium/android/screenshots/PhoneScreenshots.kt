@@ -669,7 +669,7 @@ class PhoneScreenshots {
     }
 
     /** Spotify songs set to play on Spotify, which a Premium sign-in allows. */
-    private fun onSpotify() = NoctoriumPreferences(spotifyCanPlay = true, spotifyPlayback = SpotifyPlayback.ON_SPOTIFY)
+    private fun onSpotify() = NoctoriumPreferences(spotifyClientId = "0123456789abcdef0123456789abcdef", spotifyCanPlay = true, spotifyPlayback = SpotifyPlayback.ON_SPOTIFY)
 
     /** Core says where Spotify songs play a moment after it starts; the picture waits for it. */
     private fun untilOnSpotify(state: AppState) = state.waitUntil { settings.value.spotify.playsOnSpotify }
