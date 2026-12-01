@@ -195,6 +195,15 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
             )
         }
 
+        SettingAnchor(SettingIds.NOCTORIUM_ENGINE) {
+            Toggle(
+                "Noctorium engine",
+                "Finds YouTube and SoundCloud songs and their audio faster. New, so off to begin with: the original engine is used while it is off, and for anything this one cannot find.",
+                preferences.noctoriumEngine,
+                onChange = state::setNoctoriumEngine,
+            )
+        }
+
         SettingAnchor(SettingIds.SLEEP_FADE) {
             OptionRow("A sleep timer fades out over") {
                 sleepFadeChoices(preferences.sleepFadeSeconds).forEach { seconds ->

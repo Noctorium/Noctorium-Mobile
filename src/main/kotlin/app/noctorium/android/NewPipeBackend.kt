@@ -13,6 +13,7 @@ import app.noctorium.domain.ProviderType
 import app.noctorium.domain.Track
 import app.noctorium.social.secretOf
 import app.noctorium.playback.BackendException
+import app.noctorium.playback.EngineChoice
 import app.noctorium.playback.MusicBackend
 import app.noctorium.playback.ServiceStreams
 import app.noctorium.settings.CookieSource
@@ -82,6 +83,7 @@ class NewPipeBackend(
      * than the failure itself says. See `Context.describeNetworkProblem`.
      */
     private val networkProblem: () -> String? = { null },
+    private val engine: EngineChoice = EngineChoice(),
 ) : MusicBackend {
 
     /**
@@ -164,6 +166,7 @@ class NewPipeBackend(
         withContext(Dispatchers.IO) {
             require(query.isNotBlank()) { "Search query cannot be blank" }
             val service = serviceFor(provider) ?: return@withContext emptyList()
+            engine.search(provider, query, limit)?.let { return@withContext it }
             val info = attempt("search $provider") {
                 SearchInfo.getInfo(service, service.searchQHFactory.fromQuery(query, songFilter(provider), ""))
             }
@@ -232,7 +235,8 @@ class NewPipeBackend(
             ?: if (complete) {
                 return track
             } else {
-                runCatching { resolveAudio(track.sourceUrl) }
+                // The engine finds the audio without the page, which is what has the facts.
+                runCatching { if (engine.chosen) readPage(track.sourceUrl, savingData()) else resolveAudio(track.sourceUrl) }
                 facts[track.sourceUrl] ?: return track
             }
         return track.copy(
@@ -266,9 +270,20 @@ class NewPipeBackend(
         return addresses.resolve(sourceUrl) { freshAddress(sourceUrl, small) }
     }
 
-    override fun forgetAudio(sourceUrl: String) = addresses.forget(sourceUrl)
+    override fun forgetAudio(sourceUrl: String) {
+        addresses.forget(sourceUrl)
+        engine.forget(sourceUrl)
+    }
 
-    override fun forgetAllAudio() = addresses.clear()
+    override fun useNoctoriumEngine(on: Boolean) {
+        // What the other engine found is not kept, so the choice is heard from the next song.
+        if (engine.choose(on)) addresses.clear()
+    }
+
+    override fun forgetAllAudio() {
+        addresses.clear()
+        engine.forgetAll()
+    }
 
     /**
      * Reads the page for an address, and makes sure the service will actually serve it.
@@ -295,6 +310,8 @@ class NewPipeBackend(
             return privateSoundCloudStream?.invoke(sourceUrl)
                 ?: throw BackendException("SoundCloud would not give Noctorium the audio of this private track.")
         }
+        // The data saver wants the smallest audio, and the engine always finds the best.
+        if (!small) engine.audio(sourceUrl)?.let { return it.address }
         val address = readPage(sourceUrl, small)
         if (checkAudioAddress(address) != AddressVerdict.REJECTED) return address
 

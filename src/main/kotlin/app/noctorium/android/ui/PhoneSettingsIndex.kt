@@ -142,6 +142,7 @@ internal object SettingIds {
     const val SPEED = "speed"
     const val SKIP_SILENCE = "skip-silence"
     const val SKIP_NON_MUSIC = "skip-non-music"
+    const val NOCTORIUM_ENGINE = "noctorium-engine"
     const val SLEEP_FADE = "sleep-fade"
     const val AUTOPLAY = "autoplay"
     const val AUTOPLAY_FROM = "autoplay-from"
@@ -450,6 +451,12 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         "Intros, outros, sponsor reads and talking in YouTube videos, as SponsorBlock marks them.",
         listOf("sponsorblock", "sponsor", "intro", "outro", "skip ads", "non-music"),
         stores = listOf("skipNonMusic"),
+    ),
+    PhoneSetting(
+        SettingIds.NOCTORIUM_ENGINE, "Noctorium engine", SettingsPage.PLAYBACK, "playback",
+        "Noctorium's own way of finding songs, or the original.",
+        listOf("engine", "newpipe", "faster", "search engine", "extractor"),
+        stores = listOf("noctoriumEngine"),
     ),
     PhoneSetting(
         SettingIds.SLEEP_FADE, "Sleep timer fade", SettingsPage.PLAYBACK, "playback",

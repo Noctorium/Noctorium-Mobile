@@ -204,6 +204,8 @@ kotlin {
     }
 }
 
+apply(from = File(project(":core").projectDir, "../engine.gradle.kts"))
+
 dependencies {
     implementation(project(":core"))
     // Android Auto: the menu the car shows, over this app's session. See Noctorium-Android-Auto.
@@ -247,6 +249,8 @@ dependencies {
      * accepting that version of its HTML5 client any more.
      */
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
+    // The Noctorium engine, the listener's other choice. Built against the same NewPipe.
+    implementation(files(tasks.named("fetchEngineAar")))
 
     // Media3, for playing what the extractor found and for behaving like a music app while doing it.
     implementation("androidx.media3:media3-exoplayer:1.5.1")
