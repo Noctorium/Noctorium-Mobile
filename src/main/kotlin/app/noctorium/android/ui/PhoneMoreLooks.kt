@@ -191,9 +191,9 @@ internal fun VolumeFrame(look: VolumeLook, colours: VolumeColours, content: @Com
     val on = if (contrastRatio(0xFFFFFFFF, colours.lit) >= 3.0) Color.White else Color.Black
     val shape = RoundedCornerShape(volumeCorner(look.style))
     // A pop-up is a window of its own on Android, so the page cannot be bent through it as it is under the player:
-    // here glass is clear with a bright rim and a sheen, and the page shows straight through.
+    // here glass is clear with a bright rim and a sheen, and the page shows faintly through -- no more than that, or the buttons under it are read as its own.
     val glass = look.style == VolumeStyle.GLASS
-    val face = Color(colours.face).copy(alpha = if (glass) .62f else 1f)
+    val face = Color(colours.face).copy(alpha = if (glass) .86f else 1f)
     MaterialTheme(
         colorScheme = MaterialTheme.colorScheme.copy(
             primary = lit, onPrimary = on, primaryContainer = lit.copy(alpha = .25f), onPrimaryContainer = text,
