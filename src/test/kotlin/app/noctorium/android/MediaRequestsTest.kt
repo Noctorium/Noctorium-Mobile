@@ -47,6 +47,14 @@ class MediaRequestsTest {
     }
 
     @Test
+    fun `a YouTube song from its start is asked for with a range, and nothing else is`() {
+        assertEquals(mapOf("Range" to "bytes=0-"), mediaRequestHeaders("rr3---sn-made-up.googlevideo.com", null, whole = true))
+        assertEquals(emptyMap(), mediaRequestHeaders("rr3---sn-made-up.googlevideo.com", null, whole = false))
+        assertEquals(emptyMap(), mediaRequestHeaders("cf-media.sndcdn.com", null, whole = true))
+        assertEquals(emptyMap(), mediaRequestHeaders("googlevideo.com.example.org", null, whole = true))
+    }
+
+    @Test
     fun `without an agent yet, nothing is added`() {
         assertEquals(emptyMap(), mediaRequestHeaders("cs1-23v4.vkuseraudio.net", null))
         assertEquals(emptyMap(), mediaRequestHeaders("cs1-23v4.vkuseraudio.net", " "))

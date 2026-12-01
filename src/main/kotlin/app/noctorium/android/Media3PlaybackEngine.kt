@@ -72,6 +72,12 @@ private const val METER_QUIETEST = .001f
 /** How many times one track is brought back after its stream fails, before the listener is told. */
 internal const val MAX_RECOVERIES = 2
 
+/**
+ * How far ahead a song is loaded: all of it, so that with the network gone it plays on to its end. Media3's own limit
+ * on an audio buffer, 13 MB, comes first for anything longer than about ten minutes.
+ */
+internal const val LOAD_AHEAD_MS = 60 * 60 * 1_000
+
 /** The longest a recovery waits for the network to come back before giving up and saying so. */
 private const val NETWORK_WAIT_MS = 30_000L
 
@@ -155,7 +161,8 @@ private fun mediaRequests(context: Context, vkAgent: () -> String?, opened: Tran
         // A radio station's plain-http stream goes out on a socket of its own; everything else as it always has.
         StationRoutingDataSourceFactory(DefaultDataSource.Factory(context).setTransferListener(opened), stations, opened),
     ) { spec ->
-        val headers = mediaRequestHeaders(spec.uri.host, vkAgent())
+        val whole = spec.position == 0L && spec.length == C.LENGTH_UNSET.toLong()
+        val headers = mediaRequestHeaders(spec.uri.host, vkAgent(), whole)
         if (headers.isEmpty()) spec else spec.withAdditionalHeaders(headers)
     }
 
@@ -346,12 +353,12 @@ class Media3PlaybackEngine(
         // Starts with a second of audio in hand rather than two and a half. Measured on the phone, the
         // time from handing ExoPlayer an address to hearing anything was 1.3 seconds, and most of it was
         // waiting for the default buffer to fill from a server that delivers far faster than real time.
-        // The buffer still grows to its usual size once the music is going; only the start is earlier.
+        // The buffer still grows once the music is going; only the start is earlier.
         .setLoadControl(
             DefaultLoadControl.Builder()
                 .setBufferDurationsMs(
-                    DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-                    DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                    /* minBufferMs = */ LOAD_AHEAD_MS,
+                    /* maxBufferMs = */ LOAD_AHEAD_MS,
                     /* bufferForPlaybackMs = */ 1_000,
                     /* bufferForPlaybackAfterRebufferMs = */ 2_000,
                 )
