@@ -2,4 +2,11 @@
 <resources>
     <!-- What the share sheet calls Noctorium, under its icon. -->
     <string name="share_to_play">Play in Noctorium</string>
+    <!-- The home-screen widgets, as the widget picker lists them. -->
+    <string name="widget_small_name">Noctorium, small</string>
+    <string name="widget_small_description">Play or pause, and the song playing.</string>
+    <string name="widget_wide_name">Noctorium, wide</string>
+    <string name="widget_wide_description">The cover, the song, and previous, play and next.</string>
+    <string name="widget_big_name">Noctorium, big</string>
+    <string name="widget_big_description">A large cover over the song and its controls.</string>
 </resources>

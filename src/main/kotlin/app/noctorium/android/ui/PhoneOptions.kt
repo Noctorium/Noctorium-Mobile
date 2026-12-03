@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.noctorium.core.AppState
+import app.noctorium.playback.Crossfade
 import app.noctorium.playback.MAX_SPEED
 import app.noctorium.playback.MIN_SPEED
 import app.noctorium.settings.AutoplaySource
@@ -195,12 +196,20 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
             )
         }
 
-        SettingAnchor(SettingIds.NOCTORIUM_ENGINE) {
-            Toggle(
-                "Noctorium engine",
-                "Finds YouTube and SoundCloud songs and their audio faster. New, so off to begin with: the original engine is used while it is off, and for anything this one cannot find.",
-                preferences.noctoriumEngine,
-                onChange = state::setNoctoriumEngine,
+        SettingAnchor(SettingIds.CROSSFADE) {
+            OptionRow("Crossfade") {
+                Crossfade.CHOICES.forEach { seconds ->
+                    SkinnedFilterChip(
+                        selected = preferences.crossfadeSeconds == seconds,
+                        onClick = { state.setCrossfade(seconds) },
+                        label = { Text(if (seconds == 0) "Off" else "$seconds s", fontSize = 11.sp) },
+                    )
+                }
+            }
+            Text(
+                "Each song fades into the next instead of stopping first. Never inside an album, whose gaps are the record's.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
             )
         }
 
@@ -267,6 +276,21 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
                 enabled = preferences.autoplay,
                 onChange = state::setAutoplayAvoidRecent,
             )
+        }
+        // A radio from a song, an artist or a mood: how much of it is the listener's own songs.
+        SettingAnchor(SettingIds.RADIO_MIX) {
+        Text("Radio: your songs or new ones", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+        Column(Modifier.selectableGroup()) {
+            listOf(
+                Triple(0, "All new", "Only what the radio finds"),
+                Triple(25, "A quarter yours", "One song in four is one you already play"),
+                Triple(50, "Half yours", "Every other song is one of yours"),
+                Triple(75, "Mostly yours", "Three songs in four are yours"),
+                Triple(100, "All yours", "Only songs you play and like"),
+            ).forEach { (percent, label, description) ->
+                ChoiceRadioRow(label, description, selected = preferences.radioFamiliarPercent == percent, enabled = true) { state.setRadioFamiliar(percent) }
+            }
+        }
         }
 
         // A song picked on Home or from a search: a radio from it, or the songs around it -- and with autoplay off,

@@ -110,6 +110,9 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                         FilledTonalButton({ state.shufflePlaylist(playlist) }, enabled = playlist.tracks.size > 1) {
                             Icon(Glyph.SHUFFLE.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Shuffle")
                         }
+                        FilledTonalButton({ state.startArtistRadio(playlist.title) }) {
+                            Icon(Glyph.RADIO.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Radio")
+                        }
                     }
                     artist.pageUrl?.let { page ->
                         OutlinedButton({ state.openExternalUrl(page) }, Modifier.padding(top = 8.dp)) {

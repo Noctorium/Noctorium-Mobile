@@ -66,6 +66,12 @@ import java.util.concurrent.ConcurrentHashMap
 /** The logcat tag playback failures are written under. */
 private const val PLAYER_LOG_TAG = "NoctoriumPlayer"
 
+/** How far ahead a crossfade's fader loads the song before, and how long it may take to be ready. */
+private const val FADER_LEAD_MS = 1_200L
+
+/** How often a crossfade moves the volume. */
+private const val FADE_STEP_MS = 50L
+
 /** The quietest volume the meter is made up for while the booster carries the volume: -60 dB, its floor. */
 private const val METER_QUIETEST = .001f
 
@@ -157,6 +163,11 @@ private fun ensureAudioSession(player: ExoPlayer, context: Context) {
  */
 @OptIn(UnstableApi::class)
 private fun mediaRequests(context: Context, vkAgent: () -> String?, opened: TransferListener, stations: RadioHosts): DataSource.Factory =
+    // A song played whole is kept as it streams; see PhoneSongCache. Its requests still add the Range below.
+    PhoneSongCache.dataSources(context, mediaRequestsUncached(context, vkAgent, opened, stations))
+
+@OptIn(UnstableApi::class)
+private fun mediaRequestsUncached(context: Context, vkAgent: () -> String?, opened: TransferListener, stations: RadioHosts): DataSource.Factory =
     ResolvingDataSource.Factory(
         // A radio station's plain-http stream goes out on a socket of its own; everything else as it always has.
         StationRoutingDataSourceFactory(DefaultDataSource.Factory(context).setTransferListener(opened), stations, opened),
@@ -175,6 +186,7 @@ private fun mediaRequests(context: Context, vkAgent: () -> String?, opened: Tran
 @OptIn(UnstableApi::class)
 private class TeedRenderersFactory(
     context: Context,
+    private val voice: VoiceDownAudioProcessor,
     private val boost: BoostAudioProcessor,
     private val tee: TeeAudioProcessor,
 ) : DefaultRenderersFactory(context) {
@@ -182,7 +194,7 @@ private class TeedRenderersFactory(
         DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-            .setAudioProcessors(arrayOf(boost, tee))
+            .setAudioProcessors(arrayOf(voice, boost, tee))
             .build()
 }
 
@@ -210,7 +222,7 @@ private fun pcmEncoding(encoding: Int): PcmEncoding? = when (encoding) {
  * a listener callback: ExoPlayer reports state changes, but not the passage of time.
  */
 class Media3PlaybackEngine(
-    context: Context,
+    private val context: Context,
     private val backend: MusicBackend,
     /** A track kept on the device plays from there and asks the network for nothing. */
     private val downloadedFile: (Track) -> Path? = { null },
@@ -308,6 +320,9 @@ class Media3PlaybackEngine(
     /** The volume booster, on the sound on its way out: see [BoostAudioProcessor] and [setVolumeBoostPercent]. */
     internal val boost = BoostAudioProcessor()
 
+    /** Voice down, before the booster: see [VoiceDownAudioProcessor]. */
+    private val voice = VoiceDownAudioProcessor()
+
     /**
      * How long each file is, by its address, as the server said when it was opened: what a stream's bitrate is
      * worked out from when the stream does not declare one. See [refreshFormat].
@@ -331,8 +346,12 @@ class Media3PlaybackEngine(
     /** The stations tuned in to, whose http streams alone may be played over plain http; see RadioStreams.kt. */
     private val stations = RadioHosts()
 
+    /** Where both the player and a crossfade's fader get their sound: the same requests, the same cache. */
     @OptIn(UnstableApi::class)
-    private val player: ExoPlayer = ExoPlayer.Builder(context, TeedRenderersFactory(context, boost, tee))
+    private val mediaSources = DefaultMediaSourceFactory(mediaRequests(context, vkAgent, opened, stations))
+
+    @OptIn(UnstableApi::class)
+    private val player: ExoPlayer = ExoPlayer.Builder(context, TeedRenderersFactory(context, voice, boost, tee))
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)
@@ -364,7 +383,7 @@ class Media3PlaybackEngine(
                 )
                 .build(),
         )
-        .setMediaSourceFactory(DefaultMediaSourceFactory(mediaRequests(context, vkAgent, opened, stations)))
+        .setMediaSourceFactory(mediaSources)
         .build()
         .apply {
             // Start where the state says, not where ExoPlayer's own default is.
@@ -491,7 +510,99 @@ class Media3PlaybackEngine(
     override suspend fun play(track: Track) {
         recoveries = 0
         stallRestarts = 0
+        val fadeMs = crossfadeMs
+        val fading = fadeMs > 0 && withContext(Dispatchers.Main) { handToFader(track, fadeMs) }
         start(track, startAtMs = 0)
+        if (fading) withContext(Dispatchers.Main) { fadeInMain(fadeMs) }
+    }
+
+    // --- Crossfade ---
+
+    /** How long one song fades into the next; 0 for none. */
+    private var crossfadeMs = 0L
+
+    /** A plain player of its own carrying the last seconds of the song before, while it fades out. */
+    private var fader: ExoPlayer? = null
+    private var fadeOut: Job? = null
+    private var fadeIn: Job? = null
+
+    override val crossfades: Boolean get() = true
+
+    override suspend fun setCrossfade(ms: Long) {
+        crossfadeMs = ms.coerceAtLeast(0)
+    }
+
+    override fun setSongCache(on: Boolean, maxBytes: Long) {
+        PhoneSongCache.on = on
+        scope.launch(Dispatchers.IO) { runCatching { PhoneSongCache.resize(context, maxBytes) } }
+    }
+
+    override fun songCacheBytes(): Long = runCatching { PhoneSongCache.bytes(context) }.getOrDefault(0L)
+    override fun clearSongCache() { runCatching { PhoneSongCache.clear(context) } }
+
+    /**
+     * Hands the song playing to [fader], to fade out there while [player] -- the one the notification, the
+     * equaliser and the booster belong to -- starts the next. The fader loads the song a moment ahead of where it
+     * is, from the cache the song was already loaded into, and takes over at that moment, so nothing is heard
+     * twice or missed. False, and nothing changed, when there is nothing to hand over or it is not ready in time.
+     */
+    @OptIn(UnstableApi::class)
+    private suspend fun handToFader(next: Track, fadeMs: Long): Boolean {
+        val item = player.currentMediaItem ?: return false
+        if (!player.isPlaying || item.mediaId == next.queueKey) return false
+        stopFader()
+        val at = player.currentPosition + FADER_LEAD_MS
+        val out = ExoPlayer.Builder(context)
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), false)
+            .setMediaSourceFactory(mediaSources)
+            .build()
+        out.setMediaItem(item, at)
+        out.playbackParameters = PlaybackParameters(speedWanted)
+        out.prepare()
+        val ready = withTimeoutOrNull(FADER_LEAD_MS + 500) {
+            while (out.playbackState != Player.STATE_READY) delay(10)
+            while (player.isPlaying && player.currentPosition < at) delay(5)
+        } != null
+        if (!ready || !player.isPlaying) {
+            out.release()
+            return false
+        }
+        val from = mutableState.value.let { if (it.isMuted) 0f else it.volume }
+        out.volume = from
+        out.play()
+        player.volume = 0f
+        fader = out
+        fadeOut = scope.launch {
+            ramp(fadeMs) { part -> out.volume = from * (1 - part) }
+            stopFader()
+        }
+        return true
+    }
+
+    /** Brings the new song up from silence to the volume over [fadeMs]. */
+    private fun fadeInMain(fadeMs: Long) {
+        fadeIn?.cancel()
+        player.volume = 0f
+        fadeIn = scope.launch {
+            ramp(fadeMs) { part -> player.volume = playerVolumeWanted() * part }
+            applyVolume()
+        }
+    }
+
+    private suspend fun ramp(ms: Long, step: (Float) -> Unit) {
+        val steps = (ms / FADE_STEP_MS).coerceAtLeast(1)
+        for (i in 1..steps) {
+            step(i.toFloat() / steps)
+            delay(FADE_STEP_MS)
+        }
+    }
+
+    /** Silences the song fading out at once: a pause, a stop or another crossfade is not to leave it playing. */
+    private fun stopFader() {
+        fadeOut?.cancel()
+        fadeOut = null
+        fader?.release()
+        fader = null
     }
 
     /**
@@ -547,6 +658,8 @@ class Media3PlaybackEngine(
         if (track.isRadio) stations.allow(track.sourceUrl)
         val source = (if (track.isRadio) track.sourceUrl else null)
             ?: downloadedFile(track)?.toUri()?.toString()
+            // Kept whole when it last played: no lookup, no network.
+            ?: PhoneSongCache.wholeSong(context, track)
             ?: runCatching { backend.resolveAudio(track.sourceUrl) }.getOrElse { error ->
                 // Silence first. Without this the previous track keeps playing while the bar reports that
                 // a different one failed, which reads as the error being wrong rather than the track being
@@ -602,6 +715,8 @@ class Media3PlaybackEngine(
     private fun mediaItemFor(track: Track, source: String): MediaItem = MediaItem.Builder()
         .setUri(source)
         .setMediaId(track.queueKey)
+        // The song's own key, so it is kept by the song: a kept one is played back from "noctorium-cache://" by it.
+        .setCustomCacheKey(if (source.startsWith("noctorium-cache://")) "song:${track.queueKey}" else PhoneSongCache.keyFor(track, source))
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(track.title)
@@ -634,7 +749,10 @@ class Media3PlaybackEngine(
         ) }
     }
 
-    override suspend fun pause() = withContext(Dispatchers.Main) { player.pause() }
+    override suspend fun pause() = withContext(Dispatchers.Main) {
+        stopFader()
+        player.pause()
+    }
 
     override suspend fun resume() = withContext(Dispatchers.Main) {
         // A fresh go, with tries of its own to recover: see onPlayWhenReadyChanged.
@@ -787,9 +905,16 @@ class Media3PlaybackEngine(
         val boosting = VolumeBoost.isOn(boostPercent)
         boost.setLevel(boostPercent, state.volume)
         meter.gain = if (boosting) 1f / state.volume.coerceAtLeast(METER_QUIETEST) else 1f
-        player.volume = when {
+        fadeIn?.cancel()
+        player.volume = playerVolumeWanted()
+    }
+
+    /** What the player's own volume should be: none muted, unity while the booster carries the volume, else the volume. */
+    private fun playerVolumeWanted(): Float {
+        val state = mutableState.value
+        return when {
             state.isMuted -> 0f
-            boosting -> 1f
+            VolumeBoost.isOn(boostPercent) -> 1f
             else -> state.volume
         }
     }
@@ -927,6 +1052,7 @@ class Media3PlaybackEngine(
      */
     override suspend fun setEqualizer(settings: EqualizerSettings) = withContext(Dispatchers.Main) {
         equalizerWanted = settings
+        voice.voice = settings.voiceDown
         applyEqualizer()
     }
 
@@ -1054,6 +1180,7 @@ class Media3PlaybackEngine(
     }
 
     override suspend fun stop() = withContext(Dispatchers.Main) {
+        stopFader()
         ticker?.cancel()
         stallWatch?.cancel()
         stallWatch = null
@@ -1097,6 +1224,7 @@ class Media3PlaybackEngine(
         runCatching { equalizer?.release() }
         equalizer = null
         equalizerSession = C.AUDIO_SESSION_ID_UNSET
+        runCatching { fader?.release() }
         player.release()
         scope.cancel()
     }

@@ -534,6 +534,10 @@ private fun pageCards(
     SettingsPage.ICONS -> listOf("icons" to { IconSetCard(settings, state) })
     SettingsPage.TABS -> listOf("tabs" to { TabsCard(settings, state) })
     SettingsPage.PLAYBACK -> listOf("playback" to { PlaybackOptionsCard(settings, state) })
+    SettingsPage.ENGINE -> listOf(
+        "engine" to { EngineChoiceCard(settings, state) },
+        "song-cache" to { SongCacheCard(settings, state) },
+    )
     SettingsPage.AUTOPLAY -> listOf("autoplay" to { AutoplayCard(settings, state) })
     SettingsPage.SOUND -> listOf(
         "booster" to { VolumeBoosterCard(settings, state) },

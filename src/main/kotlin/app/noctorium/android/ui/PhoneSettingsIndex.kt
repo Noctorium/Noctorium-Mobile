@@ -51,6 +51,7 @@ internal enum class SettingsPage(
     ICONS("Icons", SettingsSection.LOOK, Glyph.ICONS),
     TABS("Tabs", SettingsSection.LOOK, Glyph.TAB),
     PLAYBACK("Playback", SettingsSection.LISTENING, Glyph.GRAPHIC_EQ),
+    ENGINE("Engine and song cache", SettingsSection.LISTENING, Glyph.BOLT),
     AUTOPLAY("Autoplay and the queue", SettingsSection.LISTENING, Glyph.ALL_INCLUSIVE),
     SOUND("Sound", SettingsSection.LISTENING, Glyph.EQUALIZER),
     LYRICS("Lyrics", SettingsSection.LISTENING, Glyph.LYRICS),
@@ -143,7 +144,10 @@ internal object SettingIds {
     const val SKIP_SILENCE = "skip-silence"
     const val SKIP_NON_MUSIC = "skip-non-music"
     const val NOCTORIUM_ENGINE = "noctorium-engine"
+    const val SONG_CACHE = "song-cache"
     const val SLEEP_FADE = "sleep-fade"
+    const val CROSSFADE = "crossfade"
+    const val RADIO_MIX = "radio-mix"
     const val AUTOPLAY = "autoplay"
     const val AUTOPLAY_FROM = "autoplay-from"
     const val AUTOPLAY_AVOID_RECENT = "autoplay-avoid-recent"
@@ -551,10 +555,28 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         stores = listOf("skipNonMusic"),
     ),
     PhoneSetting(
-        SettingIds.NOCTORIUM_ENGINE, "Noctorium engine", SettingsPage.PLAYBACK, "playback",
-        "Noctorium's own way of finding songs, or the original.",
-        listOf("engine", "newpipe", "faster", "search engine", "extractor"),
+        SettingIds.NOCTORIUM_ENGINE, "Engine", SettingsPage.ENGINE, "engine",
+        "The original engine (NewPipe) or Noctorium's own, which finds songs faster.",
+        listOf("engine", "newpipe", "faster", "search engine", "extractor", "noctorium engine", "default engine"),
         stores = listOf("noctoriumEngine"),
+    ),
+    PhoneSetting(
+        SettingIds.SONG_CACHE, "Song cache", SettingsPage.ENGINE, "song-cache",
+        "Songs kept on the phone as they play, to play again at once and with no signal.",
+        listOf("cache", "offline", "keep songs", "storage", "empty cache", "clear cache"),
+        stores = listOf("songCache", "songCacheMb"),
+    ),
+    PhoneSetting(
+        SettingIds.CROSSFADE, "Crossfade", SettingsPage.PLAYBACK, "playback",
+        "Each song fades into the next instead of stopping first.",
+        listOf("crossfade", "fade", "blend", "mix", "transition", "gap"),
+        stores = listOf("crossfadeSeconds"),
+    ),
+    PhoneSetting(
+        SettingIds.RADIO_MIX, "Radio: your songs or new ones", SettingsPage.PLAYBACK, "playback",
+        "How much of a radio from a song, an artist or a mood is songs you already play and like.",
+        listOf("radio", "mood", "mix", "familiar", "new", "discover"),
+        stores = listOf("radioFamiliarPercent"),
     ),
     PhoneSetting(
         SettingIds.SLEEP_FADE, "Sleep timer fade", SettingsPage.PLAYBACK, "playback",

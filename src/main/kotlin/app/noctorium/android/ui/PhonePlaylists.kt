@@ -364,7 +364,17 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    val subtitle = pluralTracks(playlist.trackCount) + " · " + localPlaylistOrigin(playlist, short = false)
+    var rulesOpen by remember { mutableStateOf(false) }
+    val smart = playlist.smart
+    val subtitle = (if (smart != null) "Smart · ${pluralTracks(playlist.tracks.size)} now" else pluralTracks(playlist.trackCount)) +
+        " · " + localPlaylistOrigin(playlist, short = false)
+
+    if (rulesOpen && smart != null) {
+        SmartPlaylistDialog("Edit rules", playlist.title, smart, readyMade = false) { _, rules ->
+            rulesOpen = false
+            rules?.let { state.setSmartRules(playlist.id, it) }
+        }
+    }
 
     if (renaming) {
         PlaylistNameDialog("Rename", playlist.title, "Rename") { title ->
@@ -401,9 +411,16 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                         leadingIcon = { Icon(Glyph.EDIT.image, null) },
                         onClick = { menu = false; renaming = true },
                     )
+                    if (smart != null) {
+                        DropdownMenuItem(
+                            text = { Text("Edit rules") },
+                            leadingIcon = { Icon(Glyph.TUNE.image, null) },
+                            onClick = { menu = false; rulesOpen = true },
+                        )
+                    }
                     // Copied up only to the accounts that are signed in, and only the tracks that live there --
                     // picked out here, since a Bandcamp song sent along to YouTube would arrive as a video id.
-                    services.forEach { service ->
+                    services.takeIf { smart == null }.orEmpty().forEach { service ->
                         DropdownMenuItem(
                             text = { Text("Copy to ${service.displayName}") },
                             leadingIcon = { Icon(Glyph.CLOUD_UPLOAD.image, null) },
@@ -459,7 +476,9 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
             Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
         }
 
-        if (playlist.tracks.isEmpty()) {
+        if (playlist.tracks.isEmpty() && smart != null) {
+            EmptyNote("No songs match yet", "Its songs come from what you play and your playlists. Play more, or change its rules.")
+        } else if (playlist.tracks.isEmpty()) {
             EmptyNote("Nothing in here yet", "Add songs from the menu on any track, under Add to playlist.")
         } else {
             LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
@@ -470,8 +489,9 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                             track,
                             state,
                             isCurrent = playback.track?.queueKey == track.queueKey,
-                            trailing = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                            // A smart playlist's songs and order are its rules'.
+                            trailing = if (smart != null) null else {
+                                { Row(verticalAlignment = Alignment.CenterVertically) {
                                     IconButton({ state.moveInLocalPlaylist(playlist.id, index, index - 1) }, enabled = index > 0, modifier = Modifier.size(34.dp)) {
                                         Icon(Glyph.KEYBOARD_ARROW_UP.image, "Move up")
                                     }
@@ -483,7 +503,7 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                                     IconButton({ state.removeTrackFromPlaylist(playlist.id, track.queueKey) }, modifier = Modifier.size(34.dp)) {
                                         Icon(Glyph.REMOVE_CIRCLE_OUTLINE.image, "Take out of this playlist", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
-                                }
+                                } }
                             },
                         ) { state.playLocalPlaylist(playlist, startAt = track) }
                     }

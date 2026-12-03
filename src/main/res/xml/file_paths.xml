@@ -15,4 +15,6 @@
       has no business sitting among the listener's music where the share sheet could reach it.
     -->
     <files-path name="noctorium-updates" path="updates/" />
+    <!-- The year in review's card, made to be shared and nothing else in its folder. -->
+    <cache-path name="noctorium-shared-pictures" path="shared-pictures/" />
 </paths>

@@ -153,6 +153,7 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
             state.updatePhone { copy(playbackSpeed = 1f) }
         }
         keepAlive()
+        NowPlayingWidgets.follow(this, state)
     }
 
     /**

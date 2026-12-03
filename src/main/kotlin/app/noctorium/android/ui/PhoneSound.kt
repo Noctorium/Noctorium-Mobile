@@ -190,6 +190,28 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
                 onClick = { state.updateEqualizer { copy(preset = EqualizerPreset.FLAT, preampDb = 0f) } },
                 enabled = usable && (equalizer.preset != EqualizerPreset.FLAT || equalizer.preampDb != 0f),
             ) { Text("Reset to flat") }
+
+            // Voice down, for singing along: its own setting, whatever the phone's equaliser can do.
+            var heldVoice by remember { mutableStateOf<Int?>(null) }
+            val voice = heldVoice ?: equalizer.voiceDownPercent
+            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Voice down", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(if (voice == 0) "Off" else "$voice%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+            SkinnedSlider(
+                value = voice.toFloat(),
+                onValueChange = { heldVoice = (it / 25f).roundToInt() * 25 },
+                onValueChangeFinished = {
+                    heldVoice?.let(state::setVoiceDown)
+                    heldVoice = null
+                },
+                valueRange = 0f..100f,
+            )
+            Text(
+                "For singing along: takes out what is the same in both ears, which is the voice on most songs, not all.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+            )
         }
     }
 }

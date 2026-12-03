@@ -171,11 +171,14 @@ internal fun HomeScreen(state: AppState) {
         return
     }
 
+    var yearOpen by remember { mutableStateOf(false) }
+    if (yearOpen) YearInReviewDialog(state) { yearOpen = false }
     ScreenScaffold {
         // Without the greeting the page is still a page and still needs its reload, so it keeps a plain
         // title rather than losing the row.
         // The profile picture top-left, opening the account; the Settings button top-right when it lives on Home.
         val actions: @Composable () -> Unit = {
+            if (yearInReviewSeason()) SkinnedTextButton({ yearOpen = true }) { Text("Your year") }
             IconButton({ state.refreshHome() }) { Icon(Glyph.REFRESH.image, "Reload") }
             if (preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME) {
                 IconButton({ state.navigate(Destination.SETTINGS) }) { Icon(Glyph.SETTINGS.image, "Settings") }
@@ -196,6 +199,11 @@ internal fun HomeScreen(state: AppState) {
                         text = { Text("Stats") },
                         leadingIcon = { Icon(Glyph.INSIGHTS.image, null) },
                         onClick = { menu = false; statsOpen = true },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Year in review") },
+                        leadingIcon = { Icon(Glyph.INSIGHTS.image, null) },
+                        onClick = { menu = false; yearOpen = true },
                     )
                 }
             }
@@ -247,6 +255,29 @@ internal fun HomeScreen(state: AppState) {
                         )
                     }
                 }
+            }
+            // A radio for each mood, sideways like the filters, and the radio starting or playing named under them.
+            item(key = "home:moods") {
+                val radio by state.radio.collectAsState()
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    app.noctorium.radio.Mood.entries.forEach { mood ->
+                        SkinnedFilterChip(
+                            selected = radio.name == "${mood.label} radio",
+                            onClick = { state.startMoodRadio(mood) },
+                            label = { Text(mood.label, fontSize = 12.sp) },
+                        )
+                    }
+                }
+                val said = when {
+                    radio.starting -> "Starting ${radio.name}…"
+                    radio.problem != null -> radio.problem
+                    radio.name != null -> "Playing ${radio.name}"
+                    else -> null
+                }
+                said?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp)) }
             }
 
             ui.errorMessage?.let { message ->
@@ -960,6 +991,13 @@ private fun LibraryList(
     state: AppState,
 ) {
     var naming by remember { mutableStateOf(false) }
+    var smart by remember { mutableStateOf(false) }
+    if (smart) {
+        SmartPlaylistDialog("New smart playlist", "", app.noctorium.playlists.SmartRules(), readyMade = true) { name, rules ->
+            smart = false
+            if (name != null && rules != null) state.createSmartPlaylist(name, rules)?.let(state::openLocalPlaylist)
+        }
+    }
     if (naming) {
         val sync by state.playlistSyncState.collectAsState()
         NewPlaylistDialog(
@@ -984,6 +1022,7 @@ private fun LibraryList(
             // Always: a Noctorium or local playlist needs no account, as only a service's playlist once did.
             run {
                 IconButton({ naming = true }) { Icon(Glyph.ADD.image, "New playlist") }
+                IconButton({ smart = true }) { Icon(Glyph.TUNE.image, "New smart playlist") }
             }
             IconButton({ state.refreshLibrary(force = true) }) { Icon(Glyph.REFRESH.image, "Reload") }
         }
@@ -1014,7 +1053,8 @@ private fun LibraryList(
                     PlaylistRow(
                         title = playlist.title,
                         // A Noctorium playlist may have been made on another device, so "made here" is not said of one.
-                        detail = pluralTracks(playlist.trackCount) + " · " +
+                        detail = if (playlist.smart != null) "Smart playlist" + (if (playlist.synced) " · Noctorium playlist" else "")
+                        else pluralTracks(playlist.trackCount) + " · " +
                             if (playlist.synced && playlist.importedFrom == null) "Noctorium playlist"
                             else (if (playlist.synced) "Noctorium playlist · " else "") + localPlaylistOrigin(playlist),
                         artworkUrl = null,
@@ -1332,6 +1372,21 @@ internal fun TrackMenuButton(
                 leadingIcon = { Icon(Glyph.QUEUE_MUSIC.image, null) },
                 onClick = { state.addToQueue(track); open = false },
             )
+            if (track.provider != app.noctorium.domain.ProviderType.RADIO) {
+                DropdownMenuItem(
+                    text = { Text("Start radio") },
+                    leadingIcon = { Icon(Glyph.RADIO.image, null) },
+                    onClick = { state.startRadio(track); open = false },
+                )
+                // In a radio, a thumbs down: skipped, and kept out of it.
+                if (state.radio.collectAsState().value.name != null && state.queue.state.value.tracks.any { it.queueKey == track.queueKey }) {
+                    DropdownMenuItem(
+                        text = { Text("Not for this radio") },
+                        leadingIcon = { Icon(Glyph.REMOVE_CIRCLE_OUTLINE.image, null) },
+                        onClick = { state.notForThisRadio(track); open = false },
+                    )
+                }
+            }
             // The artist's page on the service the song came from: YouTube Music's artist, the SoundCloud profile.
             if (opensArtist(track)) {
                 // Each artist of a song made by several -- "ODESZA, Theodore Shapiro" -- has their own page to go to.
@@ -1560,7 +1615,8 @@ internal fun AddToPlaylistDialog(track: Track, state: AppState, dismiss: () -> U
     // something either service will accept, so offering it would only produce a failure at the end.
     val writable = playlistsToAddTo(track, library.playlists)
     // The playlists made in Noctorium take any song from any service, so they are always offered, first.
-    val own = library.localPlaylists
+    // Not a smart one: its songs are its rules' to choose.
+    val own = library.localPlaylists.filter { it.smart == null }
 
     SkinnedAlertDialog(
         onDismissRequest = dismiss,

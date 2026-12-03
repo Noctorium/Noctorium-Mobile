@@ -293,7 +293,10 @@ private fun FollowingLyrics(result: app.noctorium.lyrics.LyricsResult, positionM
                 horizontalAlignment = if (look.alignment == LyricsAlignment.START) Alignment.Start else Alignment.CenterHorizontally,
             ) {
                 itemsIndexed(result.lines) { index, line ->
-                    LyricLine(line.text, active = index == activeIndex, synced = result.synced, look = look)
+                    val sung = if (index == activeIndex && look.highlight == LyricsHighlight.WORDS) {
+                        app.noctorium.lyrics.Karaoke.sung(line, result.lines.getOrNull(index + 1)?.startTimeMs, positionMs)
+                    } else -1
+                    LyricLine(line.text, active = index == activeIndex, synced = result.synced, look = look, sung = sung)
                 }
                 result.attribution?.let { attribution ->
                     item {
@@ -319,10 +322,12 @@ private fun FollowingLyrics(result: app.noctorium.lyrics.LyricsResult, positionM
  * Shared with the preview in Settings, so what is chosen there is exactly what the lyrics look like.
  */
 @Composable
-internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: LyricsLook, modifier: Modifier = Modifier) {
+internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: LyricsLook, modifier: Modifier = Modifier, sung: Int = -1) {
     val dim = look.dimOtherLines
     val colour by animateColorAsState(
         when {
+            // Word by word, the line is bright and its words fill with the accent as they are sung.
+            active && sung >= 0 -> MaterialTheme.colorScheme.onSurface
             active && !dim -> MaterialTheme.colorScheme.primary
             active -> MaterialTheme.colorScheme.onSurface
             synced && dim -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .55f)
@@ -341,8 +346,14 @@ internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: Lyr
     )
     val start = look.alignment == LyricsAlignment.START
     val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val accent = MaterialTheme.colorScheme.primary
     Text(
-        text.ifBlank { "♪" },
+        if (sung < 0) androidx.compose.ui.text.AnnotatedString(text.ifBlank { "♪" }) else androidx.compose.ui.text.buildAnnotatedString {
+            pushStyle(androidx.compose.ui.text.SpanStyle(color = accent))
+            append(text.take(sung))
+            pop()
+            append(text.drop(sung))
+        },
         color = colour,
         fontSize = 24.sp * look.size.scale,
         fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
