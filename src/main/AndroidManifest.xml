@@ -50,6 +50,11 @@
       With keep-alive off, the receiver it wakes does nothing at all.
     -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!--
+      Song Find: the microphone, asked for the first time Song Find is opened and used only while it listens, for at
+      most twelve seconds. Only a fingerprint of what it heard is sent, never the sound.
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!--
       The backup rules leave the history of what was played out of Android's backups, to Google Drive and to a new
@@ -155,6 +160,37 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!--
+          Song Find over whatever is on the screen. The ASSIST filter is what lets the listener choose Noctorium as the
+          phone's digital assistant, so holding the power button finds the song playing; nothing changes until they
+          choose it in Android's settings.
+        -->
+        <activity
+            android:name=".SongFindActivity"
+            android:exported="true"
+            android:label="@string/song_find"
+            android:theme="@style/Theme.Noctorium.Overlay"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Song Find's quick settings tile. -->
+        <service
+            android:name=".SongFindTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_song_find"
+            android:label="@string/song_find"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <!-- The code scanner, turned the way the phone is held rather than locked sideways. -->
         <activity

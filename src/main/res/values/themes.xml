@@ -26,4 +26,14 @@
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.Noctorium</item>
     </style>
+    <!--
+      Song Find from the power button or the quick settings tile: a card over whatever was on the screen, with that
+      still showing around it, rather than the whole app opening.
+    -->
+    <style name="Theme.Noctorium.Overlay" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 </resources>

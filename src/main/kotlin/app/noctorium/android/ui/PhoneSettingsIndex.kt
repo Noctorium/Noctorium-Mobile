@@ -145,6 +145,7 @@ internal object SettingIds {
     const val SKIP_NON_MUSIC = "skip-non-music"
     const val NOCTORIUM_ENGINE = "noctorium-engine"
     const val SONG_CACHE = "song-cache"
+    const val SONG_FIND = "song-find"
     const val SLEEP_FADE = "sleep-fade"
     const val CROSSFADE = "crossfade"
     const val RADIO_MIX = "radio-mix"
@@ -565,6 +566,11 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         "Songs kept on the phone as they play, to play again at once and with no signal.",
         listOf("cache", "offline", "keep songs", "storage", "empty cache", "clear cache"),
         stores = listOf("songCache", "songCacheMb"),
+    ),
+    PhoneSetting(
+        SettingIds.SONG_FIND, "Song Find on the power button", SettingsPage.PLAYBACK, "song-find",
+        "Hold the power button, or tap the quick settings tile, to find the song playing near you.",
+        listOf("song find", "shazam", "recognise", "recognize", "identify", "what song", "power button", "assistant", "gemini", "tile"),
     ),
     PhoneSetting(
         SettingIds.CROSSFADE, "Crossfade", SettingsPage.PLAYBACK, "playback",

@@ -249,6 +249,15 @@ private fun SettingsHome(
             ) { open(SettingsPage.PLAYBACK, null) }
         }
         item {
+            // The page was only ever reached through the settings search: here it is with the rest.
+            SettingsTile(
+                SettingsPage.ENGINE.glyph.image,
+                "Engine and song cache",
+                (if (preferences.noctoriumEngine) "Noctorium engine" else "Original engine") +
+                    if (preferences.songCache) " · keeping songs as they play" else " · song cache off",
+            ) { open(SettingsPage.ENGINE, null) }
+        }
+        item {
             SettingsTile(
                 SettingsPage.AUTOPLAY.glyph.image,
                 "Autoplay and the queue",
@@ -533,7 +542,10 @@ private fun pageCards(
     )
     SettingsPage.ICONS -> listOf("icons" to { IconSetCard(settings, state) })
     SettingsPage.TABS -> listOf("tabs" to { TabsCard(settings, state) })
-    SettingsPage.PLAYBACK -> listOf("playback" to { PlaybackOptionsCard(settings, state) })
+    SettingsPage.PLAYBACK -> listOf(
+        "playback" to { PlaybackOptionsCard(settings, state) },
+        "song-find" to { SongFindSettingsCard() },
+    )
     SettingsPage.ENGINE -> listOf(
         "engine" to { EngineChoiceCard(settings, state) },
         "song-cache" to { SongCacheCard(settings, state) },

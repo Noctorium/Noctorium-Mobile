@@ -139,6 +139,7 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
             // Noctorium playlists in a folder the phone's own file picker chose. See SafPlaylistCloud.
             phonePlaylistFolder = { folder -> SafPlaylistCloud(this, android.net.Uri.parse(folder)) },
         )
+        state.soundDecoder = SoundDecoder::decode
         (backend as? NewPipeBackend)?.let { pipe ->
             // Private SoundCloud tracks are found through the state's SoundCloud session, which exists only now.
             pipe.privateSoundCloudStream = state::soundCloudPrivateStream

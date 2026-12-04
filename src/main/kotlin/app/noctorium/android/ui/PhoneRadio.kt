@@ -52,6 +52,7 @@ internal fun SearchKind.glyph(): Glyph = when (this) {
     SearchKind.ARTISTS -> Glyph.ACCOUNT_CIRCLE
     SearchKind.PLAYLISTS -> Glyph.QUEUE_MUSIC
     SearchKind.MUSIC -> Glyph.MUSIC_NOTE
+    SearchKind.LYRICS -> Glyph.LYRICS
 }
 
 /** What each kind of search finds, under its name in the menu. */
@@ -60,6 +61,7 @@ internal fun SearchKind.about(): String = when (this) {
     SearchKind.RADIO -> "Live stations from every country"
     SearchKind.ARTISTS -> "Artists, each opening their page on their service"
     SearchKind.PLAYLISTS -> "Playlists from YouTube Music, SoundCloud and the rest"
+    SearchKind.LYRICS -> "Songs from a line of their words, by YouTube Music"
 }
 
 /** What the search box asks for, for each kind. */
@@ -68,6 +70,7 @@ internal fun SearchKind.placeholder(): String = when (this) {
     SearchKind.RADIO -> "Stations, cities or genres"
     SearchKind.ARTISTS -> "An artist's name"
     SearchKind.PLAYLISTS -> "A playlist's name or a mood"
+    SearchKind.LYRICS -> "A line of the song you remember"
 }
 
 /**

@@ -9,4 +9,6 @@
     <string name="widget_wide_description">The cover, the song, and previous, play and next.</string>
     <string name="widget_big_name">Noctorium, big</string>
     <string name="widget_big_description">A large cover over the song and its controls.</string>
+    <!-- Song Find's quick settings tile, and what the assistant picker calls it. -->
+    <string name="song_find">Song Find</string>
 </resources>

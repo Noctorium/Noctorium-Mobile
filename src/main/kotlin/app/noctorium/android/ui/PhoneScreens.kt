@@ -701,7 +701,7 @@ private fun HomeSearchBar(state: AppState, close: () -> Unit) {
         // Where the bar searches and what it looks for, as two small menus: the services (Hybrid, YouTube Music,
         // SoundCloud...) and Music, Radio, Artists or Playlists. Radio has its stations from everywhere, so no service.
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (ui.searchKind != SearchKind.RADIO) {
+            if (ui.searchKind != SearchKind.RADIO && ui.searchKind != SearchKind.LYRICS) {
                 SearchModePill(ui.searchMode, state::setSearchMode)
                 Spacer(Modifier.width(8.dp))
             }
@@ -737,7 +737,7 @@ private fun HomeSearchBar(state: AppState, close: () -> Unit) {
         }
         if (current) {
             when (ui.searchKind) {
-                SearchKind.MUSIC -> ui.searchResults.tracks.take(HOME_SEARCH_RESULTS).forEach { track ->
+                SearchKind.MUSIC, SearchKind.LYRICS -> ui.searchResults.tracks.take(HOME_SEARCH_RESULTS).forEach { track ->
                     TrackRow(track, state, isCurrent = playback.track?.queueKey == track.queueKey) {
                         keyboard?.hide()
                         state.playFromSearch(track, ui.searchResults.tracks)
@@ -834,7 +834,13 @@ internal fun SearchScreen(state: AppState) {
     ScreenScaffold {
         // Music or Radio, small, beside the heading and above the box: what the page searches, with the box
         // left to be a box.
-        ScreenTitle("Search", close = { state.navigate(Destination.HOME) }, beside = { SearchKindPill(ui.searchKind, state::setSearchKind) })
+        ScreenTitle(
+            "Search",
+            close = { state.navigate(Destination.HOME) },
+            beside = { SearchKindPill(ui.searchKind, state::setSearchKind) },
+            // Song Find in the corner: which song is playing near you, then play it here.
+            action = { SongFindButton(state) },
+        )
         OutlinedTextField(
             ui.searchQuery,
             state::search,
@@ -855,6 +861,12 @@ internal fun SearchScreen(state: AppState) {
         )
         Spacer(Modifier.height(8.dp))
 
+        // A TikTok link is not searched: its song is found and put in "From TikTok", said here as it goes.
+        if (app.noctorium.social.TikTok.findLink(ui.searchQuery) != null) {
+            TikTokCard(state)
+            return@ScreenScaffold
+        }
+
         if (ui.searchKind == SearchKind.RADIO) {
             // Where the stations are from, in place of the services: Radio Browser is the only one asked.
             RadioCountryPicker(ui, state::setRadioCountry, Modifier.padding(horizontal = 16.dp))
@@ -872,7 +884,8 @@ internal fun SearchScreen(state: AppState) {
          * had a mode that aims the request, including YouTube videos, which the filter could not express
          * at all.
          */
-        FlowRow(
+        // A line of lyrics goes to YouTube Music whatever is chosen here, so the choice is not offered.
+        if (ui.searchKind != SearchKind.LYRICS) FlowRow(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

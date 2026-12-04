@@ -49,6 +49,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import app.noctorium.settings.VisualiserStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -133,6 +135,7 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
     // at what is next never costs the screen it was looked at from.
     var queueOpen by remember { mutableStateOf(false) }
     var queueSheetOpen by remember { mutableStateOf(false) }
+    var soundOpen by remember { mutableStateOf(false) }
 
     // Lyrics are fetched only when asked for. Eight providers get queried, and doing that for a track
     // nobody is reading along to is somebody's data spent on nothing.
@@ -159,6 +162,7 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
         openQueueSheet = { queueSheetOpen = true },
         connect = connect,
         openConnect = openConnect,
+        openSound = { soundOpen = true },
     )
     val laidOut: @Composable () -> Unit = {
         when (layout) {
@@ -222,6 +226,7 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
         }
         QueueOverNowPlaying(queueOpen, state) { queueOpen = false }
         QueueSheetOverNowPlaying(queueSheetOpen, playback, state) { queueSheetOpen = false }
+        SoundOverNowPlaying(soundOpen, state, settings.preferences.visualiser) { soundOpen = false }
       }
     }
 }
@@ -415,9 +420,12 @@ private fun NowPlayingToolbar(screen: NowPlaying) {
                 PlayerButton.SLEEP_TIMER -> if (showsPlayerButton(hidden, PlayerButton.SLEEP_TIMER, inUse = sleepTimer != null)) {
                     SleepTimerButton(screen.state, screen.haptics)
                 }
-                PlayerButton.LYRICS -> if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
-                    IconButton(screen.toggleLyrics) {
-                        Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                PlayerButton.LYRICS -> {
+                    VisualiserButton(screen)
+                    if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
+                        IconButton(screen.toggleLyrics) {
+                            Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
                 else -> if (showsPlayerButton(hidden, PlayerButton.QUEUE)) {
@@ -457,6 +465,8 @@ internal class NowPlaying(
     val connect: ConnectState = ConnectState(),
     /** Opens the Connect tab, from the devices button's picker and from the line saying where the song is playing. */
     val openConnect: () -> Unit = {},
+    /** Opens the visualiser over the song. */
+    val openSound: () -> Unit = {},
 ) {
     /** Whether the song is another device's, this phone being its remote control. */
     val remote: Boolean get() = connect.target != null
@@ -607,9 +617,12 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
                 PlayerButton.SLEEP_TIMER -> if (showsPlayerButton(hidden, PlayerButton.SLEEP_TIMER, inUse = sleepTimer != null)) {
                     SleepTimerButton(screen.state, screen.haptics)
                 }
-                PlayerButton.LYRICS -> if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
-                    IconButton(screen.toggleLyrics) {
-                        Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                PlayerButton.LYRICS -> {
+                    VisualiserButton(screen)
+                    if (showsPlayerButton(hidden, PlayerButton.LYRICS)) {
+                        IconButton(screen.toggleLyrics) {
+                            Text(if (screen.showLyrics) "♪" else "Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
                 else -> if (queueButton && showsPlayerButton(hidden, PlayerButton.QUEUE)) {
@@ -617,6 +630,29 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
                 }
             }
         }
+    }
+}
+
+/** The visualiser, large over the song, from its button: not for a song in Spotify's app, where nothing can be heard. */
+@Composable
+private fun VisualiserButton(screen: NowPlaying) {
+    if (!screen.onSpotify && !screen.remote) IconButton(screen.openSound) { Icon(Glyph.GRAPHIC_EQ.image, "Visualiser") }
+}
+
+/** The visualiser filling the screen, in the style chosen in Settings or Bars where that is off; a tap or back closes it. */
+@Composable
+private fun SoundOverNowPlaying(open: Boolean, state: AppState, style: VisualiserStyle, close: () -> Unit) {
+    DisposableEffect(open) {
+        state.setVisualiserOpen(open)
+        onDispose { state.setVisualiserOpen(false) }
+    }
+    if (!open) return
+    BackHandler(onBack = close)
+    Box(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.94f)).clickable(onClick = close),
+        contentAlignment = Alignment.Center,
+    ) {
+        Visualiser(state, style.orBars(), Modifier.fillMaxWidth(0.86f).aspectRatio(1f))
     }
 }
 
