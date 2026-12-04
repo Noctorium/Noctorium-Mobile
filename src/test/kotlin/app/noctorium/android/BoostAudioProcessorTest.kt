@@ -105,6 +105,22 @@ class BoostAudioProcessorTest {
         assertEquals(Loudness.integrated(quiet, 2, rate), Loudness.integrated(out, 2, rate), absoluteTolerance = .05)
     }
 
+    /** Behind voice down, Media3 says "end of stream" on every pass: once ended, it stays ended, and a flush starts it again. */
+    @Test
+    fun `told the stream ended again and again, it ends once`() {
+        val processor = configured(C.ENCODING_PCM_16BIT, 100)
+        run(processor, shorts(loud(1)))
+        assertTrue(processor.isEnded)
+        repeat(5) {
+            processor.queueEndOfStream()
+            assertFalse(processor.output.hasRemaining(), "no more silence written")
+            assertTrue(processor.isEnded, "still ended")
+        }
+        processor.flush()
+        val again = run(processor, shorts(loud(1)))
+        assertTrue(again.remaining() > rate, "plays again after the flush that starts the next round")
+    }
+
     @Test
     fun `a format it cannot work on is passed by`() {
         val processor = BoostAudioProcessor()

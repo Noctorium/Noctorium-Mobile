@@ -66,6 +66,7 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
     override fun onFlush() {
         val format = inputAudioFormat
         tailDue = false
+        tailWritten = false
         if (format.encoding != C.ENCODING_PCM_16BIT && format.encoding != C.ENCODING_PCM_FLOAT) {
             booster = null
             return
@@ -80,6 +81,7 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
     override fun onReset() {
         booster = null
         tailDue = false
+        tailWritten = false
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
@@ -119,8 +121,15 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
      * Once whatever is waiting to be taken has been: writing it now would put it in that output's place.
      */
     override fun onQueueEndOfStream() {
+        // Once per stream: behind another processor, Media3 says "end of stream" on every pass until this one has
+        // ended, and a tail each time kept it from ever ending -- repeat-one went round in silence.
+        if (tailWritten) return
+        tailWritten = true
         if (hasPendingOutput()) tailDue = true else writeTail()
     }
+
+    /** The end of this stream has been asked for, and its tail owed or written. */
+    private var tailWritten = false
 
     override fun getOutput(): ByteBuffer {
         if (tailDue && !hasPendingOutput()) {
