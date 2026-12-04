@@ -1,6 +1,7 @@
 package app.noctorium.android.ui
 
 import app.noctorium.settings.HomeLayout
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1357,6 +1358,8 @@ internal fun TrackMenuButton(
     val pinned = ui.pinnedTracks.any { it.queueKey == track.queueKey }
 
     var addOpen by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     if (editOpen) {
         EditTrackDialog(track, ui.trackEdits[track.queueKey], state) { editOpen = false }
@@ -1495,6 +1498,11 @@ internal fun TrackMenuButton(
                 text = { Text("Copy link") },
                 leadingIcon = { Icon(Glyph.LINK.image, null) },
                 onClick = { state.copyTrackLink(track); open = false },
+            )
+            DropdownMenuItem(
+                text = { Text("Share card") },
+                leadingIcon = { Icon(Glyph.SHARE.image, null) },
+                onClick = { open = false; scope.launch(kotlinx.coroutines.Dispatchers.Main) { shareCard(context, state, track) } },
             )
             last { open = false }
     }

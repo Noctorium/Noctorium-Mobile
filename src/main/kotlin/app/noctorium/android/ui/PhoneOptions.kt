@@ -293,6 +293,25 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
         }
         }
 
+        // What the setup asked: the taste Home and the mixes are made from, weekly discovery, and the setup again.
+        SettingAnchor(SettingIds.TASTE) {
+            Text("Your taste", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            val taste = preferences.taste
+            Text(
+                if (taste.isEmpty) "Nothing chosen yet." else (taste.artists + taste.moods.map { it.label }).joinToString(", "),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Discover weekly", fontSize = 14.sp)
+                    Text("A playlist of songs you haven't heard, new every Monday", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
+                androidx.compose.material3.Switch(preferences.discoverWeekly, state::setDiscoverWeekly)
+            }
+            androidx.compose.material3.TextButton(state::redoSetup) { Text("Redo first-time setup") }
+        }
+
         // A song picked on Home or from a search: a radio from it, or the songs around it -- and with autoplay off,
         // always the songs around it.
         SettingAnchor(SettingIds.HOME_PLAY) {
@@ -374,7 +393,7 @@ private val SEEK_STEPS = listOf(5, 10, 30)
 
 /** One of a few choices, with what it means, as a radio button in a group: where autoplay takes its songs from, say. */
 @Composable
-private fun ChoiceRadioRow(title: String, description: String, selected: Boolean, enabled: Boolean, choose: () -> Unit) {
+internal fun ChoiceRadioRow(title: String, description: String, selected: Boolean, enabled: Boolean, choose: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()

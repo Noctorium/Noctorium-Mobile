@@ -1,7 +1,10 @@
 package app.noctorium.android.ui
 
 import android.content.Intent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -26,6 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -35,6 +41,10 @@ import androidx.compose.ui.unit.sp
 import app.noctorium.core.AppState
 import app.noctorium.together.TogetherState
 import coil.compose.AsyncImage
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
 /**
  * Listen Together on the Connect tab: making or joining a room with other people, and, in one, its code to send
@@ -99,6 +109,24 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
             Spacer(Modifier.width(12.dp))
             Switch(everyone, onCheckedChange = null)
         }
+        val party = together.view?.room?.party == true
+        Row(
+            Modifier.fillMaxWidth().toggleable(party, role = Role.Switch, onValueChange = state::setRoomParty).padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Party", fontSize = 13.sp)
+                Text("Guests add songs from their phone's browser, no app or account", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(party, onCheckedChange = null)
+        }
+    }
+    together.partyLink?.let { link ->
+        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            QrCode(link, Modifier.size(200.dp))
+            Text("Scan to add songs: ${link.substringAfter("://")}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        }
     }
     Row {
         SkinnedButton(
@@ -109,5 +137,19 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
         ) { Text("Send the link") }
         Spacer(Modifier.width(8.dp))
         SkinnedTextButton(state::leaveRoom) { Text("Leave") }
+    }
+}
+
+/** [text] as a QR code, dark on light whatever the theme, as a phone's camera reads best. */
+@Composable
+private fun QrCode(text: String, modifier: Modifier = Modifier) {
+    val matrix = remember(text) {
+        QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 2, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M))
+    }
+    Canvas(modifier.background(Color.White)) {
+        val cell = size.minDimension / matrix.width
+        for (y in 0 until matrix.height) for (x in 0 until matrix.width) {
+            if (matrix.get(x, y)) drawRect(Color.Black, Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
+        }
     }
 }

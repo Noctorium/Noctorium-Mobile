@@ -28,6 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -184,9 +186,11 @@ private fun QueueRows(screen: NowPlaying, columns: List<QueueColumn>, rows: List
     TableHeadings(columns)
     val list = rememberLazyListState(initialFirstVisibleItemIndex = (playing - 1).coerceAtLeast(0))
     LaunchedEffect(playing) { if (playing >= 0) list.animateScrollToItem((playing - 1).coerceAtLeast(0)) }
+    // In a room, who added each song: the room's queue is this one, in the same order.
+    val together by screen.state.together.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), state = list) {
         itemsIndexed(rows, key = { index, track -> "$index:${track.queueKey}" }) { index, track ->
-            TableRow(index, track, columns, current = index == playing, odd = index % 2 == 1) {
+            TableRow(index, track, columns, current = index == playing, odd = index % 2 == 1, addedBy = together.addedBy(index)) {
                 screen.haptics.tick()
                 if (queue.tracks.isNotEmpty()) screen.state.jumpToQueueItem(index)
             }
@@ -338,7 +342,7 @@ private fun TableHeadings(columns: List<QueueColumn>) {
 
 /** One song in the table. */
 @Composable
-private fun TableRow(index: Int, track: Track, columns: List<QueueColumn>, current: Boolean, odd: Boolean, play: () -> Unit) {
+private fun TableRow(index: Int, track: Track, columns: List<QueueColumn>, current: Boolean, odd: Boolean, addedBy: String? = null, play: () -> Unit) {
     val skin = LocalSkin.current
     val line: @Composable () -> Unit = {
         Row(
@@ -356,7 +360,7 @@ private fun TableRow(index: Int, track: Track, columns: List<QueueColumn>, curre
                 .semantics(mergeDescendants = true) { contentDescription = "${index + 1}. ${track.title}" + if (current) ", playing" else "" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            columns.forEach { column -> Cell(column, Modifier) { CellText(index, track, column, current) } }
+            columns.forEach { column -> Cell(column, Modifier) { CellText(index, track, column, current, addedBy) } }
         }
     }
     if (current && skin != ThemeSkin.STANDARD) SkinSelected(line) else line()
@@ -364,7 +368,7 @@ private fun TableRow(index: Int, track: Track, columns: List<QueueColumn>, curre
 
 /** What one cell of a song's row says. */
 @Composable
-private fun CellText(index: Int, track: Track, column: QueueColumn, current: Boolean) {
+private fun CellText(index: Int, track: Track, column: QueueColumn, current: Boolean, addedBy: String? = null) {
     val accent = MaterialTheme.colorScheme.primary
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     if (column == QueueColumn.NUMBER && current) {
@@ -374,7 +378,7 @@ private fun CellText(index: Int, track: Track, column: QueueColumn, current: Boo
     val (text, colour, weight) = when (column) {
         QueueColumn.NUMBER -> Triple("${index + 1}", quiet, FontWeight.Normal)
         QueueColumn.TITLE -> Triple(track.title, if (current) accent else MaterialTheme.colorScheme.onSurface, if (current) FontWeight.SemiBold else FontWeight.Normal)
-        QueueColumn.ARTIST -> Triple(track.artistLine.ifBlank { "Unknown artist" }, quiet, FontWeight.Normal)
+        QueueColumn.ARTIST -> Triple(listOfNotNull(track.artistLine.ifBlank { "Unknown artist" }, addedBy).joinToString(" · "), quiet, FontWeight.Normal)
         QueueColumn.ALBUM -> Triple(track.album?.title.orEmpty(), quiet, FontWeight.Normal)
         QueueColumn.DURATION -> Triple(track.durationMs?.let(::formatDuration) ?: "", quiet, FontWeight.Normal)
         QueueColumn.SERVICE -> Triple(track.provider.displayName, quiet, FontWeight.Normal)

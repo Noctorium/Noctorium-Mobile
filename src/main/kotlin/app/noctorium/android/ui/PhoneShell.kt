@@ -218,12 +218,11 @@ fun NoctoriumPhone(state: AppState) {
     var signingInTo by remember { mutableStateOf<ProviderType?>(null) }
 
     // A first start: the setup, in place of everything else, until it is finished or skipped. Signing in from it
-    // finishes it and opens that service's sign-in here, as Settings would.
+    // opens that service's sign-in over it, as Settings would, and comes back to the setup where it was.
     if (!settings.preferences.setupDone) {
-        PhoneFirstTimeSetup(state) { service ->
-            state.finishSetup()
-            signingInTo = service
-        }
+        val signing = signingInTo
+        if (signing != null && hasSignInPage(signing)) SignInScreen(signing, state) { signingInTo = null }
+        else PhoneFirstTimeSetup(state) { service -> signingInTo = service }
         return
     }
 

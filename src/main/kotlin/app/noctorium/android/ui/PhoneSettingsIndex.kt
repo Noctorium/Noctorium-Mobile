@@ -117,6 +117,7 @@ internal object SettingIds {
     const val TYPEFACE = "typeface"
     const val CARD_SIZE = "card-size"
     const val HOME_LAYOUT = "home-layout"
+    const val TASTE = "taste"
     const val SERVICE_BADGES = "service-badges"
     const val OPENS_ON = "opens-on"
     const val ANIMATIONS = "animations"
@@ -585,6 +586,12 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         stores = listOf("radioFamiliarPercent"),
     ),
     PhoneSetting(
+        SettingIds.TASTE, "Your taste and Discover weekly", SettingsPage.PLAYBACK, "playback",
+        "The artists and moods Home and your mixes are made from, a playlist of new songs each Monday, and the first-time setup again.",
+        listOf("taste", "artists", "moods", "discover weekly", "new music", "first-time setup", "setup", "onboarding", "welcome"),
+        stores = listOf("taste", "discoverWeekly", "discoverWeek"),
+    ),
+    PhoneSetting(
         SettingIds.SLEEP_FADE, "Sleep timer fade", SettingsPage.PLAYBACK, "playback",
         "How long a sleep timer takes to fade the music out.",
         listOf("sleep timer", "fade out", "bedtime"),
@@ -933,6 +940,8 @@ internal val NOT_PHONE_SETTINGS: Map<String, String> = mapOf(
     "themeBefore" to "Not a setting: whether themes followed the day before the last look, for its Undo.",
     "shadowPicture" to "A secret, kept out of search: only the code in Experimental shows it.",
     "setupDone" to "Not a setting: whether the first-time setup has been finished or skipped, which it sets itself.",
+    "setupStep" to "Not a setting: where the first-time setup was left.",
+    "setupQuick" to "Not a setting: which way through the first-time setup was taken.",
     "playerBarStyle" to "The desktop's player bar; the phone's is phone.playerBarStyle.",
     "hoverControls" to "Controls that appear under a pointer: a phone has no pointer.",
     "backgroundDepth" to "The desktop window's background.",
