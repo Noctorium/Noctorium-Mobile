@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import app.noctorium.settings.Glass
+import app.noctorium.settings.pageMotionNow
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -306,10 +307,11 @@ fun NoctoriumPhone(state: AppState) {
     val screens: @Composable () -> Unit = { movableScreens(ui.destination, !overlaid && !nowPlayingOpen) }
     // A setting on a tab that the settings search led to: see TabSettingRequest.
     val tabSetting = remember { TabSettingRequest() }
-    CompositionLocalProvider(LocalTabSetting provides tabSetting, LocalGlassButtons provides glass) {
+    UiSoundsEffect(state)
+    CompositionLocalProvider(LocalTabSetting provides tabSetting, LocalGlassButtons provides glass, LocalUiSound provides state::sound) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-            // The page's light, on a Glow theme, under the screens and the bars alike: see PageGlow.
-            Box(Modifier.fillMaxSize().pageGlow()) {
+            // The page's light, on a Glow theme, under the screens and the bars alike: see PageGlow. Then what moves.
+            Box(Modifier.fillMaxSize().pageGlow().pageMotion(settings.preferences.pageMotionNow(), settings.preferences.motionWithBeat, state)) {
                 /*
                  * The player bar at the head of the screen, for anyone who asked for it there.
                  *
@@ -378,7 +380,7 @@ fun NoctoriumPhone(state: AppState) {
                                 // A hidden tab is only off the bar. Its page is still drawn when something leads
                                 // there -- a shared link opening Link, a playlist on Home opening Library -- and
                                 // simply has no tab lit while it is showing.
-                                visibleTabs(settings.preferences.phone.hiddenDestinations, settings.preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME),
+                                visibleTabs(settings.preferences.phone.hiddenDestinations, order = settings.preferences.sidebar.order, settingsOnHome = settings.preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME),
                                 state::navigate,
                             )
                         } else {
@@ -388,7 +390,7 @@ fun NoctoriumPhone(state: AppState) {
                                 state,
                                 ui.destination,
                                 settings.preferences.phone.navigationLabels,
-                                visibleTabs(settings.preferences.phone.hiddenDestinations, settings.preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME),
+                                visibleTabs(settings.preferences.phone.hiddenDestinations, order = settings.preferences.sidebar.order, settingsOnHome = settings.preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME),
                                 clock = settings.preferences.taskbarClock && (
                                     playback.track == null || barAtTop ||
                                         settings.preferences.phone.playerBarStyle != PhonePlayerBarStyle.TASKBAR
@@ -538,7 +540,7 @@ private fun BoxScope.GlassChrome(
             GlassNavigation(
                 destination,
                 settings.preferences.phone.navigationLabels,
-                visibleTabs(settings.preferences.phone.hiddenDestinations, settings.preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME),
+                visibleTabs(settings.preferences.phone.hiddenDestinations, order = settings.preferences.sidebar.order, settingsOnHome = settings.preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME),
                 state::navigate,
             )
         }
@@ -1222,13 +1224,14 @@ internal fun TrackRow(
     track: Track,
     state: AppState,
     isCurrent: Boolean = false,
+    showCover: Boolean = true,
     trailing: @Composable (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     if (isCurrent && LocalSkin.current != ThemeSkin.STANDARD) {
-        SkinSelected { TrackRowLine(track, state, isCurrent, trailing, onClick) }
+        SkinSelected { TrackRowLine(track, state, isCurrent, showCover, trailing, onClick) }
     } else {
-        TrackRowLine(track, state, isCurrent, trailing, onClick)
+        TrackRowLine(track, state, isCurrent, showCover, trailing, onClick)
     }
 }
 
@@ -1237,15 +1240,18 @@ private fun TrackRowLine(
     track: Track,
     state: AppState,
     isCurrent: Boolean,
+    showCover: Boolean,
     trailing: @Composable (() -> Unit)?,
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = LocalDensityLook.current.space(8).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Artwork(track.artworkUrl, 52.dp)
-        Spacer(Modifier.width(12.dp))
+        if (showCover) {
+            Artwork(track.artworkUrl, LocalDensityLook.current.cover(52).dp)
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f)) {
             val title: @Composable () -> Unit = {
                 Text(

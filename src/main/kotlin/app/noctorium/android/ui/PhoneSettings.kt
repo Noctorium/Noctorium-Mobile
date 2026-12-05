@@ -527,8 +527,13 @@ private fun pageCards(
         "own-themes" to { OwnThemesCard(settings, state) },
         "colour" to { ColourCard(settings, state) },
         "page-picture" to { PagePictureCard(settings, state) },
+        "moving-background" to { MovingBackgroundCard(settings, state) },
     )
-    SettingsPage.TEXT_AND_LAYOUT -> listOf("text" to { TextAndLayoutCard(settings, state) })
+    SettingsPage.TEXT_AND_LAYOUT -> listOf(
+        "text" to { TextAndLayoutCard(settings, state) },
+        "density" to { DensityCard(settings, state) },
+        "ui-sounds" to { UiSoundsCard(settings, state) },
+    )
     SettingsPage.HOME_LOOK -> listOf("home" to { HomeLookCard(settings, state) })
     SettingsPage.PLAYER_BAR -> listOf(
         "player-bar" to { PlayerBarCard(settings, state) },
@@ -538,10 +543,14 @@ private fun pageCards(
     )
     SettingsPage.NOW_PLAYING -> listOf(
         "now-playing" to { NowPlayingLookCard(settings, state) },
+        "np-motion" to { NowPlayingMotionCard(settings, state) },
         "playlist-layout" to { PlaylistLayoutCard(settings, state) },
     )
     SettingsPage.ICONS -> listOf("icons" to { IconSetCard(settings, state) })
-    SettingsPage.TABS -> listOf("tabs" to { TabsCard(settings, state) })
+    SettingsPage.TABS -> listOf(
+        "tabs" to { TabsCard(settings, state) },
+        "tab-order" to { TabOrderCard(settings, state) },
+    )
     SettingsPage.PLAYBACK -> listOf(
         "playback" to { PlaybackOptionsCard(settings, state) },
         "song-find" to { SongFindSettingsCard() },

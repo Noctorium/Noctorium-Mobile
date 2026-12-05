@@ -609,7 +609,7 @@ internal fun NowPlayingLookCard(settings: SettingsState, state: AppState) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChoiceRow(label: String, chips: @Composable () -> Unit) {
+internal fun ChoiceRow(label: String, chips: @Composable () -> Unit) {
     Column(Modifier.padding(bottom = 10.dp)) {
         Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))

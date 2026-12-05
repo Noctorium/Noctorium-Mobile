@@ -430,12 +430,14 @@ internal fun OptionRow(label: String, chips: @Composable () -> Unit) {
  */
 @Composable
 internal fun Toggle(title: String, detail: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    val sound = LocalUiSound.current
+    val toggled: (Boolean) -> Unit = { sound(app.noctorium.sound.UiSound.TOGGLE); onChange(it) }
     if (LocalSkin.current != ThemeSkin.STANDARD) {
         // Windows' way round: the box first and what it does after it, and the words as good as the box to tap.
         Row(
             Modifier
                 .fillMaxWidth()
-                .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
+                .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = toggled)
                 .padding(vertical = 6.dp)
                 .alpha(if (enabled) 1f else DISABLED_ALPHA),
             verticalAlignment = Alignment.Top,
@@ -459,7 +461,7 @@ internal fun Toggle(title: String, detail: String, checked: Boolean, enabled: Bo
         // A gap before the switch: without it a long line of detail ran right up to the switch's edge, and
         // the last word read as if it were printed on the switch.
         Spacer(Modifier.width(12.dp))
-        SkinnedSwitch(checked, onChange, enabled = enabled)
+        SkinnedSwitch(checked, toggled, enabled = enabled)
     }
 }
 

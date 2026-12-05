@@ -115,6 +115,7 @@ internal fun QueueScreen(
                     track,
                     state,
                     isCurrent = index == queue.currentIndex,
+                    showCover = state.settings.value.preferences.queueCovers,
                     trailing = {
                         IconButton({ state.removeQueueItem(index) }) {
                             Icon(Glyph.DELETE.image, "Remove from the queue", Modifier.size(18.dp))

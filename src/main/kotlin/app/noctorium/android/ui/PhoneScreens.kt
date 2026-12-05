@@ -363,7 +363,7 @@ private fun TrackCarousel(
     preferences: NoctoriumPreferences,
 ) {
     if (tracks.isEmpty()) return
-    val width = if (preferences.homeLayout == HomeLayout.TILES) HOME_TILE else preferences.cardSize.phoneWidth()
+    val width = if (preferences.homeLayout == HomeLayout.TILES) HOME_TILE else preferences.cardSize.phoneWidth() * preferences.density.coverScale
     val showBadges = preferences.badgePolicy.showsFor(tracks)
     Column(Modifier.padding(top = 14.dp)) {
         ShelfHeading(title, subtitle)
@@ -536,7 +536,7 @@ internal fun PlaylistCarousel(
     // Once each: a service that lists the same album twice would otherwise stop the row with a repeated key.
     val shown = remember(playlists) { playlists.distinctBy(Playlist::playlistKey) }
     if (shown.isEmpty()) return
-    val width = if (preferences.homeLayout == HomeLayout.TILES) HOME_TILE else preferences.cardSize.phoneWidth()
+    val width = if (preferences.homeLayout == HomeLayout.TILES) HOME_TILE else preferences.cardSize.phoneWidth() * preferences.density.coverScale
     // A Hybrid search's albums and artists come from several services, as a mixed shelf's songs do.
     val showBadges = preferences.badgePolicy.showsForServices(shown.map(Playlist::provider))
     Column(Modifier.padding(top = 14.dp)) {

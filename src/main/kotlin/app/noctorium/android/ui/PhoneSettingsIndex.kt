@@ -175,6 +175,14 @@ internal object SettingIds {
     const val DAY_AND_NIGHT = "day-and-night"
     const val OWN_THEMES = "own-themes"
     const val PAGE_PICTURE = "page-picture"
+    const val PAGE_MOTION = "page-motion"
+    const val MOTION_BEAT = "motion-beat"
+    const val SEASONS = "seasons"
+    const val DENSITY = "density"
+    const val QUEUE_COVERS = "queue-covers"
+    const val UI_SOUNDS = "ui-sounds"
+    const val TAB_ORDER = "tab-order"
+    const val NP_MOTION = "np-motion"
     const val LOOKS = "looks"
     const val LAST_FM = "lastfm"
     const val LIBRE_FM = "librefm"
@@ -317,6 +325,54 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         "Your own picture behind the pages, with blur and darkness.",
         listOf("wallpaper", "photo", "image behind", "background picture"),
         stores = listOf("pageBackdrop"),
+    ),
+    PhoneSetting(
+        SettingIds.PAGE_MOTION, "Moving scenery", SettingsPage.THEME, "moving-background",
+        "Aurora, drift, rain, snow or stars, moving slowly behind the pages.",
+        listOf("moving background", "animated background", "live wallpaper", "particles", "aurora", "snow", "rain", "stars"),
+        stores = listOf("pageMotion"),
+    ),
+    PhoneSetting(
+        SettingIds.MOTION_BEAT, "Move with the beat", SettingsPage.THEME, "moving-background",
+        "The moving background swells a little with the music.",
+        listOf("beat", "pulse", "music reactive"),
+        stores = listOf("motionWithBeat"),
+        whenShown = "with a moving background",
+    ),
+    PhoneSetting(
+        SettingIds.SEASONS, "Seasonal themes", SettingsPage.THEME, "moving-background",
+        "Snow in winter, orange and purple at Halloween; your own theme comes back after.",
+        listOf("holiday", "christmas", "halloween", "winter", "summer", "festive"),
+        stores = listOf("seasons"),
+    ),
+    PhoneSetting(
+        SettingIds.DENSITY, "Density", SettingsPage.TEXT_AND_LAYOUT, "density",
+        "Compact, comfortable or spacious: how close together rows and cards sit.",
+        listOf("compact", "spacing", "padding", "dense", "spacious"),
+        stores = listOf("density"),
+    ),
+    PhoneSetting(
+        SettingIds.QUEUE_COVERS, "Covers in the queue", SettingsPage.TEXT_AND_LAYOUT, "density",
+        "Each song in the queue with its cover, or a plain list.",
+        listOf("queue artwork", "queue thumbnails"),
+        stores = listOf("queueCovers"),
+    ),
+    PhoneSetting(
+        SettingIds.UI_SOUNDS, "Button sounds", SettingsPage.TEXT_AND_LAYOUT, "ui-sounds",
+        "Soft, retro or typewriter sounds for the buttons, with their volume and one at start-up.",
+        listOf("ui sounds", "click sounds", "sound effects", "beeps", "startup sound"),
+        stores = listOf("uiSounds"),
+    ),
+    PhoneSetting(
+        SettingIds.TAB_ORDER, "Order of the tabs", SettingsPage.TABS, "tab-order",
+        "The tabs along the bottom in your own order, the same as the desktop's sidebar.",
+        listOf("reorder tabs", "move tabs", "tab position", "sidebar order"),
+        stores = listOf("sidebar"),
+    ),
+    PhoneSetting(
+        SettingIds.NP_MOTION, "Scenery behind now playing", SettingsPage.NOW_PLAYING, "np-motion",
+        "Behind now playing: the visualiser, particles, a slow zoom or an aura.",
+        listOf("moving backdrop", "now playing background", "aura", "particles", "zoom", "animated backdrop"),
     ),
     PhoneSetting(
         SettingIds.VOLUME_SHAPE, "Shape of the volume", SettingsPage.PLAYER_BAR, "volume-look",
@@ -936,6 +992,9 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
  * holds to that, so a setting added to Base is not quietly left out of the phone's search.
  */
 internal val NOT_PHONE_SETTINGS: Map<String, String> = mapOf(
+    "seasonApplied" to "Not a setting: the season whose theme is on, which the seasons set themselves.",
+    "themeBeforeSeason" to "Not a setting: the theme a season took the place of, to put back after it.",
+    "miniPlayerSkin" to "The mini player's skin: the desktop's and the web player's, which have a mini player.",
     "lookBefore" to "Not a setting: how things were before the last look, for its Undo.",
     "themeBefore" to "Not a setting: whether themes followed the day before the last look, for its Undo.",
     "shadowPicture" to "A secret, kept out of search: only the code in Experimental shows it.",

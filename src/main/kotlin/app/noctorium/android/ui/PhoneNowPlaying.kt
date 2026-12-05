@@ -180,7 +180,12 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
       Box(Modifier.fillMaxSize()) {
         if (LocalSkin.current == ThemeSkin.STANDARD) {
             // The cover blurred behind it all, or the page as it is -- with its light, on a Glow theme.
-            if (drawsBlurredCover(settings.preferences, layout, track.artworkUrl != null)) AmbientBackdrop(track.artworkUrl) else PageGlowLayer()
+            val backdrop = settings.preferences.nowPlayingBackdrop
+            when {
+                backdrop.moving -> PhoneMovingBackdrop(track, backdrop, state, settings.preferences.visualiser)
+                drawsBlurredCover(settings.preferences, layout, track.artworkUrl != null) -> AmbientBackdrop(track.artworkUrl)
+                else -> PageGlowLayer()
+            }
             laidOut()
         } else {
             /*
@@ -238,7 +243,7 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
  * its own backdrop, nor with no cover to blur. Where it does not, the page shows, glow and all.
  */
 internal fun drawsBlurredCover(preferences: NoctoriumPreferences, layout: PhoneNowPlayingLayout, hasCover: Boolean): Boolean =
-    hasCover && layout != PhoneNowPlayingLayout.FULL_COVER && preferences.nowPlayingBackdrop != NowPlayingBackdrop.PLAIN
+    hasCover && layout != PhoneNowPlayingLayout.FULL_COVER && preferences.nowPlayingBackdrop != NowPlayingBackdrop.PLAIN && !preferences.nowPlayingBackdrop.moving
 
 /**
  * Whether [layout] shows the lyrics, [asked] being whether they have been asked for -- by the lyrics button, or the

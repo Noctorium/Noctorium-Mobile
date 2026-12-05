@@ -100,10 +100,29 @@ internal val HIDEABLE_TABS: List<Destination> = listOf(
  * names Home or Settings cannot leave the bar with no way home or no way back to this choice. Home, Queue
  * and Settings always remain, which is never fewer than the two a bar needs to be a bar.
  */
-internal fun visibleTabs(hidden: Set<Destination>, settingsOnHome: Boolean = false): List<Destination> {
-    val tabs = PHONE_TAB_ORDER.filter { it !in HIDEABLE_TABS || it !in hidden }
+internal fun visibleTabs(hidden: Set<Destination>, settingsOnHome: Boolean = false, order: List<String> = emptyList()): List<Destination> {
+    val tabs = orderedTabs(order).filter { it !in HIDEABLE_TABS || it !in hidden }
     // Settings leaves the bar when its button is on Home, unless that would leave Home alone there.
     return if (settingsOnHome && tabs.size > 2) tabs - Destination.SETTINGS else tabs
+}
+
+/**
+ * Every tab in the listener's order -- core's [app.noctorium.settings.SidebarLook.order], by name, which the desktop's
+ * sidebar shares -- and the rest in their usual order after. Settings stays last, so it is always found.
+ */
+internal fun orderedTabs(order: List<String>): List<Destination> {
+    val named = order.mapNotNull { name -> PHONE_TAB_ORDER.firstOrNull { it.name == name } }.distinct()
+    return (named + PHONE_TAB_ORDER.filterNot { it in named }).sortedBy { it == Destination.SETTINGS }
+}
+
+/** [orderedTabs] with [tab] moved [by] places, as the names it is kept by. */
+internal fun movedTab(ordered: List<Destination>, tab: Destination, by: Int): List<String> {
+    val all = ordered.toMutableList()
+    val at = all.indexOf(tab)
+    val to = (at + by).coerceIn(0, all.lastIndex)
+    all.removeAt(at)
+    all.add(to, tab)
+    return all.map { it.name }
 }
 
 /** What a tab is called under its icon, and beside its switch in Settings. */

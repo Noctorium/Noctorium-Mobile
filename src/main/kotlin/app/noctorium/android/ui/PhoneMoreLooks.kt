@@ -439,7 +439,7 @@ internal fun PagePictureCard(settings: SettingsState, state: AppState) {
 }
 
 @Composable
-private fun Amount(name: String, value: Int, range: IntRange, change: (Int) -> Unit) {
+internal fun Amount(name: String, value: Int, range: IntRange, change: (Int) -> Unit) {
     var dragging by remember(value) { mutableFloatStateOf(value.toFloat()) }
     Text("$name ${dragging.roundToInt()}", fontSize = 13.sp)
     SkinnedSlider(value = dragging, onValueChange = { dragging = it }, valueRange = range.first.toFloat()..range.last.toFloat(), onValueChangeFinished = { change(dragging.roundToInt()) })

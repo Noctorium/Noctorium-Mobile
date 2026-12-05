@@ -132,7 +132,8 @@ class GlowThemesTest {
     fun `on the older themes the cover is blurred behind Now playing exactly when the ambient backdrop is on`() {
         ThemePreset.entries.filter { it.glow == null }.forEach { theme ->
             NowPlayingBackdrop.entries.forEach { backdrop ->
-                assertTrue(drawsBlurredCover(preferences(theme, backdrop = backdrop), PhoneNowPlayingLayout.CLASSIC, hasCover = true), "$theme")
+                // The moving backdrops draw themselves instead of the blurred cover.
+                assertEquals(!backdrop.moving, drawsBlurredCover(preferences(theme, backdrop = backdrop), PhoneNowPlayingLayout.CLASSIC, hasCover = true), "$theme $backdrop")
                 assertFalse(drawsBlurredCover(preferences(theme, ambient = false, backdrop = backdrop), PhoneNowPlayingLayout.CLASSIC, hasCover = true))
             }
             assertFalse(drawsBlurredCover(preferences(theme), PhoneNowPlayingLayout.CLASSIC, hasCover = false))

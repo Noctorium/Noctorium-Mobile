@@ -5,11 +5,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import app.noctorium.settings.FontChoice
 
-/** The family each choice means on a phone: the three every Android has, so nothing is downloaded. */
+/** The family each choice means on a phone: the three every Android has, or one of core's built-in files. */
 internal fun FontChoice.family(): FontFamily = when (this) {
     FontChoice.DEFAULT -> FontFamily.Default
     FontChoice.SERIF -> FontFamily.Serif
     FontChoice.MONO -> FontFamily.Monospace
+    else -> builtInFamily()
 }
 
 /**

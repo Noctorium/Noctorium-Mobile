@@ -96,7 +96,8 @@ internal fun NoctoriumTheme(
          * is what somebody who set both meant.
          */
         CompositionLocalProvider(
-            LocalDensity provides Density(density.density, density.fontScale * preferences.textSize.scale),
+            LocalDensity provides Density(density.density, density.fontScale * preferences.textSize.scale * preferences.font.scale),
+            LocalDensityLook provides preferences.density,
             LocalMotion provides preferences.animations,
             LocalEqualizerAvailable provides equalizerAvailable,
             LocalSkin provides skin,
