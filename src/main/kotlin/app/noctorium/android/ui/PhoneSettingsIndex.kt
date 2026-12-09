@@ -145,6 +145,7 @@ internal object SettingIds {
     const val SKIP_SILENCE = "skip-silence"
     const val SKIP_NON_MUSIC = "skip-non-music"
     const val NOCTORIUM_ENGINE = "noctorium-engine"
+    const val NOCTORIUM_PLAYER = "noctorium-player"
     const val SONG_CACHE = "song-cache"
     const val SONG_FIND = "song-find"
     const val SLEEP_FADE = "sleep-fade"
@@ -617,6 +618,12 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         "The original engine (NewPipe) or Noctorium's own, which finds songs faster.",
         listOf("engine", "newpipe", "faster", "search engine", "extractor", "noctorium engine", "default engine"),
         stores = listOf("noctoriumEngine"),
+    ),
+    PhoneSetting(
+        SettingIds.NOCTORIUM_PLAYER, "Player", SettingsPage.ENGINE, "engine",
+        "The standard player (Media3) or Noctorium's own, which is new.",
+        listOf("player", "media3", "exoplayer", "noctorium player", "own player"),
+        stores = listOf("noctoriumPlayer"),
     ),
     PhoneSetting(
         SettingIds.SONG_CACHE, "Song cache", SettingsPage.ENGINE, "song-cache",

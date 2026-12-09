@@ -254,6 +254,7 @@ private fun SettingsHome(
                 SettingsPage.ENGINE.glyph.image,
                 "Engine and song cache",
                 (if (preferences.noctoriumEngine) "Noctorium engine" else "Original engine") +
+                    (if (preferences.noctoriumPlayer) " · Noctorium player" else "") +
                     if (preferences.songCache) " · keeping songs as they play" else " · song cache off",
             ) { open(SettingsPage.ENGINE, null) }
         }

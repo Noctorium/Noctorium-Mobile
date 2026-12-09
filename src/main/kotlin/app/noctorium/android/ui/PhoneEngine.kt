@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +43,23 @@ internal fun EngineChoiceCard(settings: SettingsState, state: AppState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
+        }
+        Spacer(Modifier.height(14.dp))
+        val ours = settings.preferences.noctoriumPlayer
+        val fallback by state.playerFallback.collectAsState()
+        SettingAnchor(SettingIds.NOCTORIUM_PLAYER) {
+            OptionRow("Play songs with") {
+                SkinnedFilterChip(selected = !ours, onClick = { state.setNoctoriumPlayer(false) }, label = { Text("Standard player", fontSize = 11.sp) })
+                SkinnedFilterChip(selected = ours, onClick = { state.setNoctoriumPlayer(true) }, label = { Text("Noctorium player", fontSize = 11.sp) })
+            }
+            Text(
+                "The standard player is Media3, as Noctorium has always used, and the default. The Noctorium player is its own, new and " +
+                    "growing: no equaliser, volume booster, speed, crossfade, visualiser or song cache yet, and a song it cannot play yet " +
+                    "plays on the standard one. Changes from the next song.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+            )
+            if (ours) fallback?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
         }
     }
 }

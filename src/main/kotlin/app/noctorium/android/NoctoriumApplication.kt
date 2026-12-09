@@ -48,6 +48,9 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
         private set
     lateinit var player: Media3PlaybackEngine
         private set
+
+    /** Media3 and Noctorium's own player, the listener's choice between them; see ChosenPlaybackEngine. */
+    private lateinit var players: app.noctorium.playback.ChosenPlaybackEngine
     lateinit var secrets: SecretStore
         private set
     lateinit var state: AppState
@@ -106,13 +109,21 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
             vkAgent = { (backend as? NewPipeBackend)?.vkAgent },
         )
 
+        players = app.noctorium.playback.ChosenPlaybackEngine(
+            standard = player,
+            buildOurs = {
+                app.noctorium.player.NoctoriumPlayer.init(this)
+                NoctoriumPhoneEngine(backend, downloadedFile = downloads::localFile, vkAgent = { (backend as? NewPipeBackend)?.vkAgent })
+            },
+        )
+
         state = AppState(
             ytDlp = backend,
             settingsRepository = settingsRepository,
             credentials = secrets,
             system = AndroidBridge(this),
             downloads = downloads,
-            playbackEngine = player,
+            playbackEngine = players,
             // A phone has no other browser to borrow a session from and no yt-dlp to probe with, so a
             // saved session is taken at its word rather than reported as broken.
             accountProbe = UncheckedSession,
@@ -182,7 +193,9 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
     override fun carMusic(): app.noctorium.auto.CarMusic? = if (::state.isInitialized) app.noctorium.auto.AppStateCarMusic(state) else null
 
     /** Whether the player is playing, or loading to play: what the music needs the foreground for. */
-    override fun playingHere(): Boolean = player.mediaPlayer.let {
+    override fun playingHere(): Boolean = if (::players.isInitialized && players.oursActive.value) {
+        players.state.value.status.let { it == app.noctorium.playback.PlaybackStatus.PLAYING || it == app.noctorium.playback.PlaybackStatus.RESOLVING }
+    } else player.mediaPlayer.let {
         it.playWhenReady && (it.playbackState == androidx.media3.common.Player.STATE_READY || it.playbackState == androidx.media3.common.Player.STATE_BUFFERING)
     }
 
@@ -194,7 +207,8 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
      * nothing to skip to.
      */
     override fun sessionPlayer(): androidx.media3.common.Player = QueueAwarePlayer(
-        player = player.mediaPlayer,
+        // ExoPlayer, or while Noctorium's own player plays, that one as Media3 sees it.
+        player = if (players.oursActive.value) ownSessionPlayer else player.mediaPlayer,
         goNext = state::next,
         goPrevious = state::previous,
         // The queue the player shows: this phone's, or the one on the device it is the remote control of.
@@ -212,6 +226,24 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
         },
         togglePlayback = state::togglePlayback,
     )
+
+    /** Noctorium's own player as the media session sees it; built the first time it plays. */
+    private val ownSessionPlayer by lazy {
+        OwnSessionPlayer(
+            playback = players.state,
+            onPlay = { scope.launch { players.resume() } },
+            onPause = { scope.launch { players.pause() } },
+            onSeek = { at -> scope.launch { players.seekTo(at) } },
+            onStop = { scope.launch { players.stop() } },
+            scope = scope,
+        )
+    }
+
+    /** The session moves between ExoPlayer and Noctorium's own as the one playing changes. */
+    override fun followSessionPlayer(change: (androidx.media3.common.Player) -> Unit): AutoCloseable {
+        val job = scope.launch { players.oursActive.drop(1).collect { change(sessionPlayer()) } }
+        return AutoCloseable { job.cancel() }
+    }
 
     override val keepAliveOn: Boolean
         get() = ::state.isInitialized && state.settings.value.preferences.phone.keepAlive

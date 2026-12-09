@@ -33,6 +33,9 @@ interface PlaybackHost {
 
     /** Noctorium as Android Auto's menu reads it; null for a session with no menu, as a test's is. */
     fun carMusic(): CarMusic? = null
+
+    /** Calls [change] with a new session player whenever a different player starts playing; closed to stop. */
+    fun followSessionPlayer(change: (Player) -> Unit): AutoCloseable = AutoCloseable {}
 }
 
 /**
@@ -111,7 +114,16 @@ class PlaybackService : MediaLibraryService() {
             addSession(built)
         }
         settleCarriedOver(player)
+        // Media3's player or Noctorium's own: the same session, the lock screen and notification with it.
+        following = host.followSessionPlayer { next ->
+            val current = session ?: return@followSessionPlayer
+            current.player.removeListener(watch)
+            current.player = next
+            next.addListener(watch)
+        }
     }
+
+    private var following: AutoCloseable? = null
 
     /**
      * The foreground the process before this one left behind, when Android starts the service again by itself.
@@ -326,6 +338,8 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         running = null
+        following?.close()
+        following = null
         main.removeCallbacks(afterChange)
         // Stopped by Android while the music plays on: noted, and the application brings a service up again for it.
         session?.player?.let { player ->

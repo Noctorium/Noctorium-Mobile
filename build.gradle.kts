@@ -206,6 +206,7 @@ kotlin {
 }
 
 apply(from = File(project(":core").projectDir, "../engine.gradle.kts"))
+apply(from = File(project(":core").projectDir, "../player.gradle.kts"))
 
 dependencies {
     implementation(project(":core"))
@@ -252,6 +253,8 @@ dependencies {
     implementation("com.github.TeamNewPipe:NewPipeExtractor:${property("newPipe")}")
     // The Noctorium engine, the listener's other choice. Built against the same NewPipe.
     implementation(files(tasks.named("fetchEngineAar")))
+    // Noctorium's own player, the listener's other choice beside Media3.
+    implementation(files(tasks.named("playerAar")))
 
     // Media3, for playing what the extractor found and for behaving like a music app while doing it.
     implementation("androidx.media3:media3-exoplayer:1.5.1")
