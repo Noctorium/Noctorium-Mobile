@@ -1,5 +1,8 @@
 package app.noctorium.android.ui
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Switch
 import app.noctorium.settings.LyricsSpacing
 import app.noctorium.settings.LyricsHighlight
 import androidx.compose.foundation.Canvas
@@ -308,6 +311,20 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 10.dp),
             )
+            Row(
+                Modifier.fillMaxWidth().toggleable(preferences.materialExpressive, role = Role.Switch, onValueChange = state::setMaterialExpressive).padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Material 3 Expressive", fontSize = 13.sp)
+                    Text(
+                        "Big rounded shapes, and from Android 12 the colours of your wallpaper in place of the theme's.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(preferences.materialExpressive, onCheckedChange = null)
+            }
         }
 
         SettingAnchor(SettingIds.CORNERS) {

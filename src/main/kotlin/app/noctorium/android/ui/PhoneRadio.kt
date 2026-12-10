@@ -53,6 +53,7 @@ internal fun SearchKind.glyph(): Glyph = when (this) {
     SearchKind.PLAYLISTS -> Glyph.QUEUE_MUSIC
     SearchKind.MUSIC -> Glyph.MUSIC_NOTE
     SearchKind.LYRICS -> Glyph.LYRICS
+    SearchKind.USERS -> Glyph.PERSON_ADD
 }
 
 /** What each kind of search finds, under its name in the menu. */
@@ -62,6 +63,7 @@ internal fun SearchKind.about(): String = when (this) {
     SearchKind.ARTISTS -> "Artists, each opening their page on their service"
     SearchKind.PLAYLISTS -> "Playlists from YouTube Music, SoundCloud and the rest"
     SearchKind.LYRICS -> "Songs from a line of their words, by YouTube Music"
+    SearchKind.USERS -> "People on Noctorium, and what they are listening to"
 }
 
 /** What the search box asks for, for each kind. */
@@ -71,6 +73,7 @@ internal fun SearchKind.placeholder(): String = when (this) {
     SearchKind.ARTISTS -> "An artist's name"
     SearchKind.PLAYLISTS -> "A playlist's name or a mood"
     SearchKind.LYRICS -> "A line of the song you remember"
+    SearchKind.USERS -> "A username or a name"
 }
 
 /**
@@ -79,7 +82,7 @@ internal fun SearchKind.placeholder(): String = when (this) {
  * accent, with a touch target that is still a finger wide.
  */
 @Composable
-internal fun SearchKindPill(kind: SearchKind, choose: (SearchKind) -> Unit, modifier: Modifier = Modifier) {
+internal fun SearchKindPill(kind: SearchKind, choose: (SearchKind) -> Unit, modifier: Modifier = Modifier, kinds: List<SearchKind> = SearchKind.entries) {
     var open by remember { mutableStateOf(false) }
     val accent = MaterialTheme.colorScheme.primary
     Box(modifier) {
@@ -96,7 +99,7 @@ internal fun SearchKindPill(kind: SearchKind, choose: (SearchKind) -> Unit, modi
             Icon(Glyph.EXPAND_MORE.image, "Music or radio", Modifier.size(16.dp), tint = accent)
         }
         DropdownMenu(open, { open = false }) {
-            SearchKind.entries.forEach { option ->
+            kinds.forEach { option ->
                 DropdownMenuItem(
                     text = {
                         Column {

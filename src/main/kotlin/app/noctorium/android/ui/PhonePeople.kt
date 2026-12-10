@@ -54,6 +54,20 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
             Spacer(Modifier.width(12.dp))
             Switch(user.private, onCheckedChange = null)
         }
+        Row(
+            Modifier.fillMaxWidth().toggleable(user.shareListening, enabled = !busy, role = Role.Switch) { state.changeNoctoriumProfile("share-listening", mapOf("shareListening" to it.toString())) }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Share what I'm playing", fontSize = 13.sp)
+                Text(
+                    "What you play now and played last, on your profile, for whoever can see it.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(user.shareListening, onCheckedChange = null)
+        }
         OutlinedTextField(people.query, state::searchPeople, label = { Text("Find people by username or name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         if (!people.searching) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
@@ -63,7 +77,10 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
             }
         }
         people.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
-        people.opened?.let { PersonRow(it, state, 52.dp, opened = true) }
+        people.opened?.let {
+            PersonRow(it, state, 52.dp, opened = true)
+            PersonListening(it, state)
+        }
         when {
             people.loading -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
             people.found.isEmpty() && people.error == null ->
@@ -73,8 +90,57 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
     }
 }
 
+/** Search's Users: the people found as the name is typed, and the one opened, with what they are listening to. */
 @Composable
-private fun PersonRow(person: Person, state: AppState, size: Dp, opened: Boolean) {
+internal fun UsersResults(state: AppState) {
+    val people by state.people.collectAsState()
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        people.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp)) }
+        people.opened?.let {
+            PersonRow(it, state, 56.dp, opened = true)
+            PersonListening(it, state)
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        }
+        when {
+            people.loading -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+            !people.searching -> Text("Type a username or a name.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            people.found.isEmpty() && people.error == null -> Text(people.nobody, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            else -> people.found.forEach { PersonRow(it, state, 44.dp, opened = false) }
+        }
+    }
+}
+
+/** What an opened profile's owner plays now and played last, where they let it be seen. */
+@Composable
+internal fun PersonListening(person: Person, state: AppState) {
+    if (!person.visible) return
+    val plays = person.recentPlays
+    if (plays == null) {
+        Text("${person.name} keeps what they listen to to themselves.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp))
+        return
+    }
+    val now = person.nowPlaying
+    Text("Now playing", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+    if (now == null) Text("Nothing right now.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+    else Row(verticalAlignment = Alignment.CenterVertically) {
+        AsyncImage(now.artworkUrl, null, Modifier.size(48.dp).clip(MaterialTheme.shapes.small), contentScale = ContentScale.Crop)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(now.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(now.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        SkinnedTextButton({ state.playWhatTheyPlay(now) }) { Text("Play it here") }
+    }
+    if (plays.isNotEmpty()) {
+        Text("Recently played", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+        plays.forEach { play ->
+            Text("${play.title} · ${play.artist}", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(vertical = 2.dp))
+        }
+    }
+}
+
+@Composable
+internal fun PersonRow(person: Person, state: AppState, size: Dp, opened: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).clickable(onClickLabel = if (opened) "Close" else "Open profile") { if (opened) state.closePerson() else state.openPerson(person.username) },

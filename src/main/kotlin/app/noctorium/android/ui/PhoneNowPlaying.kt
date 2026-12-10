@@ -86,6 +86,9 @@ import app.noctorium.playback.QueueState
 import app.noctorium.playback.RepeatMode
 import app.noctorium.settings.NoctoriumPreferences
 import app.noctorium.settings.NowPlayingBackdrop
+import app.noctorium.settings.VisualiserPlace
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.fillMaxHeight
 import app.noctorium.settings.PhoneNowPlayingLayout
 import app.noctorium.settings.PlayerButton
 import app.noctorium.settings.nowPlayingBackdrop
@@ -164,8 +167,10 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
         openConnect = openConnect,
         openSound = { soundOpen = true },
     )
+    val custom = settings.preferences.customNowPlaying.takeIf { it.on }?.normalised()
     val laidOut: @Composable () -> Unit = {
-        when (layout) {
+        if (custom != null) CustomNowPlayingLayout(screen, custom)
+        else when (layout) {
             PhoneNowPlayingLayout.CLASSIC -> ClassicNowPlaying(screen, old = false)
             PhoneNowPlayingLayout.OLD_CLASSIC -> ClassicNowPlaying(screen, old = true)
             PhoneNowPlayingLayout.FULL_COVER -> FullCoverNowPlaying(screen)
@@ -185,6 +190,10 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
                 backdrop.moving -> PhoneMovingBackdrop(track, backdrop, state, settings.preferences.visualiser)
                 drawsBlurredCover(settings.preferences, layout, track.artworkUrl != null) -> AmbientBackdrop(track.artworkUrl)
                 else -> PageGlowLayer()
+            }
+            // Behind everything: the sound large and soft across the foot of the screen.
+            if (settings.preferences.visualiserPlace == VisualiserPlace.BEHIND) {
+                Visualiser(state, settings.preferences.visualiser, Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(.55f).alpha(.3f))
             }
             laidOut()
         } else {
@@ -560,7 +569,7 @@ private fun UpNextHandle(screen: NowPlaying) {
  * takes its own swipes first, so this only gets the ones nothing under the finger wanted.
  */
 @Composable
-private fun Modifier.swipeUpForQueue(screen: NowPlaying): Modifier {
+internal fun Modifier.swipeUpForQueue(screen: NowPlaying): Modifier {
     if (!showsPlayerButton(screen.hidden, PlayerButton.QUEUE) || LocalInSkinWindow.current) return this
     var dragged by remember { mutableStateOf(0f) }
     val open = rememberUpdatedState(screen.openQueueSheet)
@@ -641,7 +650,7 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
 /** The visualiser, large over the song, from its button: not for a song in Spotify's app, where nothing can be heard. */
 @Composable
 private fun VisualiserButton(screen: NowPlaying) {
-    if (!screen.onSpotify && !screen.remote) IconButton(screen.openSound) { Icon(Glyph.GRAPHIC_EQ.image, "Visualiser") }
+    if (!screen.onSpotify && !screen.remote && screen.settings.preferences.visualiserPlace == VisualiserPlace.BUTTON) IconButton(screen.openSound) { Icon(Glyph.GRAPHIC_EQ.image, "Visualiser") }
 }
 
 /** The visualiser filling the screen, in the style chosen in Settings or Bars where that is off; a tap or back closes it. */
@@ -733,6 +742,10 @@ internal fun TrackHeading(screen: NowPlaying, title: Boolean = true, centred: Bo
 /** The seek bar the listener chose, and its two times. */
 @Composable
 internal fun NowPlayingSeekbar(screen: NowPlaying) {
+    // Under the cover: a slim band of the sound between the cover and the seek bar, in every layout.
+    if (screen.settings.preferences.visualiserPlace == VisualiserPlace.UNDER_COVER && !screen.onSpotify && !screen.remote) {
+        Visualiser(screen.state, screen.settings.preferences.visualiser, Modifier.fillMaxWidth().height(36.dp).padding(bottom = 6.dp))
+    }
     Seekbar(
         screen.playback.positionMs,
         screen.playback.durationMs,

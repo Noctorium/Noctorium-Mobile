@@ -132,6 +132,8 @@ internal object SettingIds {
     const val COVER_SHAPE = "cover-shape"
     const val AMBIENT_BACKDROP = "ambient-backdrop"
     const val VISUALISER = "visualiser"
+    const val PLAYER_BAR_EDITOR = "player-bar-editor"
+    const val NOW_PLAYING_EDITOR = "now-playing-editor"
     const val QUEUE_COLUMNS = "queue-columns"
     const val STATUS_BAR = "status-bar"
     const val ICON_SET = "icon-set"
@@ -147,7 +149,6 @@ internal object SettingIds {
     const val NOCTORIUM_ENGINE = "noctorium-engine"
     const val NOCTORIUM_PLAYER = "noctorium-player"
     const val SONG_CACHE = "song-cache"
-    const val SONG_FIND = "song-find"
     const val SLEEP_FADE = "sleep-fade"
     const val CROSSFADE = "crossfade"
     const val RADIO_MIX = "radio-mix"
@@ -281,9 +282,9 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
     ),
     PhoneSetting(
         SettingIds.SURFACES, "Surfaces", SettingsPage.THEME, "colour",
-        "Solid or liquid glass, for the buttons and for the page behind them apart.",
-        listOf("glass", "liquid glass", "blur", "translucent", "transparency", "button surfaces", "background surfaces", "wash"),
-        stores = listOf("surfaceStyle", "backgroundSurface"),
+        "Solid or liquid glass, for the buttons and for the page behind them apart, and Material 3 Expressive.",
+        listOf("glass", "liquid glass", "blur", "translucent", "transparency", "button surfaces", "background surfaces", "wash", "material 3", "material you", "md3", "m3 expressive", "expressive", "dynamic colour", "dynamic color", "wallpaper colours"),
+        stores = listOf("surfaceStyle", "backgroundSurface", "materialExpressive"),
     ),
     PhoneSetting(
         SettingIds.CORNERS, "Corners", SettingsPage.THEME, "colour",
@@ -538,10 +539,22 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         stores = listOf("ambientBackdrop"),
     ),
     PhoneSetting(
+        SettingIds.PLAYER_BAR_EDITOR, "Edit the player bar", SettingsPage.PLAYER_BAR, "player-bar-editor",
+        "A player bar of your own: which parts, where, in what order and how big.",
+        listOf("custom player bar", "player bar editor", "build my own bar", "rearrange", "customise bar", "customize bar", "bar height"),
+        stores = listOf("customPlayerBar"),
+    ),
+    PhoneSetting(
+        SettingIds.NOW_PLAYING_EDITOR, "Edit Now playing", SettingsPage.NOW_PLAYING, "now-playing-editor",
+        "Now playing of your own: which parts, in what order, and how big.",
+        listOf("custom now playing", "now playing editor", "rearrange now playing", "customise now playing", "customize now playing", "layout editor"),
+        stores = listOf("customNowPlaying"),
+    ),
+    PhoneSetting(
         SettingIds.VISUALISER, "Visualiser", SettingsPage.NOW_PLAYING, "playlist-layout",
-        "Bars or a level meter drawn from the sound itself, in the Playlist layout.",
-        listOf("visualizer", "spectrum", "analyser", "analyzer", "level meter", "vu meter", "bars"),
-        stores = listOf("visualiser"),
+        "Bars or a level meter drawn from the sound itself, and where Now playing shows it.",
+        listOf("visualizer", "spectrum", "analyser", "analyzer", "level meter", "vu meter", "bars", "under the cover", "behind now playing"),
+        stores = listOf("visualiser", "visualiserPlace"),
     ),
     PhoneSetting(
         SettingIds.QUEUE_COLUMNS, "Queue columns", SettingsPage.NOW_PLAYING, "playlist-layout",
@@ -630,11 +643,6 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         "Songs kept on the phone as they play, to play again at once and with no signal.",
         listOf("cache", "offline", "keep songs", "storage", "empty cache", "clear cache"),
         stores = listOf("songCache", "songCacheMb"),
-    ),
-    PhoneSetting(
-        SettingIds.SONG_FIND, "Song Find on the power button", SettingsPage.PLAYBACK, "song-find",
-        "Hold the power button, or tap the quick settings tile, to find the song playing near you.",
-        listOf("song find", "shazam", "recognise", "recognize", "identify", "what song", "power button", "assistant", "gemini", "tile"),
     ),
     PhoneSetting(
         SettingIds.CROSSFADE, "Crossfade", SettingsPage.PLAYBACK, "playback",

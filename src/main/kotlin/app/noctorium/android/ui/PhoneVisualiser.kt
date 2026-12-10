@@ -28,6 +28,7 @@ import app.noctorium.core.AppState
 import app.noctorium.playback.AudioAnalysis
 import app.noctorium.playback.AudioAnalysisKind
 import app.noctorium.playback.Visualiser
+import app.noctorium.playback.VisualiserMotion
 import app.noctorium.settings.ThemeSkin
 import app.noctorium.settings.VisualiserStyle
 import app.noctorium.settings.WindowsXpColours
@@ -92,82 +93,44 @@ internal class VisualiserLevels(
         bars.all { it <= 0f } && caps.all { it <= 0f } && rms.all { it <= 0f } && peaks.all { it <= 0f }
 
     companion object {
-        /** A still frame from [analysis], for a picture: the bars and the levels as it says, the caps on them. */
-        fun of(analysis: AudioAnalysis): VisualiserLevels {
-            val bands = FloatArray(Visualiser.BAND_COUNT) { analysis.bands.getOrElse(it) { 0f } }
-            return VisualiserLevels(
-                bars = bands,
-                caps = bands.copyOf(),
-                rms = analysis.rms.toFloatArray(),
-                peaks = analysis.peaks.toFloatArray(),
-            )
+        /** A still frame from [analysis] in [bars] bars, for a picture: the bars and the levels as it says, the caps on them. */
+        fun of(analysis: AudioAnalysis, bars: Int = VisualiserMotion.DEFAULT_BARS): VisualiserLevels {
+            val motion = VisualiserMotion(bars).apply { step(analysis, 0f, moving = false) }
+            return VisualiserLevels(motion.bars, motion.caps, motion.rms, motion.peaks)
         }
     }
 }
 
 /**
- * The levels as they move: each bar up to its frame's height at once, then falling at [FALL_PER_SECOND] until the
- * sound lifts it again; each cap held for [CAP_HOLD_MS] at the highest the bar reached, then falling more slowly.
- * The frames arrive about thirty times a second; this runs at the screen's own rate between them.
+ * The levels as they move, by Noctorium's shared [VisualiserMotion]: eased up, falling under gravity, caps held a moment
+ * at each peak. Many thin bars in the ordinary look, the ten blocks of a player of the time under 98 and XP. Runs at the
+ * screen's own rate between the thirty or so frames a second the player measures.
  */
 @Composable
 private fun rememberFalling(frame: AudioAnalysis?, style: VisualiserStyle): VisualiserLevels {
     val moving = LocalMotion.current
+    val skin = LocalSkin.current
     val latest by rememberUpdatedState(frame)
     var tick by remember { mutableLongStateOf(0L) }
-    val levels = remember {
-        VisualiserLevels(
-            bars = FloatArray(Visualiser.BAND_COUNT),
-            caps = FloatArray(Visualiser.BAND_COUNT),
-            rms = FloatArray(2),
-            peaks = FloatArray(2),
-            tick = { tick },
-        )
-    }
-    val capHeld = remember { LongArray(Visualiser.BAND_COUNT) }
-    LaunchedEffect(moving, style) {
+    val motion = remember(skin) { VisualiserMotion(if (skin == ThemeSkin.STANDARD) VisualiserMotion.DEFAULT_BARS else Visualiser.BAND_COUNT) }
+    val levels = remember(motion) { VisualiserLevels(motion.bars, motion.caps, motion.rms, motion.peaks, tick = { tick }) }
+    LaunchedEffect(moving, style, motion) {
         var last = 0L
         while (true) {
             // Still once everything has fallen and nothing is playing: no frames are drawn until the sound returns.
-            if (latest == null && levels.isSilent()) {
+            if (latest == null && motion.silent) {
                 snapshotFlow { latest }.first { it != null }
                 last = 0L
             }
             withFrameNanos { now ->
-                val seconds = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(.1f)
+                motion.step(latest, if (last == 0L) 0f else (now - last) / 1e9f, moving)
                 last = now
-                val target = latest
-                for (band in 0 until Visualiser.BAND_COUNT) {
-                    val wanted = target?.bands?.getOrNull(band) ?: 0f
-                    val bar = if (!moving || wanted >= levels.bars[band]) wanted else (levels.bars[band] - FALL_PER_SECOND * seconds).coerceAtLeast(wanted)
-                    levels.bars[band] = bar
-                    if (bar >= levels.caps[band] || !moving) {
-                        levels.caps[band] = bar
-                        capHeld[band] = now
-                    } else if ((now - capHeld[band]) / 1_000_000 > CAP_HOLD_MS) {
-                        levels.caps[band] = (levels.caps[band] - CAP_FALL_PER_SECOND * seconds).coerceAtLeast(bar)
-                    }
-                }
-                for (channel in 0 until 2) {
-                    val rms = target?.rms?.getOrNull(channel) ?: target?.rms?.firstOrNull() ?: 0f
-                    val peak = target?.peaks?.getOrNull(channel) ?: target?.peaks?.firstOrNull() ?: 0f
-                    levels.rms[channel] = if (!moving || rms >= levels.rms[channel]) rms else (levels.rms[channel] - FALL_PER_SECOND * seconds).coerceAtLeast(rms)
-                    levels.peaks[channel] = if (!moving || peak >= levels.peaks[channel]) peak else (levels.peaks[channel] - CAP_FALL_PER_SECOND * seconds).coerceAtLeast(peak)
-                }
                 tick = now
             }
         }
     }
     return levels
 }
-
-/** How fast a bar falls once the sound under it drops: its whole height in a little under half a second. */
-private const val FALL_PER_SECOND = 2.4f
-
-/** How long a cap stays at a peak, and how fast it falls after. */
-private const val CAP_HOLD_MS = 450
-private const val CAP_FALL_PER_SECOND = .7f
-
 /**
  * The bars, one for each of the ten bands, from the bass on the left. In the ordinary themes they are rounded
  * columns in the accent, deepening towards their foot, with a thin cap held over each; under 98 and XP they are
@@ -203,29 +166,7 @@ private fun DrawScope.drawBars(levels: VisualiserLevels, skin: ThemeSkin, accent
         }
         return
     }
-    val gap = size.width * .045f
-    val width = (size.width - gap * (count - 1)) / count
-    val corner = CornerRadius(width * .3f, width * .3f)
-    val capHeight = 2.dp.toPx()
-    for (band in 0 until count) {
-        val x = band * (width + gap)
-        drawRoundRect(faint, Offset(x, size.height - capHeight), Size(width, capHeight), corner)
-        val height = (size.height - capHeight * 2) * levels.bars[band]
-        if (height > .5f) {
-            drawRoundRect(
-                Brush.verticalGradient(
-                    listOf(lerp(accent, Color.White, .22f), accent),
-                    startY = size.height - height,
-                    endY = size.height,
-                ),
-                Offset(x, size.height - height),
-                Size(width, height),
-                corner,
-            )
-        }
-        val capY = size.height - capHeight - (size.height - capHeight * 2) * levels.caps[band] - capHeight
-        if (levels.caps[band] > .02f) drawRoundRect(accent.copy(alpha = .75f), Offset(x, capY), Size(width, capHeight), corner)
-    }
+    drawSoundBars(levels.bars, levels.caps, accent, faint)
 }
 
 /**

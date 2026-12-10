@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -118,6 +119,7 @@ private fun BadgeSample(style: ServiceBadgeStyle) {
  * bar. Offered whichever layout is chosen -- they wait for it -- and the card says when they do.
  */
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 internal fun PlaylistLayoutCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
@@ -146,8 +148,15 @@ internal fun PlaylistLayoutCard(settings: SettingsState, state: AppState) {
                     "and has nothing to draw while a song plays in Spotify's own app.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
-                modifier = Modifier.padding(bottom = 10.dp),
+                modifier = Modifier.padding(bottom = 6.dp),
             )
+            Text("Where on Now playing", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                app.noctorium.settings.VisualiserPlace.entries.forEach { place ->
+                    SkinnedFilterChip(selected = preferences.visualiserPlace == place, onClick = { state.setVisualiserPlace(place) }, label = { Text(place.displayName, fontSize = 11.sp) })
+                }
+            }
+            Text(preferences.visualiserPlace.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(bottom = 10.dp))
         }
 
         SettingAnchor(SettingIds.QUEUE_COLUMNS) {
@@ -229,7 +238,7 @@ private fun VisualiserPreview(style: VisualiserStyle) {
                 drawLine(faint, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), size.height)
             }
         } else {
-            VisualiserDrawing(style, VisualiserLevels.of(SAMPLE_ANALYSIS), Modifier.fillMaxWidth().height(32.dp))
+            VisualiserDrawing(style, VisualiserLevels.of(SAMPLE_ANALYSIS, if (LocalSkin.current == app.noctorium.settings.ThemeSkin.STANDARD) app.noctorium.playback.VisualiserMotion.DEFAULT_BARS else app.noctorium.playback.Visualiser.BAND_COUNT), Modifier.fillMaxWidth().height(32.dp))
         }
     }
 }

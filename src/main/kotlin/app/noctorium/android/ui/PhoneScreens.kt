@@ -702,11 +702,11 @@ private fun HomeSearchBar(state: AppState, close: () -> Unit) {
         // Where the bar searches and what it looks for, as two small menus: the services (Hybrid, YouTube Music,
         // SoundCloud...) and Music, Radio, Artists or Playlists. Radio has its stations from everywhere, so no service.
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (ui.searchKind != SearchKind.RADIO && ui.searchKind != SearchKind.LYRICS) {
+            if (ui.searchKind != SearchKind.RADIO && ui.searchKind != SearchKind.LYRICS && ui.searchKind != SearchKind.USERS) {
                 SearchModePill(ui.searchMode, state::setSearchMode)
                 Spacer(Modifier.width(8.dp))
             }
-            SearchKindPill(ui.searchKind, state::setSearchKind)
+            SearchKindPill(ui.searchKind, state::setSearchKind, kinds = state.searchKinds())
         }
         OutlinedTextField(
             text,
@@ -761,6 +761,8 @@ private fun HomeSearchBar(state: AppState, close: () -> Unit) {
                         state.navigate(Destination.LIBRARY)
                     }
                 }
+                // People, and a profile, need the Search page's room: "All results" opens it.
+                SearchKind.USERS -> Unit
             }
             androidx.compose.material3.TextButton({
                 keyboard?.hide()
@@ -838,9 +840,7 @@ internal fun SearchScreen(state: AppState) {
         ScreenTitle(
             "Search",
             close = { state.navigate(Destination.HOME) },
-            beside = { SearchKindPill(ui.searchKind, state::setSearchKind) },
-            // Song Find in the corner: which song is playing near you, then play it here.
-            action = { SongFindButton(state) },
+            beside = { SearchKindPill(ui.searchKind, state::setSearchKind, kinds = state.searchKinds()) },
         )
         OutlinedTextField(
             ui.searchQuery,
@@ -873,6 +873,11 @@ internal fun SearchScreen(state: AppState) {
             RadioCountryPicker(ui, state::setRadioCountry, Modifier.padding(horizontal = 16.dp))
             Spacer(Modifier.height(8.dp))
             RadioResults(ui, state, playback.track)
+            return@ScreenScaffold
+        }
+
+        if (ui.searchKind == SearchKind.USERS) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) { UsersResults(state) }
             return@ScreenScaffold
         }
 

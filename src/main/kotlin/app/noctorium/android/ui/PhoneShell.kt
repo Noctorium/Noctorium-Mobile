@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import app.noctorium.settings.Glass
+import app.noctorium.settings.PageMotion
 import app.noctorium.settings.pageMotionNow
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
@@ -311,7 +312,9 @@ fun NoctoriumPhone(state: AppState) {
     CompositionLocalProvider(LocalTabSetting provides tabSetting, LocalGlassButtons provides glass, LocalUiSound provides state::sound) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             // The page's light, on a Glow theme, under the screens and the bars alike: see PageGlow. Then what moves.
-            Box(Modifier.fillMaxSize().pageGlow().pageMotion(settings.preferences.pageMotionNow(), settings.preferences.motionWithBeat, state)) {
+            // Under glass or the wash the motion is drawn over the wash instead, below: the wash is opaque and hid it.
+            val motion = settings.preferences.pageMotionNow()
+            Box(Modifier.fillMaxSize().pageGlow().pageMotion(if (wash || glass) PageMotion.NONE else motion, settings.preferences.motionWithBeat, state)) {
                 /*
                  * The player bar at the head of the screen, for anyone who asked for it there.
                  *
@@ -327,7 +330,10 @@ fun NoctoriumPhone(state: AppState) {
                     state.navigate(Destination.CONNECT)
                 }
                 // Solid buttons over the wash: the wash is the page, and the bars stand on it as they always do.
-                if (wash && !glass) GlassWash(playback.track?.artworkUrl)
+                if (wash && !glass) {
+                    GlassWash(playback.track?.artworkUrl)
+                    Box(Modifier.fillMaxSize().pageMotion(motion, settings.preferences.motionWithBeat, state))
+                }
                 if (glass) {
                     GlassChrome(
                         state = state,
@@ -477,6 +483,8 @@ private fun BoxScope.GlassChrome(
     val typing = WindowInsets.ime.getBottom(density) > 0
     Box(Modifier.fillMaxSize().glassSource(backdrop)) {
         GlassWash(if (wash) playback.track?.artworkUrl else null)
+        // The moving background over the page, so the glass bends the snow as it bends the page.
+        Box(Modifier.fillMaxSize().pageMotion(settings.preferences.pageMotionNow(), settings.preferences.motionWithBeat, state))
         Box(Modifier.fillMaxSize().padding(bottom = if (typing) with(density) { bottomCover.toDp() } else 0.dp)) {
             CompositionLocalProvider(
                 LocalChromeInsets provides with(density) {
@@ -716,14 +724,16 @@ private fun PlayerBar(
     // line under a seek bar is the same thing twice -- and so do the Toolbars, with their slider; Line is little
     // more than its line, Taskbar keeps it in the song's button, and Floating along the foot of its card --
     // which under glass is the pane's foot.
-    val line = when (layout) {
+    // The listener's own bar, built in its editor, carries its own line wherever it was put.
+    val custom = settings.preferences.customPlayerBar.takeIf { it.on }?.normalised()
+    val line = custom == null && when (layout) {
         PhonePlayerBarStyle.CONTROLS, PhonePlayerBarStyle.LINE, PhonePlayerBarStyle.TASKBAR,
         PhonePlayerBarStyle.TOOLBAR, PhonePlayerBarStyle.TOOLBAR_2 -> false
         PhonePlayerBarStyle.FLOATING -> glass
         else -> true
     }
     // Floating draws its own card, so the strip it floats in is the page's own colour.
-    val floating = layout == PhonePlayerBarStyle.FLOATING && !glass
+    val floating = custom == null && layout == PhonePlayerBarStyle.FLOATING && !glass
     val gestures = Modifier
         .clickable(onClick = open)
         // Swiping the bar walks the queue. A drag threshold rather than a tap target, so it cannot be
@@ -748,7 +758,7 @@ private fun PlayerBar(
         tonalElevation = if (glass || floating) 0.dp else 3.dp,
     ) {
         Box(if (dressed) Modifier.skinPanel() else Modifier) {
-            if (layout == PhonePlayerBarStyle.SPOTLIGHT) SpotlightBackdrop(track.artworkUrl, glass)
+            if (custom == null && layout == PhonePlayerBarStyle.SPOTLIGHT) SpotlightBackdrop(track.artworkUrl, glass)
             if (floating) {
                 FloatingBar(track, playback, state, style, onSpotify, hasNext, gestures) { ConnectStrip(state, glass = false, openConnect) }
                 return@Box
@@ -756,7 +766,8 @@ private fun PlayerBar(
             Column {
                 Column(gestures) {
                     if (!glass && line) PlaybackLine(playback, style)
-                    when (layout) {
+                    if (custom != null) CustomBar(custom, track, playback, state, style, glass, onSpotify, hasNext)
+                    else when (layout) {
                         PhonePlayerBarStyle.CLASSIC, PhonePlayerBarStyle.FLOATING -> ClassicBar(track, playback, state, glass, onSpotify, hasNext)
                         PhonePlayerBarStyle.SLIM -> SlimBar(track, playback, state, glass, onSpotify = onSpotify)
                         PhonePlayerBarStyle.SLIM_LEFT -> SlimBar(track, playback, state, glass, controlsFirst = true, onSpotify = onSpotify)

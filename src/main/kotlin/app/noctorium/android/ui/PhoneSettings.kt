@@ -541,11 +541,13 @@ private fun pageCards(
         "player-buttons" to { PlayerButtonsCard(settings, state) },
         "volume-look" to { VolumeLookCard(settings, state) },
         "button-looks" to { ButtonLookCard(settings, state) },
+        "player-bar-editor" to { PlayerBarEditorCard(settings, state) },
     )
     SettingsPage.NOW_PLAYING -> listOf(
         "now-playing" to { NowPlayingLookCard(settings, state) },
         "np-motion" to { NowPlayingMotionCard(settings, state) },
         "playlist-layout" to { PlaylistLayoutCard(settings, state) },
+        "now-playing-editor" to { NowPlayingEditorCard(settings, state) },
     )
     SettingsPage.ICONS -> listOf("icons" to { IconSetCard(settings, state) })
     SettingsPage.TABS -> listOf(
@@ -554,7 +556,6 @@ private fun pageCards(
     )
     SettingsPage.PLAYBACK -> listOf(
         "playback" to { PlaybackOptionsCard(settings, state) },
-        "song-find" to { SongFindSettingsCard() },
     )
     SettingsPage.ENGINE -> listOf(
         "engine" to { EngineChoiceCard(settings, state) },

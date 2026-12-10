@@ -189,6 +189,12 @@ class MainActivity : ComponentActivity() {
         if (intent?.action != Intent.ACTION_SEND) return
         val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf(String::isNotBlank) ?: return
         val state = (application as NoctoriumApplication).state
+        // Words rather than a link -- Song Find shares "artist title" when it has no link -- are searched for.
+        if (app.noctorium.domain.findMusicLink(text) == null) {
+            state.navigate(Destination.SEARCH)
+            state.search(text)
+            return
+        }
         state.openLink(text)
         state.navigate(Destination.LINK)
     }

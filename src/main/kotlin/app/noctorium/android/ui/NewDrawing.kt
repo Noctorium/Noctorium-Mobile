@@ -90,14 +90,40 @@ internal fun DrawScope.drawCassetteSeek(fraction: Float, centreY: Float, showHea
     }
 }
 
-// --- Visualisers: [bands] from the bass up, each from 0 to 1 ---
+// --- Visualisers: [bars] from the bass up, each from 0 to 1, as VisualiserMotion moves them ---
 
-/** One smooth line over the bands, filled faintly beneath. */
+/** Every other bar: half as many, for looks that need room between them. */
+internal fun FloatArray.thinned(): FloatArray = FloatArray((size + 1) / 2) { this[it * 2] }
+
+/** Thin rounded bars from the bass up, brighter as they rise, each a dot at rest, with a small cap held over it. */
+internal fun DrawScope.drawSoundBars(bars: FloatArray, caps: FloatArray, colour: Color, quiet: Color) {
+    if (bars.isEmpty()) return
+    val pitch = size.width / bars.size
+    val wide = (pitch * .6f).coerceAtLeast(1f)
+    val capHigh = (wide * .5f).coerceIn(1.5.dp.toPx(), 3.dp.toPx())
+    val usable = (size.height - capHigh * 2.5f).coerceAtLeast(1f)
+    val round = CornerRadius(wide / 2f)
+    bars.forEachIndexed { i, raw ->
+        val bar = raw.coerceIn(0f, 1f)
+        val x = i * pitch + (pitch - wide) / 2f
+        val tall = (usable * bar).coerceAtLeast(wide)
+        val top = size.height - tall
+        if (bar <= .01f) drawRoundRect(quiet, Offset(x, top), Size(wide, tall), round)
+        else drawRoundRect(
+            Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(colour, Color.White, .3f * bar), colour.copy(alpha = .6f)), startY = top, endY = size.height),
+            Offset(x, top), Size(wide, tall), round, alpha = .55f + .45f * bar,
+        )
+        val cap = caps.getOrElse(i) { 0f }.coerceIn(0f, 1f)
+        if (cap > bar + .02f) drawRoundRect(colour.copy(alpha = .85f), Offset(x, size.height - usable * cap - capHigh * 2f), Size(wide, capHigh), CornerRadius(capHigh / 2f))
+    }
+}
+
+/** One smooth line over the bars, glowing, filled beneath and fading towards the foot. */
 internal fun DrawScope.drawSoundWave(bands: FloatArray, colour: Color) {
-    if (bands.isEmpty()) return
-    val line = 2.dp.toPx()
-    val usable = size.height - line * 2
-    val points = bands.mapIndexed { i, band -> Offset(size.width * i / (bands.size - 1).coerceAtLeast(1), size.height - line - usable * band.coerceIn(0f, 1f)) }
+    if (bands.size < 2) return
+    val line = 2.5.dp.toPx()
+    val usable = size.height - line * 3
+    val points = bands.mapIndexed { i, band -> Offset(size.width * i / (bands.size - 1), size.height - line - usable * band.coerceIn(0f, 1f)) }
     val path = Path().apply {
         moveTo(points[0].x, points[0].y)
         for (i in 1 until points.size) {
@@ -108,57 +134,62 @@ internal fun DrawScope.drawSoundWave(bands: FloatArray, colour: Color) {
         }
     }
     val under = Path().apply { addPath(path); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
-    drawPath(under, Brush.verticalGradient(listOf(colour.copy(alpha = .38f), colour.copy(alpha = .03f))))
+    drawPath(under, Brush.verticalGradient(listOf(colour.copy(alpha = .45f), colour.copy(alpha = 0f))))
+    drawPath(path, colour.copy(alpha = .25f), style = Stroke(line * 3f, cap = StrokeCap.Round))
     drawPath(path, colour, style = Stroke(line, cap = StrokeCap.Round))
 }
 
-/** Bars up and down from the middle, the bass at the centre and the treble at both ends. */
+/** Bars up and down from a middle line, the bass at the centre and the treble out to both sides. */
 internal fun DrawScope.drawSoundMirror(bands: FloatArray, colour: Color, quiet: Color) {
     if (bands.isEmpty()) return
-    val all = bands.reversedArray() + bands
-    val gap = 2.dp.toPx()
-    val wide = ((size.width - gap * (all.size - 1)) / all.size).coerceAtLeast(1f)
+    val half = bands.thinned()
+    val all = half.reversedArray() + half
+    val pitch = size.width / all.size
+    val wide = (pitch * .6f).coerceAtLeast(1f)
     val middle = size.height / 2f
     drawLine(quiet, Offset(0f, middle), Offset(size.width, middle), 1.dp.toPx())
-    all.forEachIndexed { i, band ->
-        val tall = (size.height * band.coerceIn(0f, 1f)).coerceAtLeast(2.dp.toPx())
-        drawRoundRect(colour.copy(alpha = .55f + .45f * band.coerceIn(0f, 1f)), Offset(i * (wide + gap), middle - tall / 2f), Size(wide, tall), CornerRadius(wide / 2f))
+    all.forEachIndexed { i, raw ->
+        val band = raw.coerceIn(0f, 1f)
+        val tall = (size.height * .96f * band).coerceAtLeast(wide)
+        drawRoundRect(
+            Brush.verticalGradient(listOf(colour.copy(alpha = .5f), androidx.compose.ui.graphics.lerp(colour, Color.White, .3f * band), colour.copy(alpha = .5f)), startY = middle - tall / 2f, endY = middle + tall / 2f),
+            Offset(i * pitch + (pitch - wide) / 2f, middle - tall / 2f), Size(wide, tall), CornerRadius(wide / 2f), alpha = .55f + .45f * band,
+        )
     }
 }
 
-/** Columns of dots, lit as high as the sound reaches. */
+/** Columns of dots, lit as high as the sound reaches, the topmost brightest. */
 internal fun DrawScope.drawSoundDots(bands: FloatArray, colour: Color, quiet: Color) {
     if (bands.isEmpty()) return
-    val across = size.width / bands.size
+    val columns = bands.thinned()
+    val across = size.width / columns.size
     val pitch = min(across, 9.dp.toPx()).coerceAtLeast(2f)
     val rows = (size.height / pitch).toInt().coerceAtLeast(3)
     val step = size.height / rows
     val radius = min(across, step) * .34f
-    bands.forEachIndexed { i, band ->
+    columns.forEachIndexed { i, band ->
         val lit = (band.coerceIn(0f, 1f) * rows).roundToInt()
         for (row in 0 until rows) {
-            drawCircle(if (row < lit) colour.copy(alpha = .5f + .5f * row / rows) else quiet, radius, Offset(across * (i + .5f), size.height - step * (row + .5f)))
+            val on = row < lit
+            drawCircle(if (on) colour.copy(alpha = .35f + .65f * (row + 1) / lit) else quiet, radius, Offset(across * (i + .5f), size.height - step * (row + .5f)))
         }
     }
 }
 
-/** The bands round a circle, out and back so the two ends meet, as rays. */
+/** The bars round a circle, out and back so the two ends meet, as rays from a faint ring. */
 internal fun DrawScope.drawSoundRing(bands: FloatArray, colour: Color, quiet: Color) {
     if (bands.isEmpty()) return
     val round = bands + bands.reversedArray()
     val most = min(size.width, size.height) / 2f
-    val inner = most * .52f
+    val inner = most * .55f
     val middle = Offset(size.width / 2f, size.height / 2f)
     drawCircle(quiet, inner, middle, style = Stroke(1.dp.toPx()))
-    // Two rays to a band, each between its neighbours, so it reads as a ring rather than as ten spikes.
-    val rays = round.size * 2
-    val thick = (2f * PI.toFloat() * inner / rays * .5f).coerceIn(1f, 5.dp.toPx())
-    for (ray in 0 until rays) {
-        val here = round[ray / 2]
-        val band = if (ray % 2 == 0) here else (here + round[(ray / 2 + 1) % round.size]) / 2f
-        val turn = 2f * PI.toFloat() * ray / rays - PI.toFloat() / 2f
+    val thick = (2f * PI.toFloat() * inner / round.size * .5f).coerceIn(1f, 4.dp.toPx())
+    round.forEachIndexed { ray, raw ->
+        val band = raw.coerceIn(0f, 1f)
+        val turn = 2f * PI.toFloat() * ray / round.size - PI.toFloat() / 2f
         val way = Offset(cos(turn), sin(turn))
-        val reach = inner + (most - inner - thick) * band.coerceIn(0f, 1f) + thick
-        drawLine(colour.copy(alpha = .5f + .5f * band.coerceIn(0f, 1f)), middle + way * inner, middle + way * reach, thick, StrokeCap.Round)
+        val reach = inner + thick + (most - inner - thick * 2) * band
+        drawLine(colour.copy(alpha = .45f + .55f * band), middle + way * (inner + thick), middle + way * reach, thick, StrokeCap.Round)
     }
 }

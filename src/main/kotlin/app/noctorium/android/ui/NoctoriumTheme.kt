@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import androidx.compose.ui.unit.dp
 import app.noctorium.settings.VolumeStyle
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -17,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -78,12 +80,16 @@ internal fun NoctoriumTheme(
         shadow -> ShadowBackdrop(shadowPicture)
         else -> null
     }
+    val ownColours = noctoriumColors(preferences.themeColours(), AccentPreview.argb?.let { Color(it) } ?: accent)
+    // Material 3 Expressive, under the standard skin: the wallpaper's colours from Android 12, and big round shapes.
+    val m3 = preferences.materialExpressive && skin == ThemeSkin.STANDARD
+    val context = androidx.compose.ui.platform.LocalContext.current
     MaterialTheme(
         // A colour still being dragged on the accent picker comes first, so the whole interface recolours
         // under the finger before anything is saved; see AccentPreview.
-        colorScheme = noctoriumColors(preferences.themeColours(), AccentPreview.argb?.let { Color(it) } ?: accent),
+        colorScheme = if (m3) expressiveColours(context, ownColours) else ownColours,
         // The Windows themes bring their own corners: none at all for 98, and Luna's few pixels for XP.
-        shapes = skinShapes(skin) ?: noctoriumShapes(preferences.cornerStyle),
+        shapes = if (m3) ExpressiveShapes else skinShapes(skin) ?: noctoriumShapes(preferences.cornerStyle),
         typography = remember(preferences.font) { noctoriumTypography(preferences.font) },
     ) {
         /*
@@ -197,3 +203,30 @@ internal fun systemBarIcons(preferences: NoctoriumPreferences): SystemBarIcons {
 
 /** What [systemBarIcons] decided: true where that bar's icons are drawn dark, for a pale page behind them. */
 internal data class SystemBarIcons(val darkStatusBar: Boolean, val darkNavigationBar: Boolean)
+
+/** Material 3 Expressive's shapes: much rounder than Noctorium's, the large ones nearly pills. */
+internal val ExpressiveShapes = androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(40.dp),
+)
+
+/**
+ * The wallpaper's colours, light or dark as the theme is, from Android 12; before that the theme's own, tinted the way
+ * Material 3 tints a scheme from its seed.
+ */
+internal fun expressiveColours(context: android.content.Context, own: androidx.compose.material3.ColorScheme): androidx.compose.material3.ColorScheme {
+    val dark = own.background.luminance() < .5f
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        return if (dark) androidx.compose.material3.dynamicDarkColorScheme(context) else androidx.compose.material3.dynamicLightColorScheme(context)
+    }
+    fun Color.toward(to: Color, by: Float) = androidx.compose.ui.graphics.lerp(this, to, by)
+    return own.copy(
+        primaryContainer = own.surface.toward(own.primary, .35f),
+        secondaryContainer = own.surface.toward(own.primary, .22f),
+        surfaceContainer = own.surfaceContainer.toward(own.primary, .07f),
+        surfaceContainerHigh = own.surfaceContainerHigh.toward(own.primary, .09f),
+    )
+}

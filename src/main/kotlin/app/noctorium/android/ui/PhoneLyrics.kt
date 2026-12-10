@@ -5,6 +5,7 @@ import app.noctorium.settings.LyricsHighlight
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.animation.animateColorAsState
@@ -296,7 +297,12 @@ private fun FollowingLyrics(result: app.noctorium.lyrics.LyricsResult, positionM
                     val sung = if (index == activeIndex && look.highlight == LyricsHighlight.WORDS) {
                         app.noctorium.lyrics.Karaoke.sung(line, result.lines.getOrNull(index + 1)?.startTimeMs, positionMs)
                     } else -1
-                    LyricLine(line.text, active = index == activeIndex, synced = result.synced, look = look, sung = sung)
+                    // A tap on a synced line jumps the song there, and the page follows it again at once.
+                    val at = line.startTimeMs.takeIf { result.synced }
+                    LyricLine(
+                        line.text, active = index == activeIndex, synced = result.synced, look = look, sung = sung,
+                        modifier = if (at == null) Modifier else Modifier.clickable { handHeld = false; state.seekTo(at) },
+                    )
                 }
                 result.attribution?.let { attribution ->
                     item {
