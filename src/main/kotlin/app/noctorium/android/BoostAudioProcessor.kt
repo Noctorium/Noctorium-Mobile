@@ -6,9 +6,11 @@ import androidx.media3.common.audio.AudioProcessor.AudioFormat
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import app.noctorium.playback.BoostProcessor
+import app.noctorium.playback.Loudness
 import app.noctorium.playback.VolumeBoost
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -49,6 +51,38 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
     /** See [BoostTap]; null unless the debug build is measuring. */
     @Volatile var tap: BoostTap? = null
 
+    /** "Same loudness": the song's own gain, as an amplitude, on the sound before the booster. */
+    @Volatile private var songGain = 1f
+
+    /** The song to measure from the next start of the sound, and how long it is: see [measure]. */
+    @Volatile private var toMeasure: Pair<String, Long>? = null
+    private var measuring: Measuring? = null
+
+    /** Told a song's key, its loudness in LUFS and its loudest sample in dBFS, once it has played through. */
+    @Volatile var measured: ((key: String, lufs: Double, peakDb: Double) -> Unit)? = null
+
+    private class Measuring(val key: String, val expectedFrames: Long, val meter: Loudness.Meter) {
+        var frames = 0L
+    }
+
+    fun setSongGain(db: Double) {
+        songGain = 10.0.pow(db / 20).toFloat()
+    }
+
+    /**
+     * Measures the song about to start, [key] and [durationMs] long, as it plays: reported once nearly all of it has
+     * gone by, and dropped if it was skipped or sought through. Null measures nothing.
+     */
+    fun measure(key: String?, durationMs: Long?) {
+        toMeasure = if (key != null && durationMs != null && durationMs > 0) key to durationMs else null
+    }
+
+    private fun finishMeasuring() {
+        val done = measuring ?: return
+        measuring = null
+        if (done.frames >= done.expectedFrames * 9 / 10) measured?.invoke(done.key, done.meter.integrated(), done.meter.peak)
+    }
+
     /** The level to boost to, and the listener's volume (0 to 1) to put it on top of: see [BoostProcessor.setLevel]. */
     fun setLevel(percent: Int, volume: Float) {
         this.percent = percent
@@ -67,9 +101,15 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
         val format = inputAudioFormat
         tailDue = false
         tailWritten = false
+        finishMeasuring()
         if (format.encoding != C.ENCODING_PCM_16BIT && format.encoding != C.ENCODING_PCM_FLOAT) {
             booster = null
             return
+        }
+        // Once per song: a seek starts the sound again part way, and is not measured.
+        toMeasure?.let { (key, durationMs) ->
+            toMeasure = null
+            measuring = Measuring(key, durationMs * format.sampleRate / 1000, Loudness.Meter(format.channelCount, format.sampleRate))
         }
         val kept = booster?.takeIf { it.sampleRate == format.sampleRate && it.channels == format.channelCount }
         booster = (kept ?: BoostProcessor(format.sampleRate, format.channelCount)).apply {
@@ -79,6 +119,7 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
     }
 
     override fun onReset() {
+        finishMeasuring()
         booster = null
         tailDue = false
         tailWritten = false
@@ -106,6 +147,9 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
             at += bytes
         }
         input.position(input.limit())
+        measuring?.let { it.meter.add(samples, 0, count / format.channelCount); it.frames += count / format.channelCount }
+        val gain = songGain
+        if (gain != 1f) for (index in 0 until count) samples[index] *= gain
         val watching = tap
         if (watching != null) {
             if (copied.size < count) copied = FloatArray(count)
@@ -125,6 +169,7 @@ internal class BoostAudioProcessor : BaseAudioProcessor() {
         // ended, and a tail each time kept it from ever ending -- repeat-one went round in silence.
         if (tailWritten) return
         tailWritten = true
+        finishMeasuring()
         if (hasPendingOutput()) tailDue = true else writeTail()
     }
 

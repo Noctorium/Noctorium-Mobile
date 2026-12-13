@@ -196,6 +196,12 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
             )
         }
 
+        Toggle(
+            "Same loudness for every song",
+            "Each song is measured the first time it plays, then played at the same loudness as the rest from its next play on.",
+            preferences.sameLoudness,
+            onChange = state::setSameLoudness,
+        )
         SettingAnchor(SettingIds.CROSSFADE) {
             OptionRow("Crossfade") {
                 Crossfade.CHOICES.forEach { seconds ->

@@ -11,14 +11,10 @@ import app.noctorium.android.ui.NoctoriumPhone
 import app.noctorium.android.ui.NowPlayingEditorCard
 import app.noctorium.android.ui.NowPlayingScreen
 import app.noctorium.android.ui.PlayerBarEditorCard
-import app.noctorium.settings.BarElement
-import app.noctorium.settings.BarZone
 import app.noctorium.settings.CustomNowPlaying
 import app.noctorium.settings.CustomPlayerBar
 import app.noctorium.settings.NoctoriumPreferences
-import app.noctorium.settings.NowPlayingBlock
 import app.noctorium.settings.PageMotion
-import app.noctorium.settings.PartSize
 import app.noctorium.settings.SurfaceStyle
 import app.noctorium.settings.VisualiserPlace
 import app.noctorium.settings.VisualiserStyle
@@ -46,15 +42,9 @@ class EditorsScreenshots {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(EmptyActivityDeclared()).around(compose)
 
-    private val bar = CustomPlayerBar(on = true, height = 76)
-        .with(BarElement.SHUFFLE) { copy(shown = true) }
-        .with(BarElement.PREVIOUS) { copy(shown = true) }
-        .with(BarElement.TIME) { copy(shown = true, zone = BarZone.END) }
-        .with(BarElement.PLAY) { copy(size = PartSize.LARGE) }
+    private val bar = CustomPlayerBar.PRESETS.first { it.name == "Full controls" }.value.copy(height = 76)
 
-    private val nowPlaying = CustomNowPlaying(on = true)
-        .with(NowPlayingBlock.UP_NEXT) { copy(shown = true) }
-        .moved(NowPlayingBlock.TITLE, -1)
+    private val nowPlaying = CustomNowPlaying.PRESETS.first { it.name == "Record" }.value
 
     private fun home(name: String, preferences: NoctoriumPreferences) {
         Covers.install(ApplicationProvider.getApplicationContext())

@@ -354,7 +354,7 @@ class NewPipeBackend(
             ?: throw BackendException("Noctorium cannot play this address on Android yet.")
         val startedAt = System.nanoTime()
         val extractor = attempt("resolve $sourceUrl") {
-            retryingTransientFailures { service.getStreamExtractor(sourceUrl).also { it.fetchPage() } }
+            retryingTransientFailures { service.getStreamExtractor(sourceUrl).also { OkHttpNewPipeDownloader.audioOnly { it.fetchPage() } } }
         }
         // How long the page took, in the log, because "it feels slow" has to be a number to be worked on.
         android.util.Log.i(LOG_TAG, "Read the page for $sourceUrl in ${(System.nanoTime() - startedAt) / 1_000_000} ms")
@@ -646,6 +646,7 @@ class NewPipeBackend(
  */
 class OkHttpNewPipeDownloader(private val client: OkHttpClient) : Downloader() {
     override fun execute(request: Request): Response {
+        if (audioOnly.get() == true && unneeded(request.url())) return Response(200, "OK", emptyMap(), NOTHING, request.url())
         val body = request.dataToSend()?.toRequestBody()
         val builder = OkRequest.Builder()
             .url(request.url())
@@ -673,5 +674,25 @@ class OkHttpNewPipeDownloader(private val client: OkHttpClient) : Downloader() {
             // wrapped into something it does not know how to report.
             throw error
         }
+    }
+
+    internal companion object {
+        private val audioOnly = ThreadLocal<Boolean>()
+
+        /** NewPipe takes an answer shorter than fifty characters for a failure. */
+        private const val NOTHING = """{"contents":{},"note":"not asked: only the audio was wanted"}"""
+
+        /**
+         * Runs [read] with the page's related videos answered here, unasked: half a megabyte NewPipe fetches after
+         * the audio, about 500 of a page read's 815 ms (2026-12). The description request stays -- the artwork is
+         * read from it. Only around reading a song for playing -- the same request feeds radio and related songs
+         * elsewhere. NewPipe asks on the calling thread, so a thread's flag covers exactly this read.
+         */
+        fun <T> audioOnly(read: () -> T): T {
+            audioOnly.set(true)
+            try { return read() } finally { audioOnly.remove() }
+        }
+
+        fun unneeded(url: String) = "/youtubei/v1/next?" in url
     }
 }

@@ -84,6 +84,13 @@ internal fun SongCacheCard(settings: SettingsState, state: AppState) {
                 preferences.songCache,
                 onChange = state::setSongCache,
             )
+            Toggle(
+                "Load the next song ahead",
+                "While a song plays, the next one in the queue is saved whole, so skipping to it starts at once. Only on Wi-Fi, and only with the song cache on.",
+                preferences.loadNextAhead && preferences.songCache,
+                enabled = preferences.songCache,
+                onChange = state::setLoadNextAhead,
+            )
             OptionRow("At most") {
                 SongCache.SIZES_MB.forEach { mb ->
                     SkinnedFilterChip(

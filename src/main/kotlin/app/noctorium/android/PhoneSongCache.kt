@@ -14,7 +14,10 @@ import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheEvictor
 import androidx.media3.datasource.cache.CacheSpan
 import androidx.media3.datasource.cache.ContentMetadata
+import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.cache.SimpleCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import app.noctorium.domain.Track
 import app.noctorium.playback.SongCache
 import java.io.File
@@ -53,6 +56,18 @@ internal object PhoneSongCache {
         val key = PREFIX + track.queueKey
         val length = ContentMetadata.getContentLength(cache.getContentMetadata(key))
         return if (length > 0 && cache.isCached(key, 0, length)) "noctorium-cache://" + Uri.encode(track.queueKey) else null
+    }
+
+    /**
+     * Saves [track] whole from [source] through [upstream] -- the player's own requests, Range and all -- so its next
+     * play is [wholeSong]. Stops when the coroutine is cancelled; what was saved stays for the player to go on from.
+     */
+    suspend fun loadAhead(context: Context, track: Track, source: String, upstream: DataSource.Factory) {
+        val key = keyFor(track, source) ?: return
+        if (wholeSong(context, track) != null) return
+        val reader = CacheDataSource.Factory().setCache(cache(context)).setUpstreamDataSourceFactory(upstream).createDataSource()
+        val writer = CacheWriter(reader, DataSpec.Builder().setUri(source).setKey(key).build(), null, null)
+        runInterruptible(Dispatchers.IO) { writer.cache() }
     }
 
     fun bytes(context: Context): Long = cache(context).cacheSpace

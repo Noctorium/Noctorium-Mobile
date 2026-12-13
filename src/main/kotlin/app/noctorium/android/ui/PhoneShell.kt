@@ -694,7 +694,7 @@ private fun PhoneNavigation(current: Destination, labels: Boolean, tabs: List<De
  * and the Toolbars a desktop music player's row of buttons, Toolbar 2 with the most of them.
  */
 @Composable
-private fun PlayerBar(
+internal fun PlayerBar(
     playback: PlaybackState,
     state: AppState,
     style: ProgressBarStyle,
@@ -708,6 +708,8 @@ private fun PlayerBar(
     glass: Boolean = false,
     /** Opens the Connect tab, from the strip along the bar's foot while the music is not simply this phone's. */
     openConnect: () -> Unit = {},
+    /** The bar being built in the editor, drawn whether or not it is in use yet: its preview. */
+    editing: app.noctorium.settings.CustomPlayerBar? = null,
     open: () -> Unit,
 ) {
     val track = playback.track ?: return
@@ -725,7 +727,7 @@ private fun PlayerBar(
     // more than its line, Taskbar keeps it in the song's button, and Floating along the foot of its card --
     // which under glass is the pane's foot.
     // The listener's own bar, built in its editor, carries its own line wherever it was put.
-    val custom = settings.preferences.customPlayerBar.takeIf { it.on }?.normalised()
+    val custom = editing ?: settings.preferences.customPlayerBar.takeIf { it.on }?.normalised()
     val line = custom == null && when (layout) {
         PhonePlayerBarStyle.CONTROLS, PhonePlayerBarStyle.LINE, PhonePlayerBarStyle.TASKBAR,
         PhonePlayerBarStyle.TOOLBAR, PhonePlayerBarStyle.TOOLBAR_2 -> false
@@ -752,10 +754,12 @@ private fun PlayerBar(
         )
     // Under the Windows skins the strip is a panel of the window's own face -- 98's raised grey, a Luna toolbar
     // -- except where the bar draws a face of its own: the floating card, and the taskbar.
-    val dressed = LocalSkin.current != ThemeSkin.STANDARD && !glass && !floating && layout != PhonePlayerBarStyle.TASKBAR
+    // A bar of one's own that floats, has corners or a background of its own draws its face itself.
+    val ownFace = custom != null && (custom.floating || custom.corner > 0 || custom.background != app.noctorium.settings.BarBackground.THEME)
+    val dressed = LocalSkin.current != ThemeSkin.STANDARD && !glass && !floating && !ownFace && layout != PhonePlayerBarStyle.TASKBAR
     Surface(
-        color = if (glass || floating) Color.Transparent else MaterialTheme.colorScheme.surface,
-        tonalElevation = if (glass || floating) 0.dp else 3.dp,
+        color = if (glass || floating || ownFace) Color.Transparent else MaterialTheme.colorScheme.surface,
+        tonalElevation = if (glass || floating || ownFace) 0.dp else 3.dp,
     ) {
         Box(if (dressed) Modifier.skinPanel() else Modifier) {
             if (custom == null && layout == PhonePlayerBarStyle.SPOTLIGHT) SpotlightBackdrop(track.artworkUrl, glass)
@@ -766,7 +770,7 @@ private fun PlayerBar(
             Column {
                 Column(gestures) {
                     if (!glass && line) PlaybackLine(playback, style)
-                    if (custom != null) CustomBar(custom, track, playback, state, style, glass, onSpotify, hasNext)
+                    if (custom != null) CustomBar(custom, track, playback, state, style, glass, onSpotify, hasNext, open, openConnect)
                     else when (layout) {
                         PhonePlayerBarStyle.CLASSIC, PhonePlayerBarStyle.FLOATING -> ClassicBar(track, playback, state, glass, onSpotify, hasNext)
                         PhonePlayerBarStyle.SLIM -> SlimBar(track, playback, state, glass, onSpotify = onSpotify)
@@ -1018,7 +1022,7 @@ private fun SpotlightBar(track: Track, playback: PlaybackState, state: AppState,
  * the picture is only faded, which the scrim still makes readable.
  */
 @Composable
-private fun BoxScope.SpotlightBackdrop(artworkUrl: String?, glass: Boolean) {
+internal fun BoxScope.SpotlightBackdrop(artworkUrl: String?, glass: Boolean) {
     if (artworkUrl == null) return
     AsyncImage(
         model = artworkUrl,
@@ -1110,7 +1114,12 @@ internal fun PlayPauseIcon(playing: Boolean, size: Dp, tint: Color = LocalConten
  * length reads as a track that has already finished.
  */
 @Composable
-internal fun PlaybackLine(playback: PlaybackState, style: ProgressBarStyle = ProgressBarStyle.MINIMAL) {
+internal fun PlaybackLine(
+    playback: PlaybackState,
+    style: ProgressBarStyle = ProgressBarStyle.MINIMAL,
+    /** How thick, where the player bar's editor says; the style's own otherwise. */
+    thickness: Dp? = null,
+) {
     // Bars, Beads, Neon, Ruler and Luna come down to a few points as well: a row of bars, a string of beads,
     // a lit tube, a ruler's minutes and XP's green blocks, each still the choice made for the seek bar.
     if (style.hasOwnLine) {
@@ -1129,7 +1138,7 @@ internal fun PlaybackLine(playback: PlaybackState, style: ProgressBarStyle = Pro
             barPitch = LINE_BARS_PITCH,
             tickRoom = LINE_TICK_ROOM,
         )
-        Canvas(Modifier.fillMaxWidth().height(style.lineHeight()).onSizeChanged { width = it.width }) {
+        Canvas(Modifier.fillMaxWidth().height(thickness ?: style.lineHeight()).onSizeChanged { width = it.width }) {
             drawPlaybackLine(style, fraction, track, filled, shapes, pale)
         }
         return
@@ -1142,7 +1151,7 @@ internal fun PlaybackLine(playback: PlaybackState, style: ProgressBarStyle = Pro
         val filled = MaterialTheme.colorScheme.primary
         val track = MaterialTheme.colorScheme.surfaceVariant
         val fraction = playbackFraction(playback.positionMs, playback.durationMs)
-        Canvas(Modifier.fillMaxWidth().height(3.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(thickness ?: 3.dp)) {
             val count = (size.width / SeekBar.SEGMENT_PITCH_DP.dp.toPx()).toInt().coerceAtLeast(4)
             val pitch = size.width / count
             val width = (pitch * (1f - SeekBar.SEGMENT_GAP_RATIO)).coerceAtLeast(1f)
@@ -1163,7 +1172,7 @@ internal fun PlaybackLine(playback: PlaybackState, style: ProgressBarStyle = Pro
         modifier = Modifier
             .fillMaxWidth()
             .height(
-                when (style) {
+                thickness ?: when (style) {
                     ProgressBarStyle.MATERIAL, ProgressBarStyle.CAPSULE -> 5.dp
                     else -> 2.dp
                 },

@@ -167,6 +167,9 @@ private fun lineVector(glyph: Glyph): ImageVector = when (glyph) {
     Glyph.WARNING -> line("triangle-alert")
     Glyph.WAVES -> line("waves")
     Glyph.WIFI -> line("wifi")
+    Glyph.DRAG_INDICATOR -> line("grip-vertical")
+    Glyph.UNDO -> line("undo-2")
+    Glyph.REDO -> line("redo-2")
 }
 
 /** Lucide's [name] drawn as a vector, its lines filled in for a glyph that is a state switched on. */
@@ -188,6 +191,12 @@ private fun line(name: String, filled: Boolean = false): ImageVector =
 
 /** Lucide's paths, by Lucide's name for each icon. */
 private val LUCIDE: Map<String, List<String>> = mapOf(
+    "grip-vertical" to listOf(
+        "M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z", "M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z", "M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z",
+        "M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z", "M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z", "M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z",
+    ),
+    "undo-2" to listOf("M9 14 4 9l5-5", "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"),
+    "redo-2" to listOf("m15 14 5-5-5-5", "M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"),
     "circle-user-round" to listOf(
         "M17.925 20.056a6 6 0 0 0-11.851.001",
         "M8 11a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z",

@@ -1,90 +1,212 @@
 package app.noctorium.android.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.noctorium.core.AppState
+import app.noctorium.core.Destination
+import app.noctorium.domain.Track
 import app.noctorium.playback.PlaybackState
 import app.noctorium.playback.RepeatMode
-import app.noctorium.domain.Track
+import app.noctorium.settings.BarBackground
 import app.noctorium.settings.BarElement
 import app.noctorium.settings.BarItem
 import app.noctorium.settings.BarProgress
 import app.noctorium.settings.BarZone
+import app.noctorium.settings.BlockAlign
+import app.noctorium.settings.BlockItem
+import app.noctorium.settings.CoverShape
 import app.noctorium.settings.CustomNowPlaying
 import app.noctorium.settings.CustomPlayerBar
+import app.noctorium.settings.NowPlayingBackground
 import app.noctorium.settings.NowPlayingBlock
+import app.noctorium.settings.PartColour
 import app.noctorium.settings.PartSize
+import app.noctorium.settings.PlayStyle
 import app.noctorium.settings.ProgressBarStyle
-import app.noctorium.settings.SettingsState
+import app.noctorium.settings.TimeShown
+import app.noctorium.settings.TitleLines
+import app.noctorium.settings.queueLength
+import app.noctorium.settings.spacerHeight
+import app.noctorium.settings.spacerWidth
 
 /*
- * The player bar and Now playing the listener builds, and the editors they are built in: a live picture at the top,
- * then each part with a switch to show it, buttons to move it and a chip for its size. See PlayerEditor.kt in Base.
+ * The player bar and Now playing the listener builds in the editor pages (PhoneEditorPage.kt), as the shell and the
+ * Now playing screen draw them -- and as the editor's preview draws them too, the very same composables, so what is
+ * seen while editing is what is seen after. See PlayerEditor.kt in Base.
  */
 
-/** The bar as the editor has it: three places in a row, each part in its place's order, and the progress line. */
+/** Where the editor's preview hears where each part was drawn, by its place in the list; null everywhere else. */
+internal val LocalEditorParts = staticCompositionLocalOf<((Int, Rect) -> Unit)?> { null }
+
+/** Says where this part is drawn, for the editor's preview to know what a tap was on. */
 @Composable
-internal fun CustomBar(bar: CustomPlayerBar, track: Track, playback: PlaybackState, state: AppState, style: ProgressBarStyle, glass: Boolean, onSpotify: Boolean, hasNext: Boolean) {
-    Column {
-        if (bar.progress == BarProgress.TOP && !glass) PlaybackLine(playback, style)
-        Row(
-            Modifier.fillMaxWidth().height(bar.height.dp).padding(horizontal = if (glass) 10.dp else 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // A phone is narrow: the side with the title takes the room, the other only what its parts need.
-            val titled = BarZone.entries.firstOrNull { zone -> bar.inZone(zone).any { it.element == BarElement.TITLE } }
-            fun side(zone: BarZone) = if (titled == null || titled == zone) Modifier.weight(1f) else Modifier
-            Row(side(BarZone.START), verticalAlignment = Alignment.CenterVertically) {
-                bar.inZone(BarZone.START).forEach { BarPart(it, bar, track, playback, state, glass, onSpotify, hasNext, weighted = true) }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                bar.inZone(BarZone.CENTRE).forEach { BarPart(it, bar, track, playback, state, glass, onSpotify, hasNext, weighted = false) }
-            }
-            Row(side(BarZone.END), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                bar.inZone(BarZone.END).forEach { BarPart(it, bar, track, playback, state, glass, onSpotify, hasNext, weighted = true) }
+internal fun Modifier.editorPart(index: Int): Modifier {
+    val report = LocalEditorParts.current ?: return this
+    return onGloballyPositioned { report(index, it.boundsInRoot()) }
+}
+
+/** The colour a part was given; null for the theme's own. */
+@Composable
+internal fun partInk(colour: PartColour, argb: Long, coverUrl: String?): Color? = when (colour) {
+    PartColour.THEME -> null
+    PartColour.ACCENT -> MaterialTheme.colorScheme.primary
+    PartColour.MUTED -> MaterialTheme.colorScheme.onSurfaceVariant
+    PartColour.COVER -> rememberArtworkColour(coverUrl)?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
+    PartColour.CUSTOM -> Color(argb)
+}
+
+/** [content] in [ink]: its writing, its icons and what it lights. */
+@Composable
+internal fun InPartColour(ink: Color?, content: @Composable () -> Unit) {
+    if (ink == null) return content()
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = ink, onPrimary = inkOn(ink)), shapes = MaterialTheme.shapes, typography = MaterialTheme.typography) {
+        CompositionLocalProvider(LocalContentColor provides ink, content = content)
+    }
+}
+
+/** Writing that reads on [face]. */
+internal fun inkOn(face: Color): Color = if (face.luminance() > .3f) Color(0xFF16171B) else Color.White // past ~.3 dark ink has the higher contrast
+
+/** Text in it [scale] times its size. */
+@Composable
+private fun Scaled(scale: Float, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale), content = content)
+}
+
+/** Turning slowly while [playing], as a record does; still where motion is turned down. */
+@Composable
+internal fun Modifier.spinning(on: Boolean, playing: Boolean): Modifier {
+    if (!on || !LocalMotion.current) return this
+    val angle = remember { Animatable(0f) }
+    LaunchedEffect(playing) {
+        while (playing) angle.animateTo(angle.value + 360f, tween(12_000, easing = LinearEasing))
+    }
+    return graphicsLayer { rotationZ = angle.value % 360f }
+}
+
+/** The cover's corners at [side]: [standard] is what the app drew before there was a choice. */
+internal fun coverCorner(shape: CoverShape, side: Dp, standard: Dp): Dp = when (shape) {
+    CoverShape.ROUNDED -> standard
+    CoverShape.SQUARE -> 0.dp
+    CoverShape.CIRCLE -> side / 2
+}
+
+/** Set by the bar's lyrics button: Now playing opens on the lyrics. */
+internal val lyricsFromBar = mutableStateOf(false)
+
+/** The bar as the editor has it: three places in a row, each part in its place's order, on its own face. */
+@Composable
+internal fun CustomBar(
+    bar: CustomPlayerBar, track: Track, playback: PlaybackState, state: AppState, style: ProgressBarStyle,
+    glass: Boolean, onSpotify: Boolean, hasNext: Boolean, open: () -> Unit = {}, openConnect: () -> Unit = {},
+) {
+    val raised = MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
+    val ownFace = bar.floating || bar.corner > 0
+    val face = when (bar.background) {
+        BarBackground.THEME -> if (ownFace && !glass) raised else Color.Transparent
+        BarBackground.COVER_COLOUR -> rememberArtworkColour(track.artworkUrl)?.let { Color(it) } ?: raised
+        BarBackground.BLURRED_COVER -> if (glass) Color.Transparent else MaterialTheme.colorScheme.surface
+        BarBackground.CLEAR -> Color.Transparent
+        BarBackground.CUSTOM -> Color(bar.backgroundArgb)
+    }
+    val ink = if (bar.background == BarBackground.COVER_COLOUR || bar.background == BarBackground.CUSTOM) inkOn(face) else LocalContentColor.current
+    val thickness = bar.thickness?.dp
+    val outer = if (bar.floating) Modifier.padding(horizontal = bar.margin.dp, vertical = (bar.margin / 2).dp) else Modifier
+    Box(outer.fillMaxWidth().clip(RoundedCornerShape(bar.corner.dp)).background(face)) {
+        if (bar.background == BarBackground.BLURRED_COVER) SpotlightBackdrop(track.artworkUrl, glass)
+        if (bar.progress == BarProgress.FILL) {
+            Box(Modifier.matchParentSize()) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(playbackFraction(playback.positionMs, playback.durationMs)).background(MaterialTheme.colorScheme.primary.copy(alpha = .22f)))
             }
         }
-        // Inside glass, along the foot and kept clear of the pill's rounded ends, as the other bars draw it.
-        val foot = bar.progress == BarProgress.BOTTOM || (bar.progress == BarProgress.TOP && glass)
-        if (foot) Box(Modifier.padding(start = if (glass) 28.dp else 0.dp, end = if (glass) 28.dp else 0.dp, bottom = if (glass) 5.dp else 0.dp).clip(RoundedCornerShape(50))) { PlaybackLine(playback, style) }
+        CompositionLocalProvider(LocalContentColor provides ink) {
+            Column {
+                if (bar.progress == BarProgress.TOP && !glass) PlaybackLine(playback, style, thickness)
+                Row(
+                    Modifier.fillMaxWidth().height(bar.height.dp).padding(horizontal = bar.padding?.dp ?: if (glass) 10.dp else 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // A phone is narrow: the place with the title, or a space that fills, takes the room, the others
+                    // only what their parts need; with neither, the two sides share it and the middle stays the middle.
+                    val growing = BarZone.entries.filter { zone -> bar.inZone(zone).any { it.element == BarElement.TITLE || (it.element == BarElement.SPACER && spacerWidth(it.size) == null) } }
+                    fun grows(zone: BarZone) = if (growing.isEmpty()) zone != BarZone.CENTRE else zone in growing
+                    BarZone.entries.forEach { zone ->
+                        val arrangement = if (zone == BarZone.END) Arrangement.spacedBy(bar.spacing.dp, Alignment.End) else Arrangement.spacedBy(bar.spacing.dp)
+                        Row(if (grows(zone)) Modifier.weight(1f) else Modifier, horizontalArrangement = arrangement, verticalAlignment = Alignment.CenterVertically) {
+                            bar.placed(zone).forEach { (index, item) -> BarPart(index, item, bar, track, playback, state, glass, onSpotify, hasNext, grows(zone), open, openConnect) }
+                        }
+                    }
+                }
+                // Inside glass, along the foot and kept clear of the pill's rounded ends, as the other bars draw it.
+                val foot = bar.progress == BarProgress.BOTTOM || (bar.progress == BarProgress.TOP && glass)
+                if (foot) {
+                    val inset = if (glass || bar.corner > 12) 28.dp else 0.dp
+                    Box(Modifier.padding(start = inset, end = inset, bottom = if (glass) 5.dp else 0.dp).clip(RoundedCornerShape(50))) { PlaybackLine(playback, style, thickness) }
+                }
+            }
+        }
     }
 }
 
 @Composable
 private fun RowScope.BarPart(
-    item: BarItem, bar: CustomPlayerBar, track: Track, playback: PlaybackState, state: AppState,
-    glass: Boolean, onSpotify: Boolean, hasNext: Boolean, weighted: Boolean,
+    index: Int, item: BarItem, bar: CustomPlayerBar, track: Track, playback: PlaybackState, state: AppState,
+    glass: Boolean, onSpotify: Boolean, hasNext: Boolean, weighted: Boolean, open: () -> Unit, openConnect: () -> Unit,
 ) {
     val scale = item.size.scale
     val icon = (22 * scale).dp
@@ -92,198 +214,235 @@ private fun RowScope.BarPart(
     val queue = state.playerQueue()
     val lit = MaterialTheme.colorScheme.primary
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    val tag = Modifier.editorPart(index)
+    val ink = partInk(item.colour, item.argb, track.artworkUrl)
     when (item.element) {
-        BarElement.COVER -> {
-            val side = (bar.height * .68f * scale).coerceAtMost(bar.height - 8f).dp
-            Artwork(track.artworkUrl, side, corner = if (glass) side / 2 else 8.dp)
-            Spacer(Modifier.width(10.dp))
+        BarElement.TITLE -> Box(if (weighted) Modifier.weight(1f).then(tag) else Modifier.widthIn(max = 160.dp).then(tag)) {
+            InPartColour(ink) { Scaled(scale) { BarTitle(item.title, track, playback, onSpotify) } }
         }
-        BarElement.TITLE -> TrackLines(track, playback, onSpotify, if (weighted) Modifier.weight(1f) else Modifier.widthIn(max = 160.dp))
-        BarElement.LIKE -> {
-            val likes by state.likes.collectAsState()
-            if (likes.supports(track)) {
-                val liked = likes.isLiked(track)
-                IconButton({ state.toggleLike(track) }, enabled = !likes.isBusy(track)) {
-                    Icon(if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, if (liked) "Remove from likes" else "Like", Modifier.size(icon), tint = if (liked) lit else quiet)
+        BarElement.SPACER -> {
+            val width = spacerWidth(item.size)
+            Spacer(if (width == null && weighted) Modifier.weight(1f).then(tag) else Modifier.width((width ?: 24).dp).then(tag))
+        }
+        else -> Box(tag, contentAlignment = Alignment.Center) {
+            InPartColour(ink) {
+                when (item.element) {
+                    BarElement.COVER -> {
+                        val tall = (bar.height * .68f * scale).coerceAtMost(bar.height - 8f).dp
+                        // Smaller, never squashed, when the other parts leave it less width than its height.
+                        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(end = 10.dp)) {
+                            val side = if (maxWidth < tall) maxWidth else tall
+                            Box(Modifier.spinning(item.spin, playback.isPlaying)) {
+                                Artwork(track.artworkUrl, side, corner = coverCorner(item.cover, side, if (glass) side / 2 else 8.dp))
+                            }
+                        }
+                    }
+                    BarElement.LIKE -> {
+                        val likes by state.likes.collectAsState()
+                        if (likes.supports(track)) {
+                            val liked = likes.isLiked(track)
+                            IconButton({ state.toggleLike(track) }, enabled = !likes.isBusy(track)) {
+                                Icon(if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, if (liked) "Remove from likes" else "Like", Modifier.size(icon), tint = if (liked) lit else quiet(ink, quiet))
+                            }
+                        }
+                    }
+                    BarElement.SHUFFLE -> IconButton({ haptics.tick(); state.toggleShuffle() }) {
+                        Icon(Glyph.SHUFFLE.image, "Shuffle", Modifier.size(icon), tint = if (queue.shuffleEnabled) lit else quiet(ink, quiet))
+                    }
+                    BarElement.PREVIOUS -> IconButton({ haptics.tick(); state.previous() }) { Icon(Glyph.SKIP_PREVIOUS.image, "Previous track", Modifier.size(icon)) }
+                    BarElement.PLAY -> when (item.play) {
+                        PlayStyle.FILLED -> Surface(
+                            onClick = state::togglePlayback, shape = CircleShape, color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(horizontal = 4.dp).size((40 * scale).dp),
+                        ) { Box(contentAlignment = Alignment.Center) { PlayPauseIcon(playback.isPlaying, (22 * scale).dp, LocalContentColor.current) } }
+                        else -> PlayPauseButton(playback, state, size = (24 * scale).dp)
+                    }
+                    BarElement.NEXT -> IconButton({ haptics.tick(); state.next() }, enabled = hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next track", Modifier.size(icon)) }
+                    BarElement.REPEAT -> IconButton({ haptics.tick(); state.cycleRepeat() }) {
+                        Icon(
+                            if (queue.repeatMode == RepeatMode.ONE) Glyph.REPEAT_ONE.image else Glyph.REPEAT.image,
+                            when (queue.repeatMode) { RepeatMode.OFF -> "Repeat off"; RepeatMode.ALL -> "Repeat all"; RepeatMode.ONE -> "Repeat one" },
+                            Modifier.size(icon),
+                            tint = if (queue.repeatMode != RepeatMode.OFF) lit else quiet(ink, quiet),
+                        )
+                    }
+                    BarElement.TIME -> Scaled(scale) {
+                        Text(barTime(item.time, playback), fontSize = 11.sp, color = ink ?: quiet, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
+                    }
+                    BarElement.VOLUME -> VolumeButton(playback, state, size = icon)
+                    BarElement.LYRICS -> IconButton({ haptics.tick(); lyricsFromBar.value = true; open() }) { Icon(Glyph.LYRICS.image, "Lyrics", Modifier.size(icon)) }
+                    BarElement.QUEUE -> IconButton({ haptics.tick(); state.navigate(Destination.QUEUE) }) { Icon(Glyph.QUEUE_MUSIC.image, "Queue", Modifier.size(icon)) }
+                    BarElement.DEVICES -> DevicesButton(state, haptics, openConnect)
+                    BarElement.VISUALISER -> {
+                        val settings by state.settings.collectAsState()
+                        Visualiser(state, settings.preferences.visualiser.orBars(), Modifier.padding(horizontal = 4.dp).width((44 * scale).dp).height((bar.height * .5f).dp))
+                    }
+                    BarElement.SPEED -> {
+                        val settings by state.settings.collectAsState()
+                        SpeedButton(settings.preferences.playbackSpeed, state)
+                    }
+                    BarElement.SLEEP -> SleepTimerButton(state, haptics)
+                    BarElement.DIVIDER -> Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height((bar.height * .45f).dp).background(LocalContentColor.current.copy(alpha = .25f)))
+                    BarElement.TITLE, BarElement.SPACER -> Unit
                 }
             }
         }
-        BarElement.SHUFFLE -> IconButton({ haptics.tick(); state.toggleShuffle() }) {
-            Icon(Glyph.SHUFFLE.image, "Shuffle", Modifier.size(icon), tint = if (queue.shuffleEnabled) lit else quiet)
-        }
-        BarElement.PREVIOUS -> IconButton({ haptics.tick(); state.previous() }) { Icon(Glyph.SKIP_PREVIOUS.image, "Previous track", Modifier.size(icon)) }
-        BarElement.PLAY -> PlayPauseButton(playback, state, size = (24 * scale).dp)
-        BarElement.NEXT -> IconButton({ haptics.tick(); state.next() }, enabled = hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next track", Modifier.size(icon)) }
-        BarElement.REPEAT -> IconButton({ haptics.tick(); state.cycleRepeat() }) {
-            Icon(
-                if (queue.repeatMode == RepeatMode.ONE) Glyph.REPEAT_ONE.image else Glyph.REPEAT.image,
-                when (queue.repeatMode) { RepeatMode.OFF -> "Repeat off"; RepeatMode.ALL -> "Repeat all"; RepeatMode.ONE -> "Repeat one" },
-                Modifier.size(icon),
-                tint = if (queue.repeatMode != RepeatMode.OFF) lit else quiet,
-            )
-        }
-        BarElement.TIME -> Text(
-            "${formatDuration(playback.positionMs)} / ${if (playback.durationMs > 0) formatDuration(playback.durationMs) else "--:--"}",
-            fontSize = (11 * scale).sp, color = quiet, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp),
-        )
     }
 }
 
-/** Now playing as the editor has it: its blocks, top to bottom; the cover takes whatever room is left. */
+/** The quiet colour, or the part's own where it was given one. */
+private fun quiet(ink: Color?, quiet: Color) = ink ?: quiet
+
+@Composable
+private fun BarTitle(lines: TitleLines, track: Track, playback: PlaybackState, onSpotify: Boolean) {
+    when (lines) {
+        TitleLines.BOTH -> TrackLines(track, playback, onSpotify, Modifier)
+        TitleLines.TITLE -> Text(track.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TitleLines.SCROLLING -> Column {
+            Text(track.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, modifier = Modifier.basicMarquee())
+            Text(barDetail(track, playback, onSpotify), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, modifier = Modifier.basicMarquee())
+        }
+    }
+}
+
+internal fun barTime(shown: TimeShown, playback: PlaybackState): String {
+    val length = if (playback.durationMs > 0) formatDuration(playback.durationMs) else "--:--"
+    return when (shown) {
+        TimeShown.BOTH -> "${formatDuration(playback.positionMs)} / $length"
+        TimeShown.ELAPSED -> formatDuration(playback.positionMs)
+        TimeShown.REMAINING -> if (playback.durationMs > 0) "-" + formatDuration((playback.durationMs - playback.positionMs).coerceAtLeast(0)) else "--:--"
+    }
+}
+
+/** Behind a Now playing of one's own; false where it leaves that to the backdrop chosen under Now playing. */
+@Composable
+internal fun CustomNowPlayingBackground(layout: CustomNowPlaying, track: Track): Boolean {
+    when (layout.background) {
+        NowPlayingBackground.AS_SET -> return false
+        NowPlayingBackground.BLURRED_COVER -> AmbientBackdrop(track.artworkUrl)
+        NowPlayingBackground.COVER_GRADIENT -> {
+            val colour = rememberArtworkColour(track.artworkUrl)?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(colour.copy(alpha = .6f), MaterialTheme.colorScheme.background))))
+        }
+        NowPlayingBackground.PLAIN -> Unit
+        NowPlayingBackground.CUSTOM -> Box(Modifier.fillMaxSize().background(Color(layout.backgroundArgb)))
+    }
+    return true
+}
+
+/** Now playing as the editor has it: its blocks, top to bottom; the cover, or what fills, takes the room left. */
 @Composable
 internal fun CustomNowPlayingLayout(screen: NowPlaying, layout: CustomNowPlaying) {
-    NowPlayingColumn(Modifier.swipeUpForQueue(screen)) {
-        NowPlayingTopBar(screen, speedOnTop = true, queueButton = false)
-        val blocks = layout.shownBlocks
-        blocks.forEach { item -> NowPlayingPart(item.block, item.size, screen) }
-        if (blocks.none { it.block == NowPlayingBlock.COVER }) Spacer(Modifier.weight(1f))
+    val ink = if (layout.background == NowPlayingBackground.CUSTOM) inkOn(Color(layout.backgroundArgb)) else LocalContentColor.current
+    CompositionLocalProvider(LocalContentColor provides ink) {
+        NowPlayingColumn(Modifier.swipeUpForQueue(screen), horizontal = layout.padding?.dp ?: 24.dp) {
+            NowPlayingTopBar(screen, speedOnTop = true, queueButton = false)
+            val placed = layout.placed
+            val artist = placed.any { it.value.block == NowPlayingBlock.ARTIST }
+            placed.forEach { (index, item) -> NowPlayingPart(index, item, screen, followInTitle = !artist) }
+            if (placed.none { fills(it.value) }) Spacer(Modifier.weight(1f))
+        }
     }
 }
 
+/** Whether [item] takes whatever room the rest leave. */
+private fun fills(item: BlockItem) = item.block == NowPlayingBlock.COVER ||
+    (item.block == NowPlayingBlock.LYRICS && item.size == PartSize.HUGE) ||
+    (item.block == NowPlayingBlock.SPACER && spacerHeight(item.size) == null)
+
+private fun BlockAlign?.horizontal(): Alignment.Horizontal? = when (this) {
+    BlockAlign.START -> Alignment.Start
+    BlockAlign.CENTRE -> Alignment.CenterHorizontally
+    BlockAlign.END -> Alignment.End
+    null -> null
+}
+
+private fun BlockAlign?.box(standard: Alignment): Alignment = when (this) {
+    BlockAlign.START -> Alignment.CenterStart
+    BlockAlign.CENTRE -> Alignment.Center
+    BlockAlign.END -> Alignment.CenterEnd
+    null -> standard
+}
+
 @Composable
-private fun ColumnScope.NowPlayingPart(block: NowPlayingBlock, size: PartSize, screen: NowPlaying) {
-    when (block) {
-        NowPlayingBlock.COVER -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (screen.showLyrics) {
-                LyricsPane(screen.lyrics, screen.playback.positionMs, screen.track, screen.state)
-            } else {
-                val side = (280 * size.scale).dp
-                Box(Modifier.size(side).seekOnDoubleTap(screen)) {
-                    Artwork(screen.track.artworkUrl, side, corner = side * screen.settings.preferences.phone.artworkShape.cornerPercent / 100)
+private fun ColumnScope.NowPlayingPart(index: Int, item: BlockItem, screen: NowPlaying, followInTitle: Boolean) {
+    if (item.gapAbove > 0 && item.block != NowPlayingBlock.SPACER) Spacer(Modifier.height(item.gapAbove.dp))
+    val tag = Modifier.editorPart(index)
+    val size = item.size
+    val ink = partInk(item.colour, item.argb, screen.track.artworkUrl)
+    InPartColour(ink) {
+        when (item.block) {
+            NowPlayingBlock.COVER -> Box(Modifier.weight(1f).fillMaxWidth().then(tag), contentAlignment = item.align.box(Alignment.Center)) {
+                if (screen.showLyrics) {
+                    LyricsPane(screen.lyrics, screen.playback.positionMs, screen.track, screen.state)
+                } else {
+                    val side = (280 * size.scale).dp
+                    val corner = coverCorner(item.cover, side, side * screen.settings.preferences.phone.artworkShape.cornerPercent / 100)
+                    Box(
+                        Modifier.size(side)
+                            .then(if (item.shadow) Modifier.shadow(18.dp, RoundedCornerShape(corner)) else Modifier)
+                            .spinning(item.spin, screen.playback.isPlaying)
+                            .seekOnDoubleTap(screen),
+                    ) { Artwork(screen.track.artworkUrl, side, corner = corner) }
                 }
             }
-        }
-        NowPlayingBlock.TITLE -> {
-            TrackHeading(screen, titleSize = (22 * size.scale).sp)
-            Spacer(Modifier.height(10.dp))
-        }
-        NowPlayingBlock.SEEKBAR -> NowPlayingSeekbar(screen)
-        NowPlayingBlock.CONTROLS -> TransportRow(screen)
-        NowPlayingBlock.TOOLS -> ToolsRow(screen, speed = false, spread = true)
-        NowPlayingBlock.LYRICS -> {
-            // Its own lyrics, a few lines of them: fetched for this block, as they are for the lyrics button.
-            LaunchedEffect(screen.track.queueKey) { screen.state.loadLyrics(screen.track) }
-            Box(Modifier.fillMaxWidth().height((150 * size.scale).dp)) {
-                LyricsPane(screen.lyrics, screen.playback.positionMs, screen.track, screen.state)
+            NowPlayingBlock.TITLE -> Box(Modifier.fillMaxWidth().then(tag)) {
+                Column {
+                    TrackHeading(screen, titleSize = (22 * size.scale).sp, alignment = item.align.horizontal(), maxLines = item.maxLines, follow = followInTitle)
+                    Spacer(Modifier.height(10.dp))
+                }
             }
-        }
-        NowPlayingBlock.UP_NEXT -> {
-            val next = screen.queue.tracks.getOrNull(screen.queue.currentIndex + 1) ?: screen.queue.suggestions.firstOrNull()
-            Text(
-                next?.let { "Up next: ${it.title} · ${it.artistLine}" } ?: "Nothing up next",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12 * size.scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-            )
-        }
-        NowPlayingBlock.VISUALISER -> if (!screen.onSpotify && !screen.remote) {
-            Visualiser(screen.state, screen.settings.preferences.visualiser.orBars(), Modifier.fillMaxWidth().height((48 * size.scale).dp).padding(vertical = 4.dp))
-        }
-    }
-}
-
-// --- The editors ---
-
-/** The player bar's editor: on or off, a live bar, then every part by its place. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun PlayerBarEditorCard(settings: SettingsState, state: AppState) {
-    val bar = settings.preferences.customPlayerBar.normalised()
-    val playback = state.playerPlayback()
-    SettingsCardShell {
-        CardHeading(Glyph.TUNE.image, "Edit the player bar")
-        EditorSwitch("Use my own player bar", "In place of the bar chosen above, built here part by part.", bar.on) { on -> state.editPlayerBar { copy(on = on) } }
-        // The bar itself, on the song playing: what is changed below is seen here at once.
-        playback.track?.let { track ->
-            androidx.compose.material3.Surface(tonalElevation = 3.dp, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                CustomBar(bar, track, playback, state, settings.preferences.progressBarStyle, glass = false, onSpotify = false, hasNext = state.playerQueue().hasNext)
+            NowPlayingBlock.SEEKBAR -> Box(tag) { NowPlayingSeekbar(screen) }
+            NowPlayingBlock.CONTROLS -> Box(tag) { TransportRow(screen, sideButtons = item.sideButtons ?: true, scale = size.scale) }
+            NowPlayingBlock.TOOLS -> Box(tag) { ToolsRow(screen, speed = false, spread = true) }
+            NowPlayingBlock.LYRICS -> {
+                // Its own lyrics, a few lines of them: fetched for this block, as they are for the lyrics button.
+                LaunchedEffect(screen.track.queueKey) { screen.state.loadLyrics(screen.track) }
+                val room = if (size == PartSize.HUGE) Modifier.weight(1f).fillMaxWidth() else Modifier.fillMaxWidth().height((150 * size.scale).dp)
+                Box(room.then(tag)) { LyricsPane(screen.lyrics, screen.playback.positionMs, screen.track, screen.state) }
             }
-        } ?: EditorNote("Play something to see the bar here as you change it.")
-        Text("Height", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        Slider(bar.height.toFloat(), { h -> state.editPlayerBar { copy(height = h.toInt()) } }, valueRange = CustomPlayerBar.LOWEST.toFloat()..CustomPlayerBar.HIGHEST.toFloat())
-        Text("Progress", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BarProgress.entries.forEach { p -> SkinnedFilterChip(selected = bar.progress == p, onClick = { state.editPlayerBar { copy(progress = p) } }, label = { Text(p.displayName, fontSize = 11.sp) }) }
-        }
-        BarZone.entries.forEach { zone ->
-            Text(zone.displayName, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
-            val here = bar.items.filter { it.zone == zone }
-            if (here.isEmpty()) EditorNote("Nothing here.")
-            here.forEachIndexed { i, item ->
-                EditorRow(
-                    name = item.element.displayName,
-                    shown = item.shown,
-                    show = { on -> state.editPlayerBar { with(item.element) { copy(shown = on) } } },
-                    size = item.size,
-                    resize = { s -> state.editPlayerBar { with(item.element) { copy(size = s) } } },
-                    up = if (i > 0) ({ state.editPlayerBar { moved(item.element, -1) } }) else null,
-                    down = if (i < here.lastIndex) ({ state.editPlayerBar { moved(item.element, 1) } }) else null,
-                    elsewhere = BarZone.entries.filter { it != zone }.map { other -> other.displayName to { state.editPlayerBar { with(item.element) { copy(zone = other) } } } },
+            NowPlayingBlock.UP_NEXT -> Box(Modifier.fillMaxWidth().then(tag), contentAlignment = item.align.box(Alignment.CenterStart)) {
+                val next = screen.queue.tracks.getOrNull(screen.queue.currentIndex + 1) ?: screen.queue.suggestions.firstOrNull()
+                Text(
+                    next?.let { "Up next: ${it.title} · ${it.artistLine}" } ?: "Nothing up next",
+                    color = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12 * size.scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(vertical = 6.dp),
                 )
             }
-        }
-        SkinnedTextButton({ state.editPlayerBar { CustomPlayerBar(on = on) } }) { Text("As it was", fontSize = 12.sp) }
-    }
-}
-
-/** Now playing's editor: on or off, then every block top to bottom. */
-@Composable
-internal fun NowPlayingEditorCard(settings: SettingsState, state: AppState) {
-    val layout = settings.preferences.customNowPlaying.normalised()
-    SettingsCardShell {
-        CardHeading(Glyph.TUNE.image, "Edit Now playing")
-        EditorSwitch("Use my own Now playing", "In place of the layout chosen above: these parts, in this order, top to bottom.", layout.on) { on -> state.editNowPlaying { copy(on = on) } }
-        EditorNote("Open Now playing to see it; the cover takes whatever room the rest leave.")
-        layout.blocks.forEachIndexed { i, item ->
-            EditorRow(
-                name = item.block.displayName,
-                shown = item.shown,
-                show = { on -> state.editNowPlaying { with(item.block) { copy(shown = on) } } },
-                size = item.size.takeIf { item.block in SIZED },
-                resize = { s -> state.editNowPlaying { with(item.block) { copy(size = s) } } },
-                up = if (i > 0) ({ state.editNowPlaying { moved(item.block, -1) } }) else null,
-                down = if (i < layout.blocks.lastIndex) ({ state.editNowPlaying { moved(item.block, 1) } }) else null,
-            )
-        }
-        SkinnedTextButton({ state.editNowPlaying { CustomNowPlaying(on = on) } }) { Text("As it was", fontSize = 12.sp) }
-    }
-}
-
-/** The blocks that come in sizes; the rest are as tall as what is in them. */
-private val SIZED = setOf(NowPlayingBlock.COVER, NowPlayingBlock.TITLE, NowPlayingBlock.LYRICS, NowPlayingBlock.UP_NEXT, NowPlayingBlock.VISUALISER)
-
-@Composable
-private fun EditorSwitch(title: String, about: String, on: Boolean, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 13.sp)
-            Text(about, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
-        }
-        Switch(on, change)
-    }
-}
-
-@Composable
-private fun EditorNote(text: String) =
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(vertical = 4.dp))
-
-/** One part: shown or not, earlier or later, its size, and the other places it can go. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun EditorRow(
-    name: String, shown: Boolean, show: (Boolean) -> Unit, size: PartSize?, resize: (PartSize) -> Unit,
-    up: (() -> Unit)?, down: (() -> Unit)?, elsewhere: List<Pair<String, () -> Unit>> = emptyList(),
-) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(shown, show, Modifier.padding(end = 10.dp))
-            Text(name, fontSize = 13.sp, modifier = Modifier.weight(1f), color = if (shown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-            IconButton({ up?.invoke() }, enabled = up != null) { Icon(Glyph.EXPAND_LESS.image, "Move $name earlier") }
-            IconButton({ down?.invoke() }, enabled = down != null) { Icon(Glyph.EXPAND_MORE.image, "Move $name later") }
-        }
-        if (shown && (size != null || elsewhere.isNotEmpty())) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 58.dp)) {
-                size?.let { now -> PartSize.entries.forEach { s -> SkinnedFilterChip(selected = now == s, onClick = { resize(s) }, label = { Text(s.displayName, fontSize = 11.sp) }) } }
-                elsewhere.forEach { (where, go) -> SkinnedFilterChip(selected = false, onClick = go, label = { Text("To the ${where.lowercase()}", fontSize = 11.sp) }) }
+            NowPlayingBlock.VISUALISER -> if (!screen.onSpotify && !screen.remote) {
+                Visualiser(screen.state, screen.settings.preferences.visualiser.orBars(), Modifier.fillMaxWidth().height((48 * size.scale).dp).padding(vertical = 4.dp).then(tag))
+            }
+            NowPlayingBlock.ARTIST -> Box(Modifier.fillMaxWidth().then(tag), contentAlignment = item.align.box(Alignment.CenterStart)) {
+                PhoneFollowArtistChip(screen.track, screen.state)
+            }
+            NowPlayingBlock.INFO -> Box(Modifier.fillMaxWidth().then(tag), contentAlignment = item.align.box(Alignment.CenterStart)) {
+                Text(
+                    listOfNotNull(screen.track.album?.title, screen.track.provider.displayName).joinToString(" · "),
+                    color = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (13 * size.scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(vertical = 4.dp),
+                )
+            }
+            NowPlayingBlock.QUEUE -> Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).then(tag)) {
+                val from = screen.queue.currentIndex + 1
+                screen.queue.tracks.drop(from).take(queueLength(size)).forEachIndexed { i, next ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { screen.state.jumpToQueueItem(from + i) }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Artwork(next.artworkUrl, 36.dp, corner = 6.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(next.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(next.artistLine, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                if (screen.queue.tracks.size <= from) Text("Nothing up next", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            }
+            NowPlayingBlock.VOLUME -> Box(Modifier.fillMaxWidth().then(tag), contentAlignment = Alignment.Center) { VolumeButton(screen.playback, screen.state) }
+            NowPlayingBlock.SPACER -> {
+                val height = spacerHeight(size)
+                Spacer(if (height == null) Modifier.weight(1f).fillMaxWidth().then(tag) else Modifier.fillMaxWidth().height(height.dp).then(tag))
             }
         }
     }

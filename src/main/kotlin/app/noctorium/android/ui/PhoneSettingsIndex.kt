@@ -539,15 +539,15 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         stores = listOf("ambientBackdrop"),
     ),
     PhoneSetting(
-        SettingIds.PLAYER_BAR_EDITOR, "Edit the player bar", SettingsPage.PLAYER_BAR, "player-bar-editor",
-        "A player bar of your own: which parts, where, in what order and how big.",
-        listOf("custom player bar", "player bar editor", "build my own bar", "rearrange", "customise bar", "customize bar", "bar height"),
+        SettingIds.PLAYER_BAR_EDITOR, "Customize player bar", SettingsPage.PLAYER_BAR, "player-bar-editor",
+        "A player bar of your own, on a page of its own: parts dragged where they go, their sizes and colours, the background, corners and floating.",
+        listOf("custom player bar", "player bar editor", "edit the player bar", "build my own bar", "rearrange", "customise bar", "customize bar", "bar height", "floating bar", "bar colour", "bar color", "bar corners", "drag"),
         stores = listOf("customPlayerBar"),
     ),
     PhoneSetting(
-        SettingIds.NOW_PLAYING_EDITOR, "Edit Now playing", SettingsPage.NOW_PLAYING, "now-playing-editor",
-        "Now playing of your own: which parts, in what order, and how big.",
-        listOf("custom now playing", "now playing editor", "rearrange now playing", "customise now playing", "customize now playing", "layout editor"),
+        SettingIds.NOW_PLAYING_EDITOR, "Customize Now playing", SettingsPage.NOW_PLAYING, "now-playing-editor",
+        "Now playing of your own, on a page of its own: blocks dragged into order, their sizes, colours and alignment, and the background.",
+        listOf("custom now playing", "now playing editor", "edit now playing", "rearrange now playing", "customise now playing", "customize now playing", "layout editor", "now playing background", "spinning cover"),
         stores = listOf("customNowPlaying"),
     ),
     PhoneSetting(
@@ -641,14 +641,14 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
     PhoneSetting(
         SettingIds.SONG_CACHE, "Song cache", SettingsPage.ENGINE, "song-cache",
         "Songs kept on the phone as they play, to play again at once and with no signal.",
-        listOf("cache", "offline", "keep songs", "storage", "empty cache", "clear cache"),
-        stores = listOf("songCache", "songCacheMb"),
+        listOf("cache", "offline", "keep songs", "storage", "empty cache", "clear cache", "load next song ahead", "preload", "instant skip"),
+        stores = listOf("songCache", "songCacheMb", "loadNextAhead"),
     ),
     PhoneSetting(
         SettingIds.CROSSFADE, "Crossfade", SettingsPage.PLAYBACK, "playback",
         "Each song fades into the next instead of stopping first.",
-        listOf("crossfade", "fade", "blend", "mix", "transition", "gap"),
-        stores = listOf("crossfadeSeconds"),
+        listOf("crossfade", "fade", "blend", "mix", "transition", "gap", "same loudness", "normalize", "volume leveling", "replaygain"),
+        stores = listOf("crossfadeSeconds", "sameLoudness"),
     ),
     PhoneSetting(
         SettingIds.RADIO_MIX, "Radio: your songs or new ones", SettingsPage.PLAYBACK, "playback",

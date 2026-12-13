@@ -133,6 +133,9 @@ internal enum class Glyph {
     SMART_DISPLAY,
     SPEAKER,
     SPEED,
+    DRAG_INDICATOR,
+    UNDO,
+    REDO,
     STATUS_BAR,
     STOP,
     STOP_AFTER,
@@ -262,6 +265,9 @@ internal enum class Glyph {
         SMART_DISPLAY -> Icons.Filled.SmartDisplay
         SPEAKER -> Icons.Filled.Speaker
         SPEED -> Icons.Filled.Speed
+        DRAG_INDICATOR -> Icons.Filled.DragIndicator
+        UNDO -> Icons.Filled.Undo
+        REDO -> Icons.Filled.Redo
         STATUS_BAR -> Icons.Filled.CallToAction
         STOP -> Icons.Filled.Stop
         STOP_AFTER -> Icons.Filled.StopCircle
@@ -364,6 +370,9 @@ internal enum class Glyph {
         SMART_DISPLAY -> Icons.Rounded.SmartDisplay
         SPEAKER -> Icons.Rounded.Speaker
         SPEED -> Icons.Rounded.Speed
+        DRAG_INDICATOR -> Icons.Rounded.DragIndicator
+        UNDO -> Icons.Rounded.Undo
+        REDO -> Icons.Rounded.Redo
         STATUS_BAR -> Icons.Rounded.CallToAction
         STOP -> Icons.Rounded.Stop
         STOP_AFTER -> Icons.Rounded.StopCircle
@@ -466,6 +475,9 @@ internal enum class Glyph {
         SMART_DISPLAY -> Icons.Outlined.SmartDisplay
         SPEAKER -> Icons.Outlined.Speaker
         SPEED -> Icons.Outlined.Speed
+        DRAG_INDICATOR -> Icons.Outlined.DragIndicator
+        UNDO -> Icons.Outlined.Undo
+        REDO -> Icons.Outlined.Redo
         STATUS_BAR -> Icons.Outlined.CallToAction
         STOP -> Icons.Outlined.Stop
         STOP_AFTER -> Icons.Outlined.StopCircle
@@ -568,6 +580,9 @@ internal enum class Glyph {
         SMART_DISPLAY -> Icons.Sharp.SmartDisplay
         SPEAKER -> Icons.Sharp.Speaker
         SPEED -> Icons.Sharp.Speed
+        DRAG_INDICATOR -> Icons.Sharp.DragIndicator
+        UNDO -> Icons.Sharp.Undo
+        REDO -> Icons.Sharp.Redo
         STATUS_BAR -> Icons.Sharp.CallToAction
         STOP -> Icons.Sharp.Stop
         STOP_AFTER -> Icons.Sharp.StopCircle
@@ -670,6 +685,9 @@ internal enum class Glyph {
         SMART_DISPLAY -> Icons.TwoTone.SmartDisplay
         SPEAKER -> Icons.TwoTone.Speaker
         SPEED -> Icons.TwoTone.Speed
+        DRAG_INDICATOR -> Icons.TwoTone.DragIndicator
+        UNDO -> Icons.TwoTone.Undo
+        REDO -> Icons.TwoTone.Redo
         STATUS_BAR -> Icons.TwoTone.CallToAction
         STOP -> Icons.TwoTone.Stop
         STOP_AFTER -> Icons.TwoTone.StopCircle

@@ -97,9 +97,12 @@ internal fun SettingsScreen(state: AppState, backEnabled: Boolean = true, signIn
     var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     var highlight by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    // The player bar's or Now playing's editor, a page of its own over the page it was opened from.
+    var editor by rememberSaveable { mutableStateOf<PlayerEditorKind?>(null) }
     BackHandler(enabled = backEnabled && page != null) {
         page = null
         highlight = null
+        editor = null
     }
     // Back from a search empties it before it leaves Settings.
     BackHandler(enabled = backEnabled && page == null && query.isNotEmpty()) { query = "" }
@@ -112,9 +115,18 @@ internal fun SettingsScreen(state: AppState, backEnabled: Boolean = true, signIn
                 highlight = setting
             }
         } else {
-            SettingsPageScreen(shown, state, signIn, highlight = highlight) {
-                page = null
-                highlight = null
+            val open = editor
+            MotionContent(open, Modifier.fillMaxSize(), kind = MotionKind.PAGE, forward = { _, to -> to != null }) { kind ->
+                if (kind != null) {
+                    PlayerEditorPage(kind, state, backEnabled) { editor = null }
+                } else {
+                    CompositionLocalProvider(LocalOpenEditor provides { editor = it }) {
+                        SettingsPageScreen(shown, state, signIn, highlight = highlight) {
+                            page = null
+                            highlight = null
+                        }
+                    }
+                }
             }
         }
     }
@@ -537,17 +549,17 @@ private fun pageCards(
     )
     SettingsPage.HOME_LOOK -> listOf("home" to { HomeLookCard(settings, state) })
     SettingsPage.PLAYER_BAR -> listOf(
+        "player-bar-editor" to { PlayerBarEditorCard(settings, state) },
         "player-bar" to { PlayerBarCard(settings, state) },
         "player-buttons" to { PlayerButtonsCard(settings, state) },
         "volume-look" to { VolumeLookCard(settings, state) },
         "button-looks" to { ButtonLookCard(settings, state) },
-        "player-bar-editor" to { PlayerBarEditorCard(settings, state) },
     )
     SettingsPage.NOW_PLAYING -> listOf(
+        "now-playing-editor" to { NowPlayingEditorCard(settings, state) },
         "now-playing" to { NowPlayingLookCard(settings, state) },
         "np-motion" to { NowPlayingMotionCard(settings, state) },
         "playlist-layout" to { PlaylistLayoutCard(settings, state) },
-        "now-playing-editor" to { NowPlayingEditorCard(settings, state) },
     )
     SettingsPage.ICONS -> listOf("icons" to { IconSetCard(settings, state) })
     SettingsPage.TABS -> listOf(

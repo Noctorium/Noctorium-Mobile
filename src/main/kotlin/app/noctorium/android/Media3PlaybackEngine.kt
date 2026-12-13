@@ -16,6 +16,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.TransferListener
@@ -40,6 +41,7 @@ import app.noctorium.playback.PlaybackEngine
 import app.noctorium.playback.PlaybackState
 import app.noctorium.radio.isRadio
 import app.noctorium.playback.PlaybackStatus
+import app.noctorium.playback.SongLevels
 import app.noctorium.playback.Visualiser
 import app.noctorium.playback.VolumeBoost
 import app.noctorium.settings.EqualizerSettings
@@ -320,6 +322,30 @@ class Media3PlaybackEngine(
     /** The volume booster, on the sound on its way out: see [BoostAudioProcessor] and [setVolumeBoostPercent]. */
     internal val boost = BoostAudioProcessor()
 
+    /** How loud each song measured, for "Same loudness": measured by [boost] as a song first plays through. */
+    private val songLevels = SongLevels.inAppFolder()
+    @Volatile private var sameLoudness = false
+    private val measuredTracks = ConcurrentHashMap<String, Track>()
+
+    override suspend fun setSameLoudness(on: Boolean) {
+        sameLoudness = on
+    }
+
+    init {
+        boost.measured = { key, lufs, peakDb ->
+            measuredTracks.remove(key)?.let { track -> scope.launch(Dispatchers.IO) { songLevels.remember(track, SongLevels.Level(lufs, peakDb)) } }
+        }
+    }
+
+    /** The gain [track] starts with, and whether it is measured as it plays: before each song is handed over. */
+    private fun levelFor(track: Track) {
+        val level = if (sameLoudness) songLevels.level(track) else null
+        boost.setSongGain(if (sameLoudness) SongLevels.gainDb(level) else 0.0)
+        val measure = sameLoudness && level == null && !track.isRadio
+        if (measure) measuredTracks[track.queueKey] = track
+        boost.measure(if (measure) track.queueKey else null, track.durationMs)
+    }
+
     /** Voice down, before the booster: see [VoiceDownAudioProcessor]. */
     private val voice = VoiceDownAudioProcessor()
 
@@ -537,6 +563,17 @@ class Media3PlaybackEngine(
         scope.launch(Dispatchers.IO) { runCatching { PhoneSongCache.resize(context, maxBytes) } }
     }
 
+    override suspend fun loadAhead(track: Track, address: String) {
+        // Not through `opened`: that counts the sizes of what is playing now.
+        val quiet = object : TransferListener {
+            override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+            override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+            override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) = Unit
+            override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+        }
+        PhoneSongCache.loadAhead(context, track, address, mediaRequestsUncached(context, vkAgent, quiet, stations))
+    }
+
     override fun songCacheBytes(): Long = runCatching { PhoneSongCache.bytes(context) }.getOrDefault(0L)
     override fun clearSongCache() { runCatching { PhoneSongCache.clear(context) } }
 
@@ -679,6 +716,7 @@ class Media3PlaybackEngine(
         // played has to be a message in the player bar, never an exit.
         val started = withContext(Dispatchers.Main) {
             runCatching {
+                levelFor(track)
                 player.setMediaItem(mediaItemFor(track, source), if (track.isRadio) 0 else startAtMs.coerceAtLeast(0))
                 // The speed asked for, again for each track, as the equaliser is: ExoPlayer keeps it, and
                 // saying it again costs nothing and leaves nothing to chance.

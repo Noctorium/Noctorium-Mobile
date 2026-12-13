@@ -131,7 +131,7 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
     val layout = settings.preferences.phone.nowPlayingLayout
 
     val hidden = settings.preferences.phone.hiddenPlayerButtons
-    var lyricsAsked by remember { mutableStateOf(false) }
+    var lyricsAsked by remember { mutableStateOf(lyricsFromBar.value.also { lyricsFromBar.value = false }) }
     val showLyrics = lyricsShown(layout, lyricsAsked, button = showsPlayerButton(hidden, PlayerButton.LYRICS))
     val haptics = rememberHaptics(state)
     // The queue, opened over the song from its button and closed again by back or its own close, so a look
@@ -186,7 +186,8 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
         if (LocalSkin.current == ThemeSkin.STANDARD) {
             // The cover blurred behind it all, or the page as it is -- with its light, on a Glow theme.
             val backdrop = settings.preferences.nowPlayingBackdrop
-            when {
+            // A Now playing of one's own may have a background of its own as well.
+            if (custom == null || !CustomNowPlayingBackground(custom, track)) when {
                 backdrop.moving -> PhoneMovingBackdrop(track, backdrop, state, settings.preferences.visualiser)
                 drawsBlurredCover(settings.preferences, layout, track.artworkUrl != null) -> AmbientBackdrop(track.artworkUrl)
                 else -> PageGlowLayer()
@@ -590,7 +591,7 @@ internal fun Modifier.swipeUpForQueue(screen: NowPlaying): Modifier {
 
 /** The column every layout but the full cover is laid out in: clear of the system bars, with a margin each side. */
 @Composable
-internal fun NowPlayingColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun NowPlayingColumn(modifier: Modifier = Modifier, horizontal: Dp = 24.dp, content: @Composable ColumnScope.() -> Unit) {
     // In a skin's window the window has taken the system bars already, and its frame is the margin.
     if (LocalInSkinWindow.current) {
         Column(modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp), content = content)
@@ -600,7 +601,7 @@ internal fun NowPlayingColumn(modifier: Modifier = Modifier, content: @Composabl
         modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars))
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = horizontal),
         content = content,
     )
 }
@@ -705,20 +706,31 @@ internal fun Modifier.seekOnDoubleTap(screen: NowPlaying): Modifier {
  * [centred] lines everything up under a cover in the middle.
  */
 @Composable
-internal fun TrackHeading(screen: NowPlaying, title: Boolean = true, centred: Boolean = false, titleSize: TextUnit = 22.sp) {
+internal fun TrackHeading(
+    screen: NowPlaying,
+    title: Boolean = true,
+    centred: Boolean = false,
+    titleSize: TextUnit = 22.sp,
+    /** Lines it up this way instead, for Now playing's editor; [centred] is the layouts' own say. */
+    alignment: Alignment.Horizontal? = null,
+    maxLines: Int = 2,
+    /** The artist to follow: off where the editor's layout has a block of its own for it. */
+    follow: Boolean = true,
+) {
     val track = screen.track
+    val lined = alignment ?: if (centred) Alignment.CenterHorizontally else Alignment.Start
     Column(
-        if (centred) Modifier.fillMaxWidth() else Modifier,
-        horizontalAlignment = if (centred) Alignment.CenterHorizontally else Alignment.Start,
+        if (lined != Alignment.Start) Modifier.fillMaxWidth() else Modifier,
+        horizontalAlignment = lined,
     ) {
         if (title) {
             Text(
                 track.title,
                 fontSize = titleSize,
                 fontWeight = FontWeight.Bold,
-                maxLines = 2,
+                maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = if (centred) TextAlign.Center else TextAlign.Start,
+                textAlign = when (lined) { Alignment.CenterHorizontally -> TextAlign.Center; Alignment.End -> TextAlign.End; else -> TextAlign.Start },
             )
             Text(
                 track.artistLine.ifBlank { "Unknown artist" },
@@ -731,7 +743,7 @@ internal fun TrackHeading(screen: NowPlaying, title: Boolean = true, centred: Bo
         }
         if (screen.onSpotify) OnSpotifyLine(spotifyDeviceName(screen.settings.spotify), Modifier.padding(top = 4.dp))
         ConnectLine(screen.connect, screen.openConnect, Modifier.padding(top = 4.dp))
-        PhoneFollowArtistChip(track, screen.state, Modifier.padding(top = 4.dp))
+        if (follow) PhoneFollowArtistChip(track, screen.state, Modifier.padding(top = 4.dp))
         screen.playback.errorMessage?.let {
             Spacer(Modifier.height(6.dp))
             Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
@@ -760,10 +772,16 @@ internal fun NowPlayingSeekbar(screen: NowPlaying) {
 
 /** Shuffle, previous, play, next and repeat. */
 @Composable
-internal fun TransportRow(screen: NowPlaying) {
+internal fun TransportRow(
+    screen: NowPlaying,
+    /** Shuffle and repeat either side; without them the rest close up round play. */
+    sideButtons: Boolean = true,
+    scale: Float = 1f,
+) {
     val state = screen.state
     val queue = screen.queue
-    val hidden = screen.hidden
+    val hidden = if (sideButtons) screen.hidden else screen.hidden + PlayerButton.SHUFFLE + PlayerButton.REPEAT
+    val side = if (sideButtons) 48.dp else 0.dp
     // A hidden shuffle or repeat leaves its place empty rather than closing up, so play stays in the
     // middle of the screen under the thumb that knows where it is.
     Row(
@@ -784,13 +802,13 @@ internal fun TransportRow(screen: NowPlaying) {
                 )
             }
         } else {
-            Spacer(Modifier.size(48.dp))
+            Spacer(Modifier.size(side))
         }
-        IconButton(state::previous) { Icon(Glyph.SKIP_PREVIOUS.image, "Previous", Modifier.size(34.dp)) }
-        ShapedPlay { PlayPauseButton(screen.playback, state, size = if (LocalButtonShape.current == ButtonShape.SQUARE) 38.dp else 44.dp) }
+        IconButton(state::previous) { Icon(Glyph.SKIP_PREVIOUS.image, "Previous", Modifier.size(34.dp * scale)) }
+        ShapedPlay { PlayPauseButton(screen.playback, state, size = (if (LocalButtonShape.current == ButtonShape.SQUARE) 38.dp else 44.dp) * scale) }
         // Stop, once it has been asked for: beside play, which it is the other half of.
-        if (showsPlayerButton(hidden, PlayerButton.STOP, shown = screen.shown)) StopButton(state, size = 30.dp)
-        IconButton(state::next, enabled = queue.hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next", Modifier.size(34.dp)) }
+        if (showsPlayerButton(hidden, PlayerButton.STOP, shown = screen.shown)) StopButton(state, size = 30.dp * scale)
+        IconButton(state::next, enabled = queue.hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next", Modifier.size(34.dp * scale)) }
         if (showsPlayerButton(hidden, PlayerButton.REPEAT)) {
             IconButton(state::cycleRepeat, Modifier.litWash(queue.repeatMode != RepeatMode.OFF)) {
                 Icon(
@@ -804,7 +822,7 @@ internal fun TransportRow(screen: NowPlaying) {
                 )
             }
         } else {
-            Spacer(Modifier.size(48.dp))
+            Spacer(Modifier.size(side))
         }
     }
 }
@@ -914,7 +932,7 @@ internal fun ConnectLine(connect: ConnectState, open: () -> Unit, modifier: Modi
  * quietly playing fast. The menu offers the usual steps; Settings has the slider for anything between.
  */
 @Composable
-private fun SpeedButton(speed: Float, state: AppState, modifier: Modifier = Modifier) {
+internal fun SpeedButton(speed: Float, state: AppState, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         IconButton({ open = true }) {
@@ -1112,7 +1130,7 @@ private const val NEON_BREATH_MS = 1_300
  * of the time, and which third depends on the album.
  */
 @Composable
-private fun AmbientBackdrop(artworkUrl: String?) {
+internal fun AmbientBackdrop(artworkUrl: String?) {
     if (artworkUrl == null) return
     val background = MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize()) {
