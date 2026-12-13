@@ -2,6 +2,16 @@ package app.noctorium.android.screenshots
 
 import android.app.Application
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.noctorium.android.ui.PlayerBar
+import app.noctorium.android.ui.playerPlayback
+import app.noctorium.settings.NowPlayingLayout
+import app.noctorium.settings.PhonePlayerBarStyle
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
@@ -70,6 +80,32 @@ class EditorsScreenshots {
 
     @Test
     fun customNowPlaying() = player("custom-now-playing", NoctoriumPreferences(customNowPlaying = nowPlaying))
+
+    /** Each ready-made bar over the editor's preset of it, to see the editor can build every one. */
+    @Test
+    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    fun premadeBars() {
+        Covers.install(ApplicationProvider.getApplicationContext())
+        compose.shootPhone(screenshotFolder, "editor-premade-bars", playing = Still.nowPlaying) { settings, state ->
+            val playback = state.playerPlayback()
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                PhonePlayerBarStyle.entries.forEach { style ->
+                    Text(style.displayName, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp, start = 8.dp))
+                    PlayerBar(playback, state, settings.preferences.progressBarStyle, false, style, open = {})
+                    Spacer(Modifier.height(4.dp))
+                    PlayerBar(playback, state, settings.preferences.progressBarStyle, false, style, editing = CustomPlayerBar.of(style), open = {})
+                }
+            }
+        }
+    }
+
+    /** Now playing with blocks in the top, the columns and the foot: stacked on a phone, side by side on a tablet. */
+    @Test
+    fun nowPlayingPlacesStacked() = player("custom-now-playing-places", NoctoriumPreferences(customNowPlaying = CustomNowPlaying.of(NowPlayingLayout.SIDE_BY_SIDE)!!))
+
+    @Test
+    @Config(qualifiers = "w900dp-h600dp-xhdpi")
+    fun nowPlayingPlacesSideBySide() = player("custom-now-playing-places-wide", NoctoriumPreferences(customNowPlaying = CustomNowPlaying.of(NowPlayingLayout.SIDE_BY_SIDE)!!))
 
     @Test
     fun editors() {

@@ -5,10 +5,12 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -69,6 +71,9 @@ import app.noctorium.radio.isRadio
 import app.noctorium.settings.BarBackground
 import app.noctorium.settings.BarElement
 import app.noctorium.settings.BarItem
+import app.noctorium.settings.NowPlayingZone
+import androidx.compose.foundation.layout.heightIn
+import app.noctorium.playback.PlaybackStatus
 import app.noctorium.settings.BarProgress
 import app.noctorium.settings.BarZone
 import app.noctorium.settings.BlockAlign
@@ -171,11 +176,18 @@ internal fun CustomBar(
         BarBackground.BLURRED_COVER -> if (glass) Color.Transparent else MaterialTheme.colorScheme.surface
         BarBackground.CLEAR -> Color.Transparent
         BarBackground.CUSTOM -> Color(bar.backgroundArgb)
+        BarBackground.COVER_FADE -> if (glass) Color.Transparent else MaterialTheme.colorScheme.surface
     }
     val ink = if (bar.background == BarBackground.COVER_COLOUR || bar.background == BarBackground.CUSTOM) inkOn(face) else LocalContentColor.current
     val thickness = bar.thickness?.dp
     val outer = if (bar.floating) Modifier.padding(horizontal = bar.margin.dp, vertical = (bar.margin / 2).dp) else Modifier
-    Box(outer.fillMaxWidth().clip(RoundedCornerShape(bar.corner.dp)).background(face)) {
+    // A bar narrower than the screen sits in its middle, as the desktop's Island does.
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Box(outer.then(bar.width?.let { Modifier.widthIn(max = it.dp) } ?: Modifier).fillMaxWidth().clip(RoundedCornerShape(bar.corner.dp)).background(face)) {
+        if (bar.background == BarBackground.COVER_FADE) {
+            val colour = rememberArtworkColour(track.artworkUrl)?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
+            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(colour.copy(alpha = .4f), colour.copy(alpha = .08f)))))
+        }
         if (bar.background == BarBackground.BLURRED_COVER) SpotlightBackdrop(track.artworkUrl, glass)
         if (bar.progress == BarProgress.FILL) {
             Box(Modifier.matchParentSize()) {
@@ -194,9 +206,38 @@ internal fun CustomBar(
                     val growing = BarZone.entries.filter { zone -> bar.fills(zone) || bar.inZone(zone).any { it.element == BarElement.TITLE } }
                     fun grows(zone: BarZone) = if (growing.isEmpty()) zone != BarZone.CENTRE else zone in growing
                     BarZone.entries.forEach { zone ->
+                        // A place with parts on more than one row stacks its rows, each lined up the way its place is.
+                        val lines = bar.lines(zone)
+                        val rowHeight = bar.height / lines.size.coerceAtLeast(1)
                         val arrangement = if (zone == BarZone.END) Arrangement.spacedBy(bar.spacing.dp, Alignment.End) else Arrangement.spacedBy(bar.spacing.dp)
-                        Row(if (grows(zone)) Modifier.weight(1f) else Modifier, horizontalArrangement = arrangement, verticalAlignment = Alignment.CenterVertically) {
-                            bar.placed(zone).forEach { (index, item) -> BarPart(index, item, bar, track, playback, state, glass, onSpotify, hasNext, grows(zone), open, openConnect) }
+                        val across = when (zone) { BarZone.END -> Alignment.End; BarZone.CENTRE -> if (zone in growing) Alignment.Start else Alignment.CenterHorizontally; else -> Alignment.Start }
+                        val whole = lines.isNotEmpty() && bar.inZone(zone).all { it.panel }
+                        Column(
+                            (if (grows(zone)) Modifier.weight(1f) else Modifier).then(if (whole) Modifier.partPanel() else Modifier),
+                            horizontalAlignment = across, verticalArrangement = Arrangement.Center,
+                        ) {
+                            lines.forEach { line ->
+                                Row(
+                                    (if (grows(zone)) Modifier.fillMaxWidth() else Modifier).height(if (whole) (rowHeight - 8).coerceAtLeast(20).dp else rowHeight.dp),
+                                    horizontalArrangement = arrangement, verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    // Neighbours on a panel share one, unless the whole place already is one.
+                                    val runs = bar.placed(zone, line).fold(mutableListOf<MutableList<IndexedValue<BarItem>>>()) { runs, part ->
+                                        if (!whole && part.value.panel && runs.lastOrNull()?.last()?.value?.panel == true) runs.last().add(part) else runs.add(mutableListOf(part))
+                                        runs
+                                    }
+                                    runs.forEach { run ->
+                                        if (!whole && run.first().value.panel) {
+                                            val wide = grows(zone) && run.any { it.value.element == BarElement.TITLE }
+                                            Row((if (wide) Modifier.weight(1f) else Modifier).partPanel(), horizontalArrangement = Arrangement.spacedBy(bar.spacing.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                run.forEach { (index, item) -> BarPart(index, item, bar, track, playback, state, glass, onSpotify, hasNext, wide, open, openConnect, rowHeight) }
+                                            }
+                                        } else {
+                                            run.forEach { (index, item) -> BarPart(index, item, bar, track, playback, state, glass, onSpotify, hasNext, grows(zone), open, openConnect, rowHeight) }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -209,12 +250,22 @@ internal fun CustomBar(
             }
         }
     }
+    }
+}
+
+/** The panel parts on one share: the Taskbar's song button and tray. */
+@Composable
+private fun Modifier.partPanel(): Modifier {
+    val ink = LocalContentColor.current
+    val shape = MaterialTheme.shapes.small
+    return clip(shape).background(ink.copy(alpha = .09f)).border(1.dp, ink.copy(alpha = .1f), shape).padding(horizontal = 6.dp, vertical = 2.dp)
 }
 
 @Composable
 private fun RowScope.BarPart(
     index: Int, item: BarItem, bar: CustomPlayerBar, track: Track, playback: PlaybackState, state: AppState,
     glass: Boolean, onSpotify: Boolean, hasNext: Boolean, weighted: Boolean, open: () -> Unit, openConnect: () -> Unit,
+    rowHeight: Int = bar.height,
 ) {
     val scale = item.size.scale
     val icon = (22 * scale).dp
@@ -249,9 +300,9 @@ private fun RowScope.BarPart(
             InPartColour(ink) {
                 when (item.element) {
                     BarElement.COVER -> {
-                        val tall = (bar.height * .68f * scale).coerceAtMost(bar.height - 8f).dp
+                        val tall = (rowHeight * .68f * scale).coerceAtMost(rowHeight - 8f).dp
                         // Smaller, never squashed, when the other parts leave it less width than its height.
-                        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(end = 10.dp)) {
+                        BoxWithConstraints(Modifier.padding(end = 10.dp)) {
                             val side = if (maxWidth < tall) maxWidth else tall
                             Box(Modifier.spinning(item.spin, playback.isPlaying)) {
                                 Artwork(track.artworkUrl, side, corner = coverCorner(item.cover, side, if (glass) side / 2 else 8.dp))
@@ -276,6 +327,15 @@ private fun RowScope.BarPart(
                             onClick = state::togglePlayback, shape = CircleShape, color = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(horizontal = 4.dp).size((40 * scale).dp),
                         ) { Box(contentAlignment = Alignment.Center) { PlayPauseIcon(playback.isPlaying, (22 * scale).dp, LocalContentColor.current) } }
+                        // Two buttons, as the Toolbar has them: play lit while playing, pause lit while paused.
+                        PlayStyle.APART -> Row {
+                            IconButton({ haptics.tick(); if (!playback.isPlaying) state.togglePlayback() }) {
+                                Icon(Glyph.PLAY_ARROW.image, "Play", Modifier.size(icon), tint = if (playback.isPlaying) lit else LocalContentColor.current)
+                            }
+                            IconButton({ haptics.tick(); state.togglePlayback() }, enabled = playback.status == PlaybackStatus.PLAYING || playback.status == PlaybackStatus.PAUSED) {
+                                Icon(Glyph.PAUSE.image, "Pause", Modifier.size(icon), tint = if (playback.status == PlaybackStatus.PAUSED) lit else LocalContentColor.current)
+                            }
+                        }
                         else -> PlayPauseButton(playback, state, size = (24 * scale).dp)
                     }
                     BarElement.NEXT -> IconButton({ haptics.tick(); state.next() }, enabled = hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next track", Modifier.size(icon)) }
@@ -296,14 +356,14 @@ private fun RowScope.BarPart(
                     BarElement.DEVICES -> DevicesButton(state, haptics, openConnect)
                     BarElement.VISUALISER -> {
                         val settings by state.settings.collectAsState()
-                        Visualiser(state, settings.preferences.visualiser.orBars(), Modifier.padding(horizontal = 4.dp).width((44 * scale).dp).height((bar.height * .5f).dp))
+                        Visualiser(state, settings.preferences.visualiser.orBars(), Modifier.padding(horizontal = 4.dp).width((44 * scale).dp).height((rowHeight * .5f).dp))
                     }
                     BarElement.SPEED -> {
                         val settings by state.settings.collectAsState()
                         SpeedButton(settings.preferences.playbackSpeed, state)
                     }
                     BarElement.SLEEP -> SleepTimerButton(state, haptics)
-                    BarElement.DIVIDER -> Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height((bar.height * .45f).dp).background(LocalContentColor.current.copy(alpha = .25f)))
+                    BarElement.DIVIDER -> Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height((rowHeight * .45f).dp).background(LocalContentColor.current.copy(alpha = .25f)))
                     BarElement.STOP -> IconButton({ haptics.tick(); state.stop() }) { Icon(Glyph.STOP.image, "Stop", Modifier.size(icon)) }
                     BarElement.ADD -> {
                         var adding by remember { mutableStateOf(false) }
@@ -318,6 +378,11 @@ private fun RowScope.BarPart(
                     BarElement.FORWARD_10 -> IconButton({ haptics.tick(); state.seekTo((playback.positionMs + JUMP_MS).coerceAtMost(playback.durationMs.coerceAtLeast(0))) }, enabled = playback.durationMs > 0) {
                         Icon(Glyph.FORWARD_10.image, "Forward 10 seconds", Modifier.size(icon))
                     }
+                    BarElement.HOME -> Box(
+                        Modifier.height((rowHeight - 12).coerceIn(24, 36).dp).width(46.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary)
+                            .clickable(onClickLabel = "Open now playing", onClick = open),
+                        contentAlignment = Alignment.Center,
+                    ) { NoctoriumMark(MaterialTheme.colorScheme.onPrimary, Modifier.size(15.dp)) }
                     BarElement.TITLE, BarElement.SPACER, BarElement.SEEK -> Unit
                 }
             }
@@ -373,6 +438,11 @@ internal fun CustomNowPlayingBackground(layout: CustomNowPlaying, track: Track):
         }
         NowPlayingBackground.PLAIN -> Unit
         NowPlayingBackground.CUSTOM -> Box(Modifier.fillMaxSize().background(Color(layout.backgroundArgb)))
+        NowPlayingBackground.COVER -> Box(Modifier.fillMaxSize()) {
+            coil.compose.AsyncImage(model = track.artworkUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            // Darker towards the foot, where the song and the controls sit over it.
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, .5f to Color.Black.copy(alpha = .25f), 1f to Color.Black.copy(alpha = .8f))))
+        }
     }
     return true
 }
@@ -387,10 +457,39 @@ internal fun CustomNowPlayingLayout(screen: NowPlaying, layout: CustomNowPlaying
     CompositionLocalProvider(LocalContentColor provides ink) {
         NowPlayingColumn(Modifier.swipeUpForQueue(screen), horizontal = layout.padding?.dp ?: 24.dp) {
             NowPlayingTopBar(screen, speedOnTop = true, queueButton = false)
-            val rows = layout.rows
             val followInTitle = layout.placed.none { it.value.block == NowPlayingBlock.ARTIST }
+            // On a phone held upright the places stack, top to bottom in their order; on a screen wide enough the
+            // columns stand side by side, between the bands across the top and the foot.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                if (layout.allInMiddle || maxWidth < 600.dp) {
+                    Column(Modifier.fillMaxSize()) { ZoneRows(layout, NowPlayingZone.entries.flatMap { layout.rows(it) }, band = false, screen, followInTitle) }
+                } else {
+                    val bandMax = maxHeight / 3
+                    Column(Modifier.fillMaxSize()) {
+                        if (layout.placed(NowPlayingZone.TOP).isNotEmpty()) {
+                            Column(Modifier.fillMaxWidth().heightIn(max = bandMax)) { ZoneRows(layout, layout.rows(NowPlayingZone.TOP), band = true, screen, followInTitle) }
+                        }
+                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                            layout.columns().forEach { (zone, share) ->
+                                Column(Modifier.weight(share).fillMaxHeight()) { ZoneRows(layout, layout.rows(zone), band = false, screen, followInTitle) }
+                            }
+                        }
+                        if (layout.placed(NowPlayingZone.BOTTOM).isNotEmpty()) {
+                            Column(Modifier.fillMaxWidth().heightIn(max = bandMax)) { ZoneRows(layout, layout.rows(NowPlayingZone.BOTTOM), band = true, screen, followInTitle) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One place's blocks, top to bottom; in a [band] nothing stretches, since a band takes only the room it needs. */
+@Composable
+private fun ColumnScope.ZoneRows(layout: CustomNowPlaying, rows: List<List<IndexedValue<BlockItem>>>, band: Boolean, screen: NowPlaying, followInTitle: Boolean) {
+            fun fills(item: BlockItem) = !band && fillsRoom(item)
             val filled = rows.any { it.size == 1 && fills(it.single().value) }
-            if (!filled && layout.vertical != null && layout.vertical != VerticalPlace.TOP) Spacer(Modifier.weight(1f))
+            if (!band && !filled && layout.vertical != null && layout.vertical != VerticalPlace.TOP) Spacer(Modifier.weight(1f))
             rows.forEach { row ->
                 val first = row.first().value
                 if (first.gapAbove > 0 && first.block != NowPlayingBlock.SPACER) Spacer(Modifier.height(first.gapAbove.dp))
@@ -412,13 +511,11 @@ internal fun CustomNowPlayingLayout(screen: NowPlaying, layout: CustomNowPlaying
                     }
                 }
             }
-            if (!filled && layout.vertical != VerticalPlace.BOTTOM) Spacer(Modifier.weight(1f))
-        }
-    }
+            if (!band && !filled && layout.vertical != VerticalPlace.BOTTOM) Spacer(Modifier.weight(1f))
 }
 
 /** Whether [item], in a row of its own, takes whatever room the rest leave. */
-private fun fills(item: BlockItem) = item.block == NowPlayingBlock.COVER ||
+private fun fillsRoom(item: BlockItem) = item.block == NowPlayingBlock.COVER ||
     (item.block == NowPlayingBlock.LYRICS && item.size == PartSize.HUGE) ||
     (item.block == NowPlayingBlock.SPACER && spacerHeight(item.size) == null)
 
