@@ -974,11 +974,12 @@ internal fun Seekbar(
     seed: String = "",
     /** A radio station: no length to show, so how long it has been listened to, and LIVE where the length would be. */
     live: Boolean = false,
+    /** Both times together after the bar, in one row, as a toolbar has them -- for a seek bar set among buttons. */
+    timesAfter: Boolean = false,
 ) {
     var dragging by remember { mutableStateOf<Float?>(null) }
     val fraction = dragging ?: playbackFraction(positionMs, durationMs)
-
-    Column {
+    val bar: @Composable () -> Unit = {
         if (style.isDrawn) {
             DrawnSeekbar(
                 style = style,
@@ -1004,6 +1005,19 @@ internal fun Seekbar(
             enabled = durationMs > 0,
         )
         }
+    }
+    if (timesAfter) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { bar() }
+            Text(
+                if (live) "LIVE" else "${formatDuration((fraction * durationMs).toLong())} / ${trailingTimeFor((fraction * durationMs).toLong(), durationMs, display)}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+        return
+    }
+    Column {
+        bar()
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 formatDuration(if (live) positionMs.coerceAtLeast(0) else (fraction * durationMs).toLong()),

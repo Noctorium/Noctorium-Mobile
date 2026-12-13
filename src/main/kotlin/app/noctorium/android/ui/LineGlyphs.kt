@@ -153,6 +153,9 @@ private fun lineVector(glyph: Glyph): ImageVector = when (glyph) {
     Glyph.STATUS_BAR -> line("panel-bottom-dashed")
     Glyph.STOP -> line("square")
     Glyph.STOP_AFTER -> line("circle-stop")
+    // Lucide has no ten-second jump; its turning arrows say back and on as well.
+    Glyph.REPLAY_10 -> line("undo-2")
+    Glyph.FORWARD_10 -> line("redo-2")
     Glyph.SYSTEM_UPDATE_ALT -> line("monitor-down")
     Glyph.TAB -> line("panel-bottom")
     Glyph.TABLET -> line("tablet")

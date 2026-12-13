@@ -700,6 +700,13 @@ private fun barGlyph(element: BarElement): Glyph = when (element) {
     BarElement.VISUALISER -> Glyph.GRAPHIC_EQ
     BarElement.SPEED -> Glyph.SPEED
     BarElement.SLEEP -> Glyph.BEDTIME
+    BarElement.SEEK -> Glyph.TUNE
+    BarElement.STOP -> Glyph.STOP
+    BarElement.ADD -> Glyph.PLAYLIST_ADD
+    BarElement.MENU -> Glyph.MORE_VERT
+    BarElement.CLOCK -> Glyph.HISTORY
+    BarElement.BACK_10 -> Glyph.REPLAY_10
+    BarElement.FORWARD_10 -> Glyph.FORWARD_10
     BarElement.SPACER -> Glyph.VIEW_COLUMN
     BarElement.DIVIDER -> Glyph.MORE_VERT
 }
@@ -717,5 +724,6 @@ private fun blockGlyph(block: NowPlayingBlock): Glyph = when (block) {
     NowPlayingBlock.INFO -> Glyph.LIBRARY_MUSIC
     NowPlayingBlock.QUEUE -> Glyph.QUEUE_MUSIC
     NowPlayingBlock.VOLUME -> Glyph.VOLUME_UP
+    NowPlayingBlock.LIKE -> Glyph.FAVORITE_BORDER
     NowPlayingBlock.SPACER -> Glyph.VIEW_COLUMN
 }

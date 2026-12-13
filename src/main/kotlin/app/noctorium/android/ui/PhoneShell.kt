@@ -94,6 +94,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import app.noctorium.core.AppState
 import app.noctorium.radio.isRadio
@@ -1042,13 +1043,14 @@ internal fun BoxScope.SpotlightBackdrop(artworkUrl: String?, glass: Boolean) {
  * A new track's name rises into place as the last one lifts away, so a skip is seen as well as heard.
  */
 @Composable
-internal fun TrackLines(track: Track, playback: PlaybackState, onSpotify: Boolean, modifier: Modifier) {
+internal fun TrackLines(track: Track, playback: PlaybackState, onSpotify: Boolean, modifier: Modifier, tight: Boolean = false) {
     MotionContent(track, modifier, kind = MotionKind.TRACK, contentKey = { it.queueKey }) { shown ->
         Column {
             Text(
                 shown.title,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
+                lineHeight = if (tight) 18.sp else TextUnit.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1060,7 +1062,8 @@ internal fun TrackLines(track: Track, playback: PlaybackState, onSpotify: Boolea
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 fontSize = 12.sp,
-                maxLines = 2,
+                lineHeight = if (tight) 16.sp else TextUnit.Unspecified,
+                maxLines = if (tight) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

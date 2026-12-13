@@ -139,6 +139,8 @@ internal enum class Glyph {
     STATUS_BAR,
     STOP,
     STOP_AFTER,
+    REPLAY_10,
+    FORWARD_10,
     SYSTEM_UPDATE_ALT,
     TAB,
     TABLET,
@@ -271,6 +273,8 @@ internal enum class Glyph {
         STATUS_BAR -> Icons.Filled.CallToAction
         STOP -> Icons.Filled.Stop
         STOP_AFTER -> Icons.Filled.StopCircle
+        REPLAY_10 -> Icons.Filled.Replay10
+        FORWARD_10 -> Icons.Filled.Forward10
         SYSTEM_UPDATE_ALT -> Icons.Filled.SystemUpdateAlt
         TAB -> Icons.Filled.Tab
         TABLET -> Icons.Filled.Tablet
@@ -376,6 +380,8 @@ internal enum class Glyph {
         STATUS_BAR -> Icons.Rounded.CallToAction
         STOP -> Icons.Rounded.Stop
         STOP_AFTER -> Icons.Rounded.StopCircle
+        REPLAY_10 -> Icons.Rounded.Replay10
+        FORWARD_10 -> Icons.Rounded.Forward10
         SYSTEM_UPDATE_ALT -> Icons.Rounded.SystemUpdateAlt
         TAB -> Icons.Rounded.Tab
         TABLET -> Icons.Rounded.Tablet
@@ -481,6 +487,8 @@ internal enum class Glyph {
         STATUS_BAR -> Icons.Outlined.CallToAction
         STOP -> Icons.Outlined.Stop
         STOP_AFTER -> Icons.Outlined.StopCircle
+        REPLAY_10 -> Icons.Outlined.Replay10
+        FORWARD_10 -> Icons.Outlined.Forward10
         SYSTEM_UPDATE_ALT -> Icons.Outlined.SystemUpdateAlt
         TAB -> Icons.Outlined.Tab
         TABLET -> Icons.Outlined.Tablet
@@ -586,6 +594,8 @@ internal enum class Glyph {
         STATUS_BAR -> Icons.Sharp.CallToAction
         STOP -> Icons.Sharp.Stop
         STOP_AFTER -> Icons.Sharp.StopCircle
+        REPLAY_10 -> Icons.Sharp.Replay10
+        FORWARD_10 -> Icons.Sharp.Forward10
         SYSTEM_UPDATE_ALT -> Icons.Sharp.SystemUpdateAlt
         TAB -> Icons.Sharp.Tab
         TABLET -> Icons.Sharp.Tablet
@@ -691,6 +701,8 @@ internal enum class Glyph {
         STATUS_BAR -> Icons.TwoTone.CallToAction
         STOP -> Icons.TwoTone.Stop
         STOP_AFTER -> Icons.TwoTone.StopCircle
+        REPLAY_10 -> Icons.TwoTone.Replay10
+        FORWARD_10 -> Icons.TwoTone.Forward10
         SYSTEM_UPDATE_ALT -> Icons.TwoTone.SystemUpdateAlt
         TAB -> Icons.TwoTone.Tab
         TABLET -> Icons.TwoTone.Tablet
