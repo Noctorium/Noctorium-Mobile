@@ -138,6 +138,7 @@ internal object SettingIds {
     const val STATUS_BAR = "status-bar"
     const val ICON_SET = "icon-set"
     const val SERVICE_BADGE_STYLE = "service-badge-style"
+    const val APP_ICON = "app-icon"
     const val TABS = "tabs"
     const val SETTINGS_BUTTON = "settings-button"
     const val TAB_LABELS = "tab-labels"
@@ -582,6 +583,12 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
             "letters", "abbreviations", "youtube logo", "spotify logo", "soundcloud logo", "simple icons",
         ),
         stores = listOf("serviceBadgeStyle"),
+    ),
+    PhoneSetting(
+        SettingIds.APP_ICON, "App icon", SettingsPage.ICONS, "icons",
+        "Noctorium's own icon on the home screen: the new purple drawing, or the classic winged one.",
+        listOf("app icon", "launcher icon", "home screen icon", "old icon", "classic icon", "new icon", "change icon", "icon changer"),
+        stores = listOf("appIconStyle"),
     ),
     PhoneSetting(
         SettingIds.TABS, "Tabs along the bottom", SettingsPage.TABS, "tabs",

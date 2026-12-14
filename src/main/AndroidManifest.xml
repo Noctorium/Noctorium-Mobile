@@ -73,10 +73,6 @@
             android:label="${appLabel}"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <!--
               Share, then Noctorium, from YouTube, YouTube Music or SoundCloud: what they share is text with
               the link in it, and that plays. Text only, never a VIEW filter for their addresses, which would
@@ -88,6 +84,36 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!--
+          The launcher's entry, once per icon: Settings › Icons › App icon switches one on and the other off (see
+          LauncherIcon). The new icon is on until the listener picks the classic one.
+        -->
+        <activity-alias
+            android:name=".IconNew"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:label="${appLabel}"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconClassic"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="${appLabel}"
+            android:icon="@mipmap/ic_launcher_classic"
+            android:roundIcon="@mipmap/ic_launcher_classic">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!--
           Lets the share sheet read a file Noctorium saved, and nothing else — see file_paths.xml. Exported

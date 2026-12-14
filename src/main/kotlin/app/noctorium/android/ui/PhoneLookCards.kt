@@ -21,6 +21,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import app.noctorium.settings.AppIconStyle
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -76,6 +82,23 @@ internal fun IconSetCard(settings: SettingsState, state: AppState) {
                 fontSize = 11.sp,
             )
         }
+        val appIcon = settings.preferences.appIconStyle
+        SettingAnchor(SettingIds.APP_ICON) {
+            Text(
+                "App icon",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+            )
+            PickerGrid(AppIconStyle.entries, columns = 2) { style, modifier ->
+                PickerTile(style.displayName, appIcon == style, { state.setAppIconStyle(style) }, modifier) { AppIconSample(style) }
+            }
+            Text(
+                appIcon.description + " The home screen takes a moment to show the change, and an icon pinned there may need adding again.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+            )
+        }
         Text(
             "Rounded, Outlined, Sharp and Two-tone are Google's Material icons (Apache License 2.0); Line is " +
                 "Lucide's (ISC License). The services' marks are Simple Icons' (CC0), each its service's trademark, " +
@@ -83,6 +106,19 @@ internal fun IconSetCard(settings: SettingsState, state: AppState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .8f),
             fontSize = 10.sp,
             modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+/** The launcher picture itself, cut from its layer's safe zone the way a launcher would show it. */
+@Composable
+private fun AppIconSample(style: AppIconStyle) {
+    val layer = if (style == AppIconStyle.NEW) app.noctorium.android.R.mipmap.ic_launcher_foreground else app.noctorium.android.R.mipmap.ic_launcher_classic_foreground
+    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(layer),
+            style.displayName,
+            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black).graphicsLayer(scaleX = 1.6f, scaleY = 1.6f),
         )
     }
 }

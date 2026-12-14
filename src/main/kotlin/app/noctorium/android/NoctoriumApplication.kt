@@ -185,6 +185,12 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
         scope.launch {
             state.connect.map { it.available }.distinctUntilChanged().drop(1).collect { KeepAliveNotification.refresh(this@NoctoriumApplication) }
         }
+        // The home screen's icon follows the App icon setting, from any device it was changed on.
+        scope.launch {
+            state.settings.map { it.preferences.appIconStyle }.distinctUntilChanged().collect {
+                runCatching { LauncherIcon.apply(this@NoctoriumApplication, it) }
+            }
+        }
         // And, keep-alive or not, the music kept in the foreground while it plays here: see BackgroundPlay.
         BackgroundPlay.follow(this, state.playback, scope)
     }

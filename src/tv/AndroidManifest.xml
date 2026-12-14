@@ -24,12 +24,33 @@
             android:icon="@mipmap/ic_launcher"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|navigation">
+            android:configChanges="keyboard|keyboardHidden|navigation" />
+        <!-- The home screen's card, once per icon; App icon in Settings switches between them (see LauncherIcon). -->
+        <activity-alias
+            android:name=".TvIconNew"
+            android:targetActivity=".TvActivity"
+            android:exported="true"
+            android:label="${appLabel}"
+            android:banner="@drawable/tv_banner"
+            android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".TvIconClassic"
+            android:targetActivity=".TvActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="${appLabel}"
+            android:banner="@drawable/tv_banner_classic"
+            android:icon="@mipmap/ic_launcher_classic">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <meta-data
             android:name="com.google.android.gms.car.application"
