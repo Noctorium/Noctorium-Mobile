@@ -1015,6 +1015,8 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
  */
 internal val NOT_PHONE_SETTINGS: Map<String, String> = mapOf(
     "seasonApplied" to "Not a setting: the season whose theme is on, which the seasons set themselves.",
+    "playlistPlayedAt" to "Not a setting: when each playlist was last played from, for the Library's order.",
+    "pinnedPlaylists" to "Not a setting: the playlists pinned in the Library, pinned and unpinned there.",
     "themeBeforeSeason" to "Not a setting: the theme a season took the place of, to put back after it.",
     "miniPlayerSkin" to "The mini player's skin: the desktop's and the web player's, which have a mini player.",
     "lookBefore" to "Not a setting: how things were before the last look, for its Undo.",

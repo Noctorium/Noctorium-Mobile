@@ -68,6 +68,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.noctorium.core.AppState
+import app.noctorium.core.libraryKey
 import app.noctorium.core.Destination
 import app.noctorium.domain.isArtistPage
 import app.noctorium.domain.isLikedCollection
@@ -972,7 +973,11 @@ internal fun SearchScreen(state: AppState) {
 
 @Composable
 internal fun LibraryScreen(state: AppState) {
-    val library by state.library.collectAsState()
+    val unordered by state.library.collectAsState()
+    val preferences = state.settings.collectAsState().value.preferences
+    val pinned = preferences.pinnedPlaylists
+    // Pinned first, then the latest played: see LibraryState.ordered.
+    val library = remember(unordered, pinned, preferences.playlistPlayedAt) { unordered.ordered(preferences) }
     val downloads by state.downloadState.collectAsState()
 
     // Opening the library is what asks for it; the state itself decides whether that means a fetch.
@@ -996,7 +1001,7 @@ internal fun LibraryScreen(state: AppState) {
                 else PlaylistScreen(it, library.openPlaylistLoading, library.openPlaylistError, library.notice, library.noticeIsProblem, state)
             }
             shown.startsWith("local:") -> local?.let { LocalPlaylistScreen(it, library.notice, services, state) }
-            else -> LibraryList(library, downloads, services, state)
+            else -> LibraryList(library, downloads, services, state, pinned)
         }
     }
 }
@@ -1008,6 +1013,7 @@ private fun LibraryList(
     downloads: app.noctorium.downloads.DownloadsState,
     services: List<ProviderType>,
     state: AppState,
+    pinned: List<String>,
 ) {
     var naming by remember { mutableStateOf(false) }
     var smart by remember { mutableStateOf(false) }
@@ -1077,6 +1083,8 @@ private fun LibraryList(
                             if (playlist.synced && playlist.importedFrom == null) "Noctorium playlist"
                             else (if (playlist.synced) "Noctorium playlist · " else "") + localPlaylistOrigin(playlist),
                         artworkUrl = null,
+                        pinned = playlist.libraryKey in pinned,
+                        pin = { state.togglePin(playlist.libraryKey) },
                     ) { state.openLocalPlaylist(playlist) }
                 }
             }
@@ -1121,6 +1129,8 @@ private fun LibraryList(
                                 playlist.trackCount?.let(::pluralTracks),
                             ),
                             artworkUrl = playlist.artworkUrl,
+                            pinned = playlist.libraryKey in pinned,
+                            pin = { state.togglePin(playlist.libraryKey) },
                         ) { state.openPlaylist(playlist) }
                     }
                 }
@@ -1141,7 +1151,14 @@ private fun SectionHeading(text: String) {
 }
 
 @Composable
-private fun PlaylistRow(title: String, detail: String, artworkUrl: String?, open: () -> Unit) {
+private fun PlaylistRow(
+    title: String,
+    detail: String,
+    artworkUrl: String?,
+    pinned: Boolean = false,
+    pin: (() -> Unit)? = null,
+    open: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = open).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1159,6 +1176,14 @@ private fun PlaylistRow(title: String, detail: String, artworkUrl: String?, open
                 lineHeight = 16.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        // Pins the playlist to the top of the Library: lit while it is pinned.
+        if (pin != null) IconButton(pin) {
+            Icon(
+                if (pinned) Glyph.PUSH_PIN.image else Glyph.PUSH_PIN_OUTLINE.image,
+                if (pinned) "Unpin" else "Pin to the top",
+                tint = if (pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
