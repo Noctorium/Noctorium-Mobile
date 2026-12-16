@@ -68,7 +68,8 @@ private const val MARK_SHARE = .66f
 
 /** The small badge in the corner of a card saying where a track came from. */
 @Composable
-internal fun ProviderBadge(track: Track, modifier: Modifier = Modifier) = ProviderBadge(track.provider, modifier)
+internal fun ProviderBadge(track: Track, modifier: Modifier = Modifier, onArtwork: Boolean = false) =
+    ProviderBadge(track.provider, modifier, onArtwork)
 
 /**
  * The badge for [provider]: its own mark, or the letters -- YTM, SC, SP -- it had before there were marks, as the
@@ -79,8 +80,15 @@ internal fun ProviderBadge(track: Track, modifier: Modifier = Modifier) = Provid
  * for TalkBack.
  */
 @Composable
-internal fun ProviderBadge(provider: ProviderType, modifier: Modifier = Modifier) {
+internal fun ProviderBadge(provider: ProviderType, modifier: Modifier = Modifier, onArtwork: Boolean = false) {
     val marks = LocalServiceBadgeStyle.current == ServiceBadgeStyle.MARKS
+    // Marks on the page are drawn as Noctorium Rust draws them: the service's mark in its own colour, with no chip.
+    // Over a cover a bare mark could be the cover's own colour, so there it keeps its chip.
+    if (marks && !onArtwork) {
+        val ink = provider.tint()
+        BadgeMark(provider, modifier.semantics(mergeDescendants = true) { contentDescription = provider.displayName }.padding(1.dp), ink, share = 1f)
+        return
+    }
     val shape = RoundedCornerShape(5.dp)
     Surface(
         color = provider.badgeColour().copy(alpha = .92f),
@@ -89,7 +97,7 @@ internal fun ProviderBadge(provider: ProviderType, modifier: Modifier = Modifier
         modifier = if (marks) modifier.semantics(mergeDescendants = true) { contentDescription = provider.displayName } else modifier,
     ) {
         if (marks) {
-            BadgeMark(provider, Modifier.padding(1.dp))
+            BadgeMark(provider, Modifier.padding(1.dp), Color.White)
         } else {
             BadgeLetters(provider.badgeLabel(), Modifier.padding(horizontal = 4.dp, vertical = 1.dp))
         }
@@ -101,18 +109,18 @@ internal fun ProviderBadge(provider: ProviderType, modifier: Modifier = Modifier
  * so the chip is exactly the height it is with them, at whatever size the text is.
  */
 @Composable
-private fun BadgeMark(provider: ProviderType, modifier: Modifier) {
+private fun BadgeMark(provider: ProviderType, modifier: Modifier, ink: Color, share: Float = MARK_SHARE) {
     Layout(
         content = {
             BadgeLetters(provider.badgeLabel())
-            Icon(provider.markVector(), null, tint = Color.White)
+            Icon(provider.markVector(), null, tint = ink)
         },
         modifier = modifier,
     ) { (line, mark), _ ->
         val side = line.measure(Constraints()).height
         // As much smaller than the square as leaves the same whole pixels each side of it, so it is not half a pixel
         // off its middle.
-        val size = (side * MARK_SHARE).roundToInt().let { it - (side - it) % 2 }
+        val size = (side * share).roundToInt().let { it - (side - it) % 2 }
         val drawn = mark.measure(Constraints.fixed(size, size))
         layout(side, side) { drawn.place((side - size) / 2, (side - size) / 2) }
     }

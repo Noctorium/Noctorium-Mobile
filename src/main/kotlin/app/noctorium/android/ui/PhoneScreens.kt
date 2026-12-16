@@ -388,7 +388,7 @@ private fun TrackCarousel(
                 ) {
                     Box {
                         Artwork(track.artworkUrl, width, corner = 10.dp)
-                        if (showBadges) ProviderBadge(track, Modifier.padding(6.dp))
+                        if (showBadges) ProviderBadge(track, Modifier.padding(6.dp), onArtwork = true)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -570,7 +570,7 @@ internal fun PlaylistCarousel(
                         Artwork(playlist.artworkUrl, width, corner = if (artist) width / 2 else 10.dp)
                         // On a round artist, where the circle is, rather than out in the corner beyond it.
                         if (showBadges) {
-                            ProviderBadge(playlist.provider, Modifier.padding(if (artist) width * ROUND_BADGE_INSET else 6.dp))
+                            ProviderBadge(playlist.provider, Modifier.padding(if (artist) width * ROUND_BADGE_INSET else 6.dp), onArtwork = true)
                         }
                     }
                     Spacer(Modifier.height(6.dp))
