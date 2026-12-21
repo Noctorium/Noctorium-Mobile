@@ -617,6 +617,7 @@ private fun pageCards(
     )
     SettingsPage.PHONE -> listOf(
         "keep-playing" to { KeepPlayingCard() },
+        "open-links" to { OpenLinksCard() },
         "keep-alive" to { KeepAliveCard(settings, state) },
         "phone" to { PhoneOptionsCard(settings, state) },
         "player-mode" to { PlayerModeCard() },

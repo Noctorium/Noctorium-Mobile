@@ -210,6 +210,7 @@ internal object SettingIds {
     const val HYBRID_SEARCH = "hybrid-search"
     const val LINKS_IN_SEARCH = "links-in-search"
     const val KEEP_PLAYING = "keep-playing"
+    const val OPEN_LINKS = "open-links"
     const val PLAYER_MODE = "player-mode"
     const val KEEP_ALIVE = "keep-alive"
     const val KEEP_SCREEN_ON = "keep-screen-on"
@@ -910,6 +911,11 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         "Letting Noctorium run in the background, so the music carries on with the screen off.",
         listOf("background", "battery", "battery optimisation", "battery optimization", "stops when locked", "doze"),
         stores = listOf("phone.askedAboutBackground"),
+    ),
+    PhoneSetting(
+        SettingIds.OPEN_LINKS, "Open music links in Noctorium", SettingsPage.PHONE, "open-links",
+        "Song, album and playlist links tapped in a chat or a browser open here and play.",
+        listOf("open by default", "supported links", "default app", "links", "open links", "youtube links", "spotify links", "soundcloud links"),
     ),
     // What somebody types whose phone keeps closing Noctorium: that it gets killed, that it stops playing, what their
     // phone's own settings call the switch it needs, and the site everybody is sent to about it.

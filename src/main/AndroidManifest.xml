@@ -75,13 +75,81 @@
             android:windowSoftInputMode="adjustResize">
             <!--
               Share, then Noctorium, from YouTube, YouTube Music or SoundCloud: what they share is text with
-              the link in it, and that plays. Text only, never a VIEW filter for their addresses, which would
-              put Noctorium between the listener and every YouTube link they tap anywhere.
+              the link in it, and that plays.
             -->
             <intent-filter android:label="@string/share_to_play">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!--
+              A music link tapped anywhere, in a chat or a browser, opens here and plays (see LinkFilterTest). Only
+              the addresses of songs, albums and playlists, never a service's home page or a channel. Android 12
+              and later still send them to the browser until the listener turns them on in Settings › This phone › On
+              this phone › Open music links in Noctorium, since these are other people's domains and cannot be verified.
+              Paths are Android's simple globs: ".*" stops at the first "/", hence "/x/.*" and "/.*/x/.*" for a
+              locale or "browse" in front.
+            -->
+            <intent-filter android:label="@string/share_to_play">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="music.youtube.com" />
+                <data android:host="youtube.com" />
+                <data android:host="www.youtube.com" />
+                <data android:host="m.youtube.com" />
+                <data android:pathPrefix="/watch" />
+                <data android:pathPrefix="/playlist" />
+            </intent-filter>
+            <!-- Share links: a code, with nothing on the path that says what is behind it. -->
+            <intent-filter android:label="@string/share_to_play">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="youtu.be" />
+                <data android:host="on.soundcloud.com" />
+                <data android:host="spotify.link" />
+                <data android:host="deezer.page.link" />
+                <data android:host="link.deezer.com" />
+                <data android:pathPattern="/..*" />
+            </intent-filter>
+            <!-- SoundCloud's tracks and sets are two names deep, user/track; a profile is one. -->
+            <intent-filter android:label="@string/share_to_play">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="soundcloud.com" />
+                <data android:host="www.soundcloud.com" />
+                <data android:host="m.soundcloud.com" />
+                <data android:pathPattern="/..*/..*" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_to_play">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="open.spotify.com" />
+                <data android:host="*.bandcamp.com" />
+                <data android:host="deezer.com" />
+                <data android:host="www.deezer.com" />
+                <data android:host="tidal.com" />
+                <data android:host="www.tidal.com" />
+                <data android:host="listen.tidal.com" />
+                <data android:host="music.apple.com" />
+                <data android:pathPattern="/track/.*" />
+                <data android:pathPattern="/.*/track/.*" />
+                <data android:pathPattern="/album/.*" />
+                <data android:pathPattern="/.*/album/.*" />
+                <data android:pathPattern="/playlist/.*" />
+                <data android:pathPattern="/.*/playlist/.*" />
+                <data android:pathPattern="/.*/song/.*" />
             </intent-filter>
         </activity>
 

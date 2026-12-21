@@ -179,15 +179,18 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Plays what another app shared, when it was shared here.
+     * Plays what another app shared here, or a music link tapped anywhere that opened Noctorium.
      *
      * YouTube shares a line of text with the link at the end of it, SoundCloud a short `on.soundcloud.com`
      * link; [AppState.openLink] reads both. The link screen is opened so what happened is on the screen --
      * the song, or why not -- rather than the music simply starting behind whatever was showing.
      */
     private fun openShared(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_SEND) return
-        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf(String::isNotBlank) ?: return
+        val text = when (intent?.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_VIEW -> intent.dataString // a music link tapped anywhere: the manifest's VIEW filters
+            else -> null
+        }?.takeIf(String::isNotBlank) ?: return
         val state = (application as NoctoriumApplication).state
         // Words rather than a link -- Song Find shares "artist title" when it has no link -- are searched for.
         if (app.noctorium.domain.findMusicLink(text) == null) {

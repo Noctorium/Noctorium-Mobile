@@ -87,6 +87,15 @@ object BackgroundPlayback {
     fun openAppInfo(context: Context): Boolean =
         open(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
 
+    /**
+     * Android's "Open by default" page for Noctorium, where the music services' links it can play are turned on;
+     * Noctorium's app info page before Android 12, or where that page is missing.
+     */
+    fun openLinkSettings(context: Context): Boolean =
+        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            open(context, Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, Uri.parse("package:${context.packageName}")))) ||
+            openAppInfo(context)
+
     /** Whether Noctorium may show notifications at all: the keep-alive's, and the music's. */
     fun notificationsAllowed(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 

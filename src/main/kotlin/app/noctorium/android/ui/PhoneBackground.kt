@@ -75,6 +75,25 @@ internal fun KeepPlayingCard() {
     }
 }
 
+/** Music links tapped in a chat or a browser opening here: Android's own page for turning them on. */
+@Composable
+internal fun OpenLinksCard() {
+    val context = LocalContext.current
+    SettingsCardShell(anchor = SettingIds.OPEN_LINKS) {
+        CardHeading(Glyph.LINK.image, "Open music links in Noctorium")
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "A link to a song, album or playlist on YouTube, YouTube Music, SoundCloud, Spotify, Bandcamp, Deezer, " +
+                "Tidal or Apple Music can open here and play. Android only lets an app open other sites' links once " +
+                "you allow it: under Open by default, turn on Open supported links and tick the addresses.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 11.sp,
+        )
+        Spacer(Modifier.height(10.dp))
+        SkinnedButton({ BackgroundPlayback.openLinkSettings(context) }) { Text("Open by default") }
+    }
+}
+
 /**
  * Asked once, the first time something plays on a phone that could stop it at the lock screen.
  *
