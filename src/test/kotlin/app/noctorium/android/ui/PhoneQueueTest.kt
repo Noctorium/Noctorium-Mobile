@@ -81,7 +81,7 @@ class PhoneQueueTest {
     @Test
     fun `the same service's autoplay names every service's own way of carrying on`() {
         val detail = autoplayDetail(AutoplaySource.SAME_SERVICE)
-        listOf("YouTube Music's radio", "SoundCloud's related", "Spotify's own autoplay", "Bandcamp", "VK").forEach {
+        listOf("YouTube Music's radio", "SoundCloud's related", "Spotify's own autoplay", "Bandcamp").forEach {
             assertTrue(it in detail, "\"$it\" missing from: $detail")
         }
         assertTrue("YouTube Music's radio" in autoplayDetail(AutoplaySource.YOUTUBE_MUSIC))

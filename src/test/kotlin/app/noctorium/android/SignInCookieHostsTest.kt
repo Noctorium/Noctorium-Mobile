@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
  */
 class SignInCookieHostsTest {
 
-    private val signedInHere = listOf(ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD, ProviderType.VK, ProviderType.APPLE_MUSIC)
+    private val signedInHere = listOf(ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD, ProviderType.APPLE_MUSIC)
 
     @Test
     fun `each service clears every host its session is read from`() {
@@ -25,8 +25,6 @@ class SignInCookieHostsTest {
         SOUNDCLOUD_SESSION_URLS.forEach { url ->
             assertTrue(url.substringAfter("://").trimEnd('/') in cookieHostsFor(ProviderType.SOUNDCLOUD), url)
         }
-        assertTrue("login.vk.ru" in cookieHostsFor(ProviderType.VK))
-        assertTrue("m.vk.ru" in cookieHostsFor(ProviderType.VK))
         APPLE_MUSIC_SESSION_URLS.forEach { url ->
             assertTrue(url.substringAfter("://").trimEnd('/') in cookieHostsFor(ProviderType.APPLE_MUSIC), url)
         }
@@ -44,7 +42,6 @@ class SignInCookieHostsTest {
         }
         assertEquals(setOf("google.com", "youtube.com"), sites[ProviderType.YOUTUBE_MUSIC])
         assertEquals(setOf("soundcloud.com"), sites[ProviderType.SOUNDCLOUD])
-        assertEquals(setOf("vk.ru", "vk.com"), sites[ProviderType.VK])
         assertEquals(setOf("apple.com"), sites[ProviderType.APPLE_MUSIC])
     }
 
@@ -59,7 +56,7 @@ class SignInCookieHostsTest {
     fun `a host's site is its last two labels`() {
         assertEquals("soundcloud.com", registrableDomain("api-v2.soundcloud.com"))
         assertEquals("google.com", registrableDomain("accounts.google.com"))
-        assertEquals("vk.ru", registrableDomain("vk.ru"))
+        assertEquals("apple.com", registrableDomain("apple.com"))
     }
 
     @Test
@@ -73,7 +70,7 @@ class SignInCookieHostsTest {
             expiredCookies("SID", "accounts.google.com"),
         )
         // On the site itself the host and the site are one place, and it is said once.
-        assertEquals(2, expiredCookies("remixsid", "vk.ru").size)
+        assertEquals(2, expiredCookies("sc_anonymous_id", "soundcloud.com").size)
         // A __Secure- cookie is ended like any other, as long as the line is Secure.
         assertTrue(expiredCookies("__Secure-3PAPISID", "google.com").all { it.contains("; Secure") })
     }

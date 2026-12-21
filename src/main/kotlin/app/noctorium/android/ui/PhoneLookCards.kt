@@ -134,7 +134,7 @@ private fun IconSample(set: IconSet) {
 }
 
 /** The services a badge style is shown by in its tile: four, as many as half a phone's width has room for. */
-private val SAMPLE_SERVICES = listOf(ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD, ProviderType.SPOTIFY, ProviderType.VK)
+private val SAMPLE_SERVICES = listOf(ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD, ProviderType.SPOTIFY, ProviderType.DEEZER)
 
 /** The badges as [style] draws them, whatever the badges on the cards are. */
 @Composable

@@ -34,7 +34,6 @@ import java.nio.file.Path
 class NoctoriumPhoneEngine(
     private val backend: MusicBackend,
     private val downloadedFile: (Track) -> Path? = { null },
-    private val vkAgent: () -> String? = { null },
 ) : PlaybackEngine {
     private val player = NoctoriumPlayer()
     private val mutableState = MutableStateFlow(PlaybackState())
@@ -53,7 +52,7 @@ class NoctoriumPhoneEngine(
                 player.playFile(file.toString(), durationHintMs = track.durationMs ?: 0)
             } else {
                 val address = if (track.isRadio) track.sourceUrl else backend.resolveAudio(track.sourceUrl)
-                player.playAddress(address, mediaRequestHeaders(hostOf(address), vkAgent()), durationHintMs = track.durationMs ?: 0)
+                player.playAddress(address, mediaRequestHeaders(hostOf(address)), durationHintMs = track.durationMs ?: 0)
             }
             var now = player.state()
             val until = System.currentTimeMillis() + START_TIMEOUT_MS

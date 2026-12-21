@@ -159,23 +159,21 @@ private fun ensureAudioSession(player: ExoPlayer, context: Context) {
 }
 
 /**
- * Where the player's requests go out: the way they always have, except that VK's media hosts are asked as the
- * browser their addresses were issued to. VK refuses the audio -- playlist, segments and keys -- to any other,
- * and every other service is left on the agent it already answers.
+ * Where the player's requests go out, with what [mediaRequestHeaders] adds.
  */
 @OptIn(UnstableApi::class)
-private fun mediaRequests(context: Context, vkAgent: () -> String?, opened: TransferListener, stations: RadioHosts): DataSource.Factory =
+private fun mediaRequests(context: Context, opened: TransferListener, stations: RadioHosts): DataSource.Factory =
     // A song played whole is kept as it streams; see PhoneSongCache. Its requests still add the Range below.
-    PhoneSongCache.dataSources(context, mediaRequestsUncached(context, vkAgent, opened, stations))
+    PhoneSongCache.dataSources(context, mediaRequestsUncached(context, opened, stations))
 
 @OptIn(UnstableApi::class)
-private fun mediaRequestsUncached(context: Context, vkAgent: () -> String?, opened: TransferListener, stations: RadioHosts): DataSource.Factory =
+private fun mediaRequestsUncached(context: Context, opened: TransferListener, stations: RadioHosts): DataSource.Factory =
     ResolvingDataSource.Factory(
         // A radio station's plain-http stream goes out on a socket of its own; everything else as it always has.
         StationRoutingDataSourceFactory(DefaultDataSource.Factory(context).setTransferListener(opened), stations, opened),
     ) { spec ->
         val whole = spec.position == 0L && spec.length == C.LENGTH_UNSET.toLong()
-        val headers = mediaRequestHeaders(spec.uri.host, vkAgent(), whole)
+        val headers = mediaRequestHeaders(spec.uri.host, whole)
         if (headers.isEmpty()) spec else spec.withAdditionalHeaders(headers)
     }
 
@@ -230,8 +228,7 @@ class Media3PlaybackEngine(
     private val downloadedFile: (Track) -> Path? = { null },
     /** What the phone knows about its connection when a stream fails for a network reason. */
     private val networkProblem: () -> String? = { null },
-    /** The browser VK issued its audio addresses to, once a VK song has been looked up; see [mediaRequestHeaders]. */
-    private val vkAgent: () -> String? = { null },
+
 ) : PlaybackEngine {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -374,7 +371,7 @@ class Media3PlaybackEngine(
 
     /** Where both the player and a crossfade's fader get their sound: the same requests, the same cache. */
     @OptIn(UnstableApi::class)
-    private val mediaSources = DefaultMediaSourceFactory(mediaRequests(context, vkAgent, opened, stations))
+    private val mediaSources = DefaultMediaSourceFactory(mediaRequests(context, opened, stations))
 
     @OptIn(UnstableApi::class)
     private val player: ExoPlayer = ExoPlayer.Builder(context, TeedRenderersFactory(context, voice, boost, tee))
@@ -571,7 +568,7 @@ class Media3PlaybackEngine(
             override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) = Unit
             override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
         }
-        PhoneSongCache.loadAhead(context, track, address, mediaRequestsUncached(context, vkAgent, quiet, stations))
+        PhoneSongCache.loadAhead(context, track, address, mediaRequestsUncached(context, quiet, stations))
     }
 
     override fun songCacheBytes(): Long = runCatching { PhoneSongCache.bytes(context) }.getOrDefault(0L)

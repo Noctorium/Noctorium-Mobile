@@ -69,7 +69,7 @@ internal fun ServicePlaylistControls(playlist: Playlist, notice: String?, state:
     when (playlist.provider) {
         ProviderType.SOUNDCLOUD -> SoundCloudPlaylistControls(playlist, notice, state)
         ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO -> YouTubePlaylistControls(playlist, notice, state)
-        ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.VK, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
+        ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
         ProviderType.TIDAL, ProviderType.LOCAL, ProviderType.RADIO -> Unit
     }
 }
@@ -334,8 +334,8 @@ private fun DeleteFromServiceDialog(playlist: Playlist, dismiss: () -> Unit, del
 }
 
 /**
- * The way from a Bandcamp album, artist or wishlist, or a VK playlist, to its own page: where a Bandcamp
- * record is bought, and where VK keeps its music.
+ * The way from a Bandcamp album, artist or wishlist to its own page: where a Bandcamp
+ * record is bought.
  *
  * In the place the service controls take for an account's own playlists, which neither has here. Their
  * songs are played and not kept, so there is no download for them; the page is the other half.

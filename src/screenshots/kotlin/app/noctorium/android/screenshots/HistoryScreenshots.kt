@@ -111,7 +111,7 @@ class HistoryScreenshots {
             song(2, "Tape Hiss Lullaby", "Saltmarsh", ProviderType.SOUNDCLOUD),
             song(3, "Halfway to Morning (Extended Mix for the Last Train Home, Remastered in 2026)", "Juniper Kaye", ProviderType.SPOTIFY, "Saltmarsh"),
             song(4, "Glasshouse", "Northern Lights Committee", ProviderType.BANDCAMP),
-            song(5, "Paper Satellites", "Marrow & Fern", ProviderType.VK),
+            song(5, "Paper Satellites", "Marrow & Fern", ProviderType.DEEZER),
             song(6, "Signal Fires — live at the Corn Exchange, second night, with the string section", "The Quiet Hours", ProviderType.YOUTUBE_VIDEO),
             song(7, "Low Tide Static", "Odile Brandt", ProviderType.SOUNDCLOUD),
             song(8, "Kitchen Radio Demo 3", "", ProviderType.LOCAL),

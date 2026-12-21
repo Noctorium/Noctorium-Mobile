@@ -60,7 +60,7 @@ internal enum class SettingsPage(
     SOUNDCLOUD("SoundCloud", SettingsSection.SERVICES, Glyph.CLOUD, ProviderType.SOUNDCLOUD),
     SPOTIFY("Spotify", SettingsSection.SERVICES, Glyph.LIBRARY_MUSIC, ProviderType.SPOTIFY),
     BANDCAMP("Bandcamp", SettingsSection.SERVICES, Glyph.ALBUM, ProviderType.BANDCAMP),
-    VK("VK Music", SettingsSection.SERVICES, Glyph.AUDIOTRACK, ProviderType.VK),
+
     APPLE_MUSIC("Apple Music", SettingsSection.SERVICES, Glyph.MUSIC_NOTE, ProviderType.APPLE_MUSIC),
     DEEZER("Deezer", SettingsSection.SERVICES, Glyph.HEADPHONES, ProviderType.DEEZER),
     TIDAL("Tidal", SettingsSection.SERVICES, Glyph.WAVES, ProviderType.TIDAL),
@@ -201,7 +201,7 @@ internal object SettingIds {
     const val SPOTIFY_IMPORT = "spotify-import"
     const val BANDCAMP_NAME = "bandcamp-name"
     const val BANDCAMP_GENRES = "bandcamp-genres"
-    const val VK_SIGN_IN = "vk-sign-in"
+
     const val APPLE_MUSIC_SIGN_IN = "apple-music-sign-in"
     const val APPLE_MUSIC_DEVELOPER_TOKEN = "apple-music-developer-token"
     const val DEEZER_PROFILE = "deezer-profile"
@@ -850,12 +850,7 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         listOf("genres", "best sellers", "bandcamp rows"),
         stores = listOf("bandcampGenres"),
     ),
-    PhoneSetting(
-        SettingIds.VK_SIGN_IN, "VK Music sign-in", SettingsPage.VK, "vk",
-        "Your music and playlists through a vk.ru session.",
-        listOf("vk", "vkontakte", "russian", "cookies", "remixsid"),
-        stores = listOf("vkAccountName"),
-    ),
+
     // Apple Music signs in on Apple's own page, with pasting the web player's cookie as the way round it; the
     // storefront is the account's, so it is found here too.
     PhoneSetting(

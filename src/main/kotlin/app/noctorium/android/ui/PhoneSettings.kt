@@ -340,15 +340,6 @@ private fun SettingsHome(
         }
         item {
             SettingsTile(
-                SettingsPage.VK.glyph.image,
-                "VK Music",
-                vkSummary(settings.vk),
-                tint = ProviderType.VK.badgeColour(),
-                active = settings.vk.connected,
-            ) { open(SettingsPage.VK, null) }
-        }
-        item {
-            SettingsTile(
                 SettingsPage.APPLE_MUSIC.glyph.image,
                 "Apple Music",
                 appleMusicSummary(settings.appleMusic),
@@ -601,7 +592,6 @@ private fun pageCards(
         "bandcamp" to { BandcampCard(settings, state) },
         "bandcamp-genres" to { BandcampGenresCard(settings, state) },
     )
-    SettingsPage.VK -> listOf("vk" to { VkCard(settings, state, signIn) })
     SettingsPage.APPLE_MUSIC -> listOf(
         "apple-music" to { AppleMusicCard(settings, state, signIn) },
         "apple-music-token" to { AppleMusicTokenCard(settings, state) },
@@ -1246,107 +1236,6 @@ private fun spotifyDeviceIcon(type: String): Glyph = when (type.lowercase()) {
 }
 
 /**
- * VK Music, through the session of a vk.ru sign-in.
- *
- * VK has no way in for other apps, so this goes in the way VK's own web player does, which VK's terms forbid;
- * the card says so, with what follows from it, before anybody signs in. Signing in is VK's own page inside
- * Noctorium. Pasting the two cookies from a browser is the way round a page that will not finish.
- */
-@Composable
-internal fun VkCard(settings: app.noctorium.settings.SettingsState, state: AppState, signIn: (ProviderType) -> Unit) {
-    val vk = settings.vk
-    val focus = LocalFocusManager.current
-    var pasteOpen by remember { mutableStateOf(false) }
-    var pasted by remember { mutableStateOf("") }
-
-    fun usePasted() {
-        if (pasted.isBlank() || vk.checking) return
-        focus.clearFocus()
-        state.completeVkSignIn(pasted)
-        // Gone from the screen and from here as soon as it is handed over: it is a session, not a note.
-        pasted = ""
-    }
-
-    SettingsCardShell(anchor = SettingIds.VK_SIGN_IN) {
-        CardHeading(Glyph.AUDIOTRACK.image, "VK Music", tint = ProviderType.VK.badgeColour())
-        Spacer(Modifier.height(6.dp))
-        if (vk.connected) {
-            Text("${vkSummary(vk)}.", fontSize = 12.sp)
-            Text(
-                "Your music and playlists are in the library, and a heart adds a song to My music. VK songs play " +
-                    "here and are not downloaded.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Spacer(Modifier.height(10.dp))
-            SkinnedOutlinedButton(state::disconnectVk, enabled = !vk.checking) { Text("Sign out") }
-        } else {
-            Surface(
-                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = .5f),
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    "VK offers no music to other apps, so Noctorium uses your vk.ru session the way VK's own web " +
-                        "player does. That is against VK's terms: VK may ask you to confirm it is you, or freeze " +
-                        "accounts it thinks are automated. Many songs do not play outside Russia, and VK songs " +
-                        "cannot be downloaded.",
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(12.dp),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            SkinnedButton({ signIn(ProviderType.VK) }, enabled = !vk.checking) { Text("Sign in on vk.ru") }
-            Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.fillMaxWidth().clickable { pasteOpen = !pasteOpen }.padding(vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Paste the cookies instead", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                Icon(if (pasteOpen) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (pasteOpen) "Fold away" else "Show")
-            }
-            if (pasteOpen) {
-                Text(
-                    "From a browser signed in on vk.ru: the p cookie, which is on login.vk.ru, and remixsid, which " +
-                        "is on vk.ru. As p=…; remixsid=…, or however the browser copies them.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    pasted,
-                    { pasted = it.take(4_000) },
-                    label = { Text("p and remixsid") },
-                    // Hidden as a password is: whoever holds these is signed in to VK as you.
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { usePasted() }),
-                    // Two lines from two hosts are as good as one; core reads either.
-                    maxLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                SkinnedButton({ usePasted() }, enabled = pasted.isNotBlank() && !vk.checking) { Text("Use these") }
-            }
-        }
-        if (vk.checking) {
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
-                Text("Checking with VK…", fontSize = 12.sp)
-            }
-        }
-        vk.message?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-        }
-    }
-}
-
-/**
  * Which services the Hybrid chip on Search asks, all at once.
  *
  * Each still answers only where it can, and the card says where that is. At least one always stays, so the
@@ -1361,7 +1250,7 @@ internal fun HybridSearchCard(settings: app.noctorium.settings.SettingsState, st
         CardHeading(Glyph.SEARCH.image, "Hybrid search")
         Text(
             "The services the Hybrid chip on Search asks at once. Spotify answers only while its songs play on " +
-                "Spotify, VK only while you are signed in to it, and Tidal once it is set up. Apple Music, Deezer " +
+                "Spotify, and Tidal once it is set up. Apple Music, Deezer " +
                 "and Tidal are left out to begin with: their songs play matched on YouTube Music, which already answers.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,

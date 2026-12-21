@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Apple Music, Deezer and Tidal on the phone: each one's page in Settings, set up and not; the beta warning at the top
- * of theirs and of Spotify's, Bandcamp's and VK's, and not of YouTube Music's; and their badges on Home and on a
+ * of theirs and of Spotify's and Bandcamp's, and not of YouTube Music's; and their badges on Home and on a
  * Hybrid search's albums and artists -- in a dark theme, a light one, 98 and XP, on an ordinary phone and the
  * narrowest. Every account and every song is made up, and nothing asks Apple, Deezer or Tidal anything: their
  * providers answer from memory, and what a sign-in would leave is handed to the settings. Opt-in, as the others:
@@ -78,7 +78,7 @@ class LaterServicesNarrowScreenshots(private val look: Look) {
 }
 
 /**
- * Settings' list with the three new tiles under VK's, on a screen tall enough to reach them: Apple Music signed in,
+ * Settings' list with the three new tiles, on a screen tall enough to reach them: Apple Music signed in,
  * Deezer's profile given, and Tidal still without an app.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -178,7 +178,6 @@ private fun pageLooks(size: String): List<Look> = FOUR.flatMap { (kind, preferen
         ),
         Look("spotify-beta-$kind$size", preferences, playing = none, screen = page(SettingsPage.SPOTIFY)),
         Look("bandcamp-beta-$kind$size", preferences, playing = none, screen = page(SettingsPage.BANDCAMP)),
-        Look("vk-beta-$kind$size", preferences, playing = none, screen = page(SettingsPage.VK)),
         Look("youtube-no-beta-$kind$size", preferences, playing = none, screen = page(SettingsPage.YOUTUBE)),
         Look(
             "home-later-$kind$size",

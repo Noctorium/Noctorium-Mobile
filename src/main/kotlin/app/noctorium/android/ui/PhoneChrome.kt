@@ -142,7 +142,6 @@ internal fun ProviderType.badgeColour(): Color = when (this) {
     ProviderType.SOUNDCLOUD -> Color(0xFFFF7300)
     ProviderType.SPOTIFY -> Color(0xFF1DB954)
     ProviderType.BANDCAMP -> Color(0xFF408294)
-    ProviderType.VK -> Color(0xFF0077FF)
     ProviderType.APPLE_MUSIC -> Color(0xFFFA243C)
     ProviderType.DEEZER -> Color(0xFFA238FF)
     ProviderType.TIDAL -> Color(0xFF000000)

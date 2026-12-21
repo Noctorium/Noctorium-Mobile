@@ -212,7 +212,7 @@ class PhoneSettingsIndexTest {
     fun `every service in beta has a page, and only those pages carry the warning`() {
         val warned = SettingsPage.entries.filter { it.service?.betaWarning != null }
         assertEquals(
-            listOf(SettingsPage.SPOTIFY, SettingsPage.BANDCAMP, SettingsPage.VK, SettingsPage.APPLE_MUSIC, SettingsPage.DEEZER, SettingsPage.TIDAL),
+            listOf(SettingsPage.SPOTIFY, SettingsPage.BANDCAMP, SettingsPage.APPLE_MUSIC, SettingsPage.DEEZER, SettingsPage.TIDAL),
             warned,
         )
         assertTrue(ProviderType.entries.filter { it.inBeta }.all { service -> SettingsPage.entries.any { it.service == service } })

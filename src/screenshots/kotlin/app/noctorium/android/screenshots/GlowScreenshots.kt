@@ -138,7 +138,7 @@ private fun glowLooks(size: String): List<Look> = GLOW_THEMES.flatMap { (name, t
         "glow-velvet-switches$size",
         NoctoriumPreferences(
             theme = ThemePreset.VELVET,
-            hiddenHomeParts = setOf(HomePart.PINNED, HomePart.SOUNDCLOUD, HomePart.VK),
+            hiddenHomeParts = setOf(HomePart.PINNED, HomePart.SOUNDCLOUD),
         ),
     ) { _, state ->
         Box(Modifier.fillMaxSize().pageGlow()) { SettingsPageScreen(SettingsPage.HOME_LOOK, state, signIn = {}, back = {}) }

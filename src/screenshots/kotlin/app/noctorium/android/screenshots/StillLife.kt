@@ -189,39 +189,6 @@ internal object Still {
     )
 
     /**
-     * VK's "My music" and a song in it. The address has VK's shape, because that is what makes it a VK song
-     * to the rest of Noctorium; the ids are made up, and nothing here ever asks VK for anything.
-     */
-    val vkMyMusic = Playlist(
-        id = "my-music",
-        title = "My music",
-        provider = ProviderType.VK,
-        ownerName = "VK",
-        sourceUrl = "https://vk.ru/audios1000001",
-    )
-
-    val vkTracks = listOf(
-        Track(
-            provider = ProviderType.VK,
-            id = "-2001_9001",
-            title = "Northern Ferry",
-            artists = listOf(Artist("Saltmarsh", "Saltmarsh", ProviderType.VK)),
-            durationMs = 236_000,
-            artworkUrl = null,
-            sourceUrl = "https://vk.ru/audio-2001_9001#vk-access=made-up",
-        ),
-        Track(
-            provider = ProviderType.VK,
-            id = "-2001_9002",
-            title = "Fog Machine (Live)",
-            artists = listOf(Artist("Odile Brandt", "Odile Brandt", ProviderType.VK)),
-            durationMs = 301_000,
-            artworkUrl = null,
-            sourceUrl = "https://vk.ru/audio-2001_9002#vk-access=made-up",
-        ),
-    )
-
-    /**
      * Apple Music's, Deezer's and Tidal's songs, albums and artists, with numbers for ids that are none of theirs.
      * Nothing here ever asks any of the three for anything: their providers answer with these.
      */
@@ -229,7 +196,7 @@ internal object Still {
     val deezerSong = track(ProviderType.DEEZER, "3135556001", "Harbour Wall", "Odile Brandt", 226)
     val tidalSong = track(ProviderType.TIDAL, "77000001", "Pier Lights at Four", "Pell Mell", 197)
 
-    /** Pinned from every service there is but Bandcamp and VK, so the row shows their badges: Tidal's first, to be seen. */
+    /** Pinned from every service there is but Bandcamp, so the row shows their badges: Tidal's first, to be seen. */
     val pinnedEverywhere = listOf(
         tidalSong,
         deezerSong,
@@ -397,7 +364,7 @@ internal fun stillState(
         injectedProviders = listOf(
             StillProvider(ProviderType.YOUTUBE_MUSIC, shelves),
             StillProvider(ProviderType.SOUNDCLOUD, shelves),
-            // Bandcamp, Spotify and VK have no rows of their own here, so Home is as it was; they answer
+            // Bandcamp and Spotify have no rows of their own here, so Home is as it was; they answer
             // searches and open their lists.
             StillProvider(
                 ProviderType.BANDCAMP,
@@ -406,7 +373,6 @@ internal fun stillState(
                 listed = mapOf(Still.bandcampAlbum.id to Still.bandcampAlbumTracks),
             ),
             StillProvider(ProviderType.SPOTIFY, shelves, found = Still.spotifyFound),
-            StillProvider(ProviderType.VK, shelves, listed = mapOf(Still.vkMyMusic.id to Still.vkTracks)),
             // And Apple Music, Deezer and Tidal, which have rows only where a picture is given some.
             StillProvider(ProviderType.APPLE_MUSIC, shelves, found = Still.appleMusicFound),
             StillProvider(ProviderType.DEEZER, shelves, found = Still.deezerFound),

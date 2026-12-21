@@ -25,7 +25,6 @@ import app.noctorium.settings.ScrobbleState
 import app.noctorium.settings.SpotifyConnectionState
 import app.noctorium.settings.ThemePreset
 import app.noctorium.settings.TidalConnectionState
-import app.noctorium.settings.VkConnectionState
 import app.noctorium.settings.themeColours
 import app.noctorium.spotify.SpotifyDevice
 import kotlin.test.Test
@@ -60,17 +59,13 @@ class PhoneServiceRulesTest {
         BandcampSource.of("https://nightowl.bandcamp.com/track/low-tide", trackId = 123, bandId = 456),
     )
 
-    /** A VK song as core keeps it: its page, with the access key after a `#`. */
-    private val vkSong = track(ProviderType.VK, "-2001_9001", "https://vk.ru/audio-2001_9001#vk-access=made-up-key")
-
     // --- Signing in ---
 
     @Test
-    fun `YouTube, SoundCloud, VK and Apple Music sign in on a page of their own, and nothing else does`() {
+    fun `YouTube, SoundCloud and Apple Music sign in on a page of their own, and nothing else does`() {
         assertTrue(hasSignInPage(ProviderType.YOUTUBE_MUSIC))
         assertTrue(hasSignInPage(ProviderType.YOUTUBE_VIDEO))
         assertTrue(hasSignInPage(ProviderType.SOUNDCLOUD))
-        assertTrue(hasSignInPage(ProviderType.VK))
         assertTrue(hasSignInPage(ProviderType.APPLE_MUSIC))
         assertFalse(hasSignInPage(ProviderType.BANDCAMP), "Bandcamp would be signed in to Google as YouTube")
         assertFalse(hasSignInPage(ProviderType.DEEZER), "Deezer is a profile, not a sign-in")
@@ -82,12 +77,11 @@ class PhoneServiceRulesTest {
     // --- Writing to an account's playlists ---
 
     @Test
-    fun `a YouTube video goes into a YouTube Music playlist, and a Bandcamp or VK song into none`() {
+    fun `a YouTube video goes into a YouTube Music playlist, and a Bandcamp song into none`() {
         assertEquals(ProviderType.YOUTUBE_MUSIC, playlistAccountFor(track(ProviderType.YOUTUBE_MUSIC, "y")))
         assertEquals(ProviderType.YOUTUBE_MUSIC, playlistAccountFor(track(ProviderType.YOUTUBE_VIDEO, "v")))
         assertEquals(ProviderType.SOUNDCLOUD, playlistAccountFor(track(ProviderType.SOUNDCLOUD, "s")))
         assertNull(playlistAccountFor(bandcampSong))
-        assertNull(playlistAccountFor(vkSong))
         assertNull(playlistAccountFor(track(ProviderType.SPOTIFY, "sp")))
         assertNull(playlistAccountFor(track(ProviderType.LOCAL, "f")))
         listOf(ProviderType.APPLE_MUSIC, ProviderType.DEEZER, ProviderType.TIDAL).forEach {
@@ -96,16 +90,14 @@ class PhoneServiceRulesTest {
     }
 
     @Test
-    fun `a Bandcamp or VK song is offered none of the playlists, its own service's included`() {
+    fun `a Bandcamp song is offered none of the playlists, its own service's included`() {
         val library = listOf(
             playlist(ProviderType.BANDCAMP, "album:456:789"),
             playlist(ProviderType.BANDCAMP, "wishlist:1"),
-            playlist(ProviderType.VK, "my-music"),
             playlist(ProviderType.YOUTUBE_MUSIC, "PLmine"),
             playlist(ProviderType.SOUNDCLOUD, "42"),
         )
         assertEquals(emptyList(), playlistsToAddTo(bandcampSong, library))
-        assertEquals(emptyList(), playlistsToAddTo(vkSong, library))
     }
 
     @Test
@@ -128,7 +120,6 @@ class PhoneServiceRulesTest {
             track(ProviderType.YOUTUBE_VIDEO, "v"),
             track(ProviderType.SOUNDCLOUD, "s"),
             bandcampSong,
-            vkSong,
             track(ProviderType.SPOTIFY, "sp"),
             track(ProviderType.LOCAL, "f"),
             track(ProviderType.APPLE_MUSIC, "am"),
@@ -143,19 +134,18 @@ class PhoneServiceRulesTest {
 
     // --- Keeping music on the phone ---
 
-    private val canKeep: (Track) -> Boolean = { it.provider != ProviderType.BANDCAMP && it.provider != ProviderType.VK }
+    private val canKeep: (Track) -> Boolean = { it.provider != ProviderType.BANDCAMP }
 
     @Test
-    fun `a Bandcamp album or a VK playlist is offered no download at all`() {
+    fun `a Bandcamp album is offered no download at all`() {
         assertNull(downloadsWanted(listOf(bandcampSong, track(ProviderType.BANDCAMP, "124")), canKeep) { false })
-        assertNull(downloadsWanted(listOf(vkSong), canKeep) { false })
         assertNull(downloadsWanted(emptyList(), canKeep) { false })
     }
 
     @Test
     fun `a download counts only the songs it will fetch`() {
         val kept = track(ProviderType.YOUTUBE_MUSIC, "kept")
-        val mixed = listOf(kept, track(ProviderType.SOUNDCLOUD, "s"), bandcampSong, vkSong)
+        val mixed = listOf(kept, track(ProviderType.SOUNDCLOUD, "s"), bandcampSong)
         assertEquals(1, downloadsWanted(mixed, canKeep) { it == kept })
         assertEquals(0, downloadsWanted(listOf(kept), canKeep) { true }, "greyed out once everything is kept")
     }
@@ -171,11 +161,9 @@ class PhoneServiceRulesTest {
     }
 
     @Test
-    fun `only Bandcamp's and VK's songs are refused, each with its own reason`() {
+    fun `only Bandcamp's songs are refused, with the reason`() {
         val bandcamp = keepRefusal(ProviderType.BANDCAMP)
-        val vk = keepRefusal(ProviderType.VK)
         assertTrue(bandcamp!!.contains("Bandcamp"))
-        assertTrue(vk!!.contains("VK"))
         listOf(ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO, ProviderType.SOUNDCLOUD, ProviderType.SPOTIFY)
             .forEach { assertNull(keepRefusal(it), "$it can be kept") }
         // What is kept of theirs is the recording each song was matched to, as a Spotify song's is.
@@ -193,16 +181,7 @@ class PhoneServiceRulesTest {
     }
 
     @Test
-    fun `a VK song opens on VK, without its access key`() {
-        assertEquals("https://vk.ru/audio-2001_9001", vkSong.pageUrl)
-        assertEquals("https://vk.ru/audio-2001_9001", servicePage(vkSong.provider, vkSong.pageUrl))
-        assertEquals("https://vk.ru/audio-2001_9001", servicePage(vkSong.provider, vkSong.sourceUrl))
-        assertEquals("Open on VK", openOnLabel(ProviderType.VK))
-        assertNull(servicePage(ProviderType.VK, "https://vk.ru/"), "VK's front page is not a page of anything")
-    }
-
-    @Test
-    fun `only Bandcamp's and VK's music is pointed at its own site`() {
+    fun `only Bandcamp's music is pointed at its own site`() {
         val song = track(ProviderType.YOUTUBE_MUSIC, "y", "https://music.youtube.com/watch?v=dQw4w9WgXcQ")
         assertNull(servicePage(song.provider, song.pageUrl))
         assertNull(servicePage(ProviderType.SOUNDCLOUD, "https://soundcloud.com/someone/a-song"))
@@ -243,7 +222,6 @@ class PhoneServiceRulesTest {
             assertTrue(isArtistPlaylist(playlist(it, "artist:2001")), "$it")
             assertFalse(isArtistPlaylist(playlist(it, "album:2002")), "$it")
         }
-        assertFalse(isArtistPlaylist(playlist(ProviderType.VK, "artist:not-this-one")))
     }
 
     @Test
@@ -258,7 +236,7 @@ class PhoneServiceRulesTest {
             playlistLine(playlist(ProviderType.DEEZER, "album:2002", owner = "Harbour Lights Ensemble"), "12 songs"),
         )
         assertEquals("Spotify · Artist", playlistLine(playlist(ProviderType.SPOTIFY, "artist:made-up-id", owner = "Artist")), "not Artist twice")
-        assertEquals("VK Music", playlistLine(playlist(ProviderType.VK, "my-music", owner = "VK")))
+        assertEquals("Deezer", playlistLine(playlist(ProviderType.DEEZER, "my-music", owner = "Deezer")))
         assertEquals("Tidal · Odile Brandt", playlistLine(playlist(ProviderType.TIDAL, "0b5e7f4e-1d2c-4a3b-9c8d-7e6f5a4b3c2d", owner = "Odile Brandt"), null))
     }
 
@@ -273,10 +251,10 @@ class PhoneServiceRulesTest {
 
     @Test
     fun `a playlist's owner is named, unless it is only the service again`() {
-        assertNull(ownerWorthNaming(playlist(ProviderType.VK, "my-music", owner = "VK")), "not VK Music · VK")
+        assertNull(ownerWorthNaming(playlist(ProviderType.DEEZER, "my-music", owner = "Deezer")), "not Deezer · Deezer")
         assertNull(ownerWorthNaming(playlist(ProviderType.YOUTUBE_MUSIC, "LM", owner = "YouTube Music")))
         assertNull(ownerWorthNaming(playlist(ProviderType.SPOTIFY, "liked-songs")))
-        assertEquals("Odile Brandt", ownerWorthNaming(playlist(ProviderType.VK, "playlist:1_2", owner = "Odile Brandt")))
+        assertEquals("Odile Brandt", ownerWorthNaming(playlist(ProviderType.DEEZER, "908622995", owner = "Odile Brandt")))
         assertEquals("Sound", ownerWorthNaming(playlist(ProviderType.SOUNDCLOUD, "42", owner = "Sound")), "a name that merely starts the same")
     }
 
@@ -286,27 +264,25 @@ class PhoneServiceRulesTest {
         assertEquals("Bandcamp", servicesNamed(listOf(ProviderType.BANDCAMP, ProviderType.BANDCAMP)))
         assertEquals("Bandcamp and Spotify", servicesNamed(listOf(ProviderType.BANDCAMP, ProviderType.SPOTIFY)))
         assertEquals(
-            "Bandcamp, Spotify and VK Music",
-            servicesNamed(listOf(ProviderType.BANDCAMP, ProviderType.SPOTIFY, ProviderType.VK, ProviderType.SPOTIFY)),
+            "Bandcamp, Spotify and Deezer",
+            servicesNamed(listOf(ProviderType.BANDCAMP, ProviderType.SPOTIFY, ProviderType.DEEZER, ProviderType.SPOTIFY)),
         )
     }
 
     @Test
-    fun `Spotify and VK say they need signing in to, and only while they do`() {
-        assertNotNull(searchSignInHint(SearchMode.SPOTIFY, spotifyConnected = false, vkConnected = true))
-        assertNull(searchSignInHint(SearchMode.SPOTIFY, spotifyConnected = true, vkConnected = false))
-        assertNotNull(searchSignInHint(SearchMode.VK, spotifyConnected = true, vkConnected = false))
-        assertNull(searchSignInHint(SearchMode.VK, spotifyConnected = false, vkConnected = true))
-        assertNull(searchSignInHint(SearchMode.HYBRID, spotifyConnected = false, vkConnected = false))
-        assertNull(searchSignInHint(SearchMode.BANDCAMP, spotifyConnected = false, vkConnected = false))
+    fun `Spotify says it needs signing in to, and only while they do`() {
+        assertNotNull(searchSignInHint(SearchMode.SPOTIFY, spotifyConnected = false))
+        assertNull(searchSignInHint(SearchMode.SPOTIFY, spotifyConnected = true))
+        assertNull(searchSignInHint(SearchMode.HYBRID, spotifyConnected = false))
+        assertNull(searchSignInHint(SearchMode.BANDCAMP, spotifyConnected = false))
     }
 
     @Test
     fun `Tidal says it has to be set up, and Apple Music and Deezer answer anybody`() {
-        assertNotNull(searchSignInHint(SearchMode.TIDAL, spotifyConnected = true, vkConnected = true, tidalReadsCatalogue = false))
-        assertNull(searchSignInHint(SearchMode.TIDAL, spotifyConnected = false, vkConnected = false, tidalReadsCatalogue = true))
-        assertNull(searchSignInHint(SearchMode.DEEZER, spotifyConnected = false, vkConnected = false, tidalReadsCatalogue = false))
-        assertNull(searchSignInHint(SearchMode.APPLE_MUSIC, spotifyConnected = false, vkConnected = false, tidalReadsCatalogue = false))
+        assertNotNull(searchSignInHint(SearchMode.TIDAL, spotifyConnected = true, tidalReadsCatalogue = false))
+        assertNull(searchSignInHint(SearchMode.TIDAL, spotifyConnected = false, tidalReadsCatalogue = true))
+        assertNull(searchSignInHint(SearchMode.DEEZER, spotifyConnected = false, tidalReadsCatalogue = false))
+        assertNull(searchSignInHint(SearchMode.APPLE_MUSIC, spotifyConnected = false, tidalReadsCatalogue = false))
     }
 
     // --- Hybrid search ---
@@ -315,7 +291,7 @@ class PhoneServiceRulesTest {
     fun `the last service Hybrid asks cannot be switched off, and any other can`() {
         val two = setOf(ProviderType.YOUTUBE_MUSIC, ProviderType.BANDCAMP)
         assertTrue(canSwitchHybrid(ProviderType.YOUTUBE_MUSIC, two))
-        assertTrue(canSwitchHybrid(ProviderType.VK, two), "one left out can always be brought back")
+        assertTrue(canSwitchHybrid(ProviderType.SOUNDCLOUD, two), "one left out can always be brought back")
         val one = setOf(ProviderType.BANDCAMP)
         assertFalse(canSwitchHybrid(ProviderType.BANDCAMP, one))
         assertTrue(canSwitchHybrid(ProviderType.SOUNDCLOUD, one))
@@ -382,7 +358,7 @@ class PhoneServiceRulesTest {
         assertEquals(listOf(0, 15, 30, 45, 60), sleepFadeChoices(45))
     }
 
-    // --- Spotify and VK ---
+    // --- Spotify ---
 
     private val phone = SpotifyDevice(id = "d-phone", name = "Pocket phone", type = "Smartphone", isActive = false)
     private val speaker = SpotifyDevice(id = "d-speaker", name = "Kitchen speaker", type = "Speaker", isActive = true)
@@ -425,14 +401,6 @@ class PhoneServiceRulesTest {
             "Connected · songs play matched on YouTube Music",
             spotifySummary(SpotifyConnectionState(connected = true)),
         )
-    }
-
-    @Test
-    fun `the VK tile says who is signed in, or that nobody is`() {
-        assertEquals("Not signed in", vkSummary(VkConnectionState()))
-        assertEquals("Checking with VK…", vkSummary(VkConnectionState(checking = true)))
-        assertEquals("Signed in as Odile", vkSummary(VkConnectionState(connected = true, accountName = "Odile")))
-        assertEquals("Signed in", vkSummary(VkConnectionState(connected = true)))
     }
 
     // --- Apple Music, Deezer and Tidal ---
@@ -550,8 +518,8 @@ class PhoneServiceRulesTest {
     fun `Home is not all put away while any service's rows are still on it`() {
         val hidden = setOf(HomePart.YOUTUBE_MUSIC, HomePart.SOUNDCLOUD, HomePart.PINNED, HomePart.RECENT)
         assertFalse(serviceRowsAllHidden(hidden))
-        assertFalse(serviceRowsAllHidden(hidden + HomePart.BANDCAMP), "Spotify's and VK's rows are still there")
-        val older = hidden + HomePart.BANDCAMP + HomePart.SPOTIFY + HomePart.VK
+        assertFalse(serviceRowsAllHidden(hidden + HomePart.BANDCAMP), "Spotify's rows are still there")
+        val older = hidden + HomePart.BANDCAMP + HomePart.SPOTIFY
         assertFalse(serviceRowsAllHidden(older), "Apple Music's, Deezer's and Tidal's rows can still be there")
         assertTrue(serviceRowsAllHidden(older + HomePart.APPLE_MUSIC + HomePart.DEEZER + HomePart.TIDAL))
     }

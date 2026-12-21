@@ -911,7 +911,7 @@ internal fun SearchScreen(state: AppState) {
         // Deezer's and Tidal's releases and the people behind them. They open as playlists, the way an album on
         // Home does.
         val releases = ui.searchResults.playlists
-        val signInFirst = searchSignInHint(ui.searchMode, settings.spotify.connected, settings.vk.connected, settings.tidal.readsCatalogue)
+        val signInFirst = searchSignInHint(ui.searchMode, settings.spotify.connected, settings.tidal.readsCatalogue)
         when {
             ui.searchQuery.isBlank() -> EmptyNote(
                 "Find something",
@@ -924,7 +924,7 @@ internal fun SearchScreen(state: AppState) {
             )
             results.isEmpty() && releases.isEmpty() && !ui.searchLoading -> EmptyNote(
                 "Nothing found",
-                // Why, when a service said: a search VK refused is not one where nothing matched.
+                // Why, when a service said: a search a service refused is not one where nothing matched.
                 ui.errorMessage ?: signInFirst ?: "Nothing matched \"${ui.searchQuery}\".",
             )
             // A Playlists search: one row each, with whose it is and where from.
@@ -1100,7 +1100,7 @@ private fun LibraryList(
                         "No playlists yet",
                         library.errorMessage
                             ?: "Make one with + above -- a Noctorium playlist is on every device you use Noctorium on. Or connect " +
-                                "YouTube Music, SoundCloud, Spotify, VK, Apple Music or Tidal under Settings to see yours from there.",
+                                "YouTube Music, SoundCloud, Spotify, Apple Music or Tidal under Settings to see yours from there.",
                     )
                 }
                 // Only playlists of this phone's own: nothing from an account to list under them.
@@ -1200,7 +1200,7 @@ private fun PlaylistScreen(playlist: Playlist, loading: Boolean, error: String?,
         val actions: @Composable () -> Unit = {
             if (playlist.tracks.isNotEmpty()) {
                 // The whole playlist kept in one tap, and greyed out once there is nothing left to keep. Not
-                // there at all for a Bandcamp album or a VK playlist, none of which may be kept: those lead to
+                // there at all for a Bandcamp album, none of which may be kept: those lead to
                 // their page instead.
                 val missing = downloadsWanted(playlist.tracks, state::canKeep) {
                     downloads.isDownloaded(state.downloadableTrack(it))
@@ -1382,7 +1382,7 @@ internal fun TrackMenuButton(
     val onDisk = state.downloadableTrack(track)
     val job = downloads.jobFor(onDisk)
     val kept = downloads.isDownloaded(onDisk)
-    // A Bandcamp or VK song is heard here and kept nowhere, so its menu leads to its page instead of to a
+    // A Bandcamp song is heard here and kept nowhere, so its menu leads to its page instead of to a
     // download.
     val keepable = state.canKeep(track)
     val pinned = ui.pinnedTracks.any { it.queueKey == track.queueKey }
@@ -1498,7 +1498,7 @@ internal fun TrackMenuButton(
                     onClick = { state.openExternalUrl(it); open = false },
                 )
             }
-            // Wherever the track's own service keeps playlists. Not Spotify or VK, whose playlists are read
+            // Wherever the track's own service keeps playlists. Not Spotify, whose playlists are read
             // here and not written to, not a local file, which belongs to no account at all, and not Bandcamp,
             // whose lists are what a fan bought.
             //

@@ -338,7 +338,7 @@ internal fun autoplayDetail(source: AutoplaySource): String = when (source) {
     AutoplaySource.SAME_SERVICE ->
         "When the queue ends, songs like the last one follow it from the same service: YouTube Music's radio, " +
             "SoundCloud's related tracks, more from the artist on Bandcamp or Spotify (or Spotify's own autoplay, " +
-            "while Spotify plays its songs itself), and VK's suggestions."
+            "while Spotify plays its songs itself)."
     AutoplaySource.YOUTUBE_MUSIC -> "When the queue ends, YouTube Music's radio carries on from the last song, whatever service it was on."
 }
 

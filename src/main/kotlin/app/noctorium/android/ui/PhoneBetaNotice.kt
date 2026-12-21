@@ -43,7 +43,7 @@ import app.noctorium.settings.WindowsXpColours
  * where the listener reads them before signing in or setting the service up, and drawn as a warning whichever
  * theme draws it.
  *
- * On the ordinary themes it is a panel in the error colours with a warning sign, as VK's word on its terms is. Under
+ * On the ordinary themes it is a panel in the error colours with a warning sign. Under
  * the Windows themes it is what Windows put a warning in: a tooltip's pale yellow with a line round it -- square in
  * 98, rounded in XP -- and a message box's yellow triangle. Not a dialog: it is there whenever the page is, and asks
  * nothing of anybody.

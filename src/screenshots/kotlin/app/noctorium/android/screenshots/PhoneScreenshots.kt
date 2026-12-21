@@ -41,7 +41,6 @@ import app.noctorium.android.ui.SpotifyCards
 import app.noctorium.android.ui.TabsCard
 import app.noctorium.android.ui.TextAndLayoutCard
 import app.noctorium.android.ui.TrackRow
-import app.noctorium.android.ui.VkCard
 import app.noctorium.android.ui.playerPlayback
 import app.noctorium.android.ui.shownPlayback
 import app.noctorium.android.artworkColour
@@ -55,7 +54,6 @@ import app.noctorium.settings.AutoplaySource
 import app.noctorium.settings.DataSaver
 import app.noctorium.settings.SpotifyConnectionState
 import app.noctorium.settings.SpotifyPlayback
-import app.noctorium.settings.VkConnectionState
 import app.noctorium.spotify.SpotifyDevice
 import app.noctorium.core.Destination
 import app.noctorium.domain.Track
@@ -351,15 +349,14 @@ class PhoneScreenshots {
         },
     ) { _, state -> Column { TrackRow(Still.nowPlaying, state) {} } }
 
-    // --- Spotify, VK, and the new ways of listening ---
+    // --- Spotify, and the new ways of listening ---
 
-    /** Every service's tile: Bandcamp with a name, VK signed in, Spotify not yet, and the Search tile. */
+    /** Every service's tile: Bandcamp with a name, Spotify not yet, and the Search tile. */
     @Test
     @Config(qualifiers = TALL_PHONE)
     fun settingsHomeServices() = shoot(
         "settings-home-services",
-        NoctoriumPreferences(bandcampUsername = "nightowl", vkAccountName = "Night Owl"),
-        prepare = { it.waitUntil { settings.value.vk.connected } },
+        NoctoriumPreferences(bandcampUsername = "nightowl"),
     ) { _, state -> SettingsScreen(state) {} }
 
     @Test
@@ -390,41 +387,6 @@ class PhoneScreenshots {
                     ),
                 ),
                 state,
-            )
-        }
-    }
-
-    @Test
-    @Config(qualifiers = TALL_PHONE)
-    fun vkSignedOut() = shoot("vk-signed-out") { _, state ->
-        SettingsPageScreen(SettingsPage.VK, state, signIn = {}, back = {})
-    }
-
-    /** The way round a sign-in page that will not finish, opened. */
-    @Test
-    @Config(qualifiers = TALL_PHONE)
-    fun vkPasteCookies() = shoot(
-        "vk-paste-cookies",
-        then = {
-            compose.onNodeWithText("Paste the cookies instead").performClick()
-            compose.mainClock.advanceTimeBy(500)
-            compose.onNodeWithText("Use these").assertExists()
-        },
-    ) { _, state -> SettingsPageScreen(SettingsPage.VK, state, signIn = {}, back = {}) }
-
-    @Test
-    fun vkSignedIn() = shoot("vk-signed-in") { settings, state ->
-        Card {
-            VkCard(
-                settings.copy(
-                    vk = VkConnectionState(
-                        connected = true,
-                        accountName = "Night Owl",
-                        message = "Signed in to VK as Night Owl. VK may hold some songs back outside Russia.",
-                    ),
-                ),
-                state,
-                signIn = {},
             )
         }
     }
@@ -513,21 +475,6 @@ class PhoneScreenshots {
             compose.onNodeWithText("0.5×").assertExists()
         },
     ) { _, state -> NowPlayingScreen(state) {} }
-
-    /** A VK song's menu: its page in place of a download, and VK's own name for where it opens. */
-    @Test
-    fun vkTrackMenu() = shoot(
-        "vk-track-menu",
-        prepare = { it.openAndWait(Still.vkMyMusic) },
-        then = {
-            openFirstTrackMenu()
-            // The playlist's own, on the page, and the song's, in the menu.
-            compose.onAllNodesWithText("Open on VK").assertCountEquals(2)
-            compose.onNodeWithText("Download for offline").assertDoesNotExist()
-            compose.onNodeWithText("Save a copy…").assertDoesNotExist()
-            compose.onNodeWithText("Add to playlist…").assertDoesNotExist()
-        },
-    ) { _, state -> LibraryScreen(state) }
 
     // --- The queue, and what autoplay lines up after it ---
     //

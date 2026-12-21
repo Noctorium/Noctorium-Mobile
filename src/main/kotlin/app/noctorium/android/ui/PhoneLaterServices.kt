@@ -40,12 +40,12 @@ import app.noctorium.domain.ProviderType
 import app.noctorium.settings.SettingsState
 
 /*
- * The services that came after VK, on their pages in Settings: Apple Music, Deezer and Tidal. None of them plays
+ * The later services, on their pages in Settings: Apple Music, Deezer and Tidal. None of them plays
  * its own audio anywhere but in its own apps, so every one of their songs plays matched to the same recording on
  * YouTube Music, as a Spotify song does without Premium; each card says so once.
  *
- * Each is set up its own way, as Base reaches it: Apple Music by signing in on Apple's own page inside Noctorium, as
- * VK is; Deezer by naming a public profile, as Bandcamp is by a fan's name; and Tidal through a Tidal app of the
+ * Each is set up its own way, as Base reaches it: Apple Music by signing in on Apple's own page inside Noctorium;
+ * Deezer by naming a public profile, as Bandcamp is by a fan's name; and Tidal through a Tidal app of the
  * listener's own and a sign-in in the browser, as Spotify's own app is.
  */
 
@@ -57,8 +57,7 @@ private const val MATCHED = "Its songs play matched to the same recordings on Yo
  *
  * Searching it, its albums, artists and playlists, and its links answer anybody; signing in adds the library and
  * Home's rows. The sign-in is Apple's own page inside Noctorium, which hands the token over by itself; pasting the
- * web player's media-user-token cookie from a browser is the way round a page that will not finish, as VK's
- * cookies are.
+ * web player's media-user-token cookie from a browser is the way round a page that will not finish.
  */
 @Composable
 internal fun AppleMusicCard(settings: SettingsState, state: AppState, signIn: (ProviderType) -> Unit) {

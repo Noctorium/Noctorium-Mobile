@@ -47,22 +47,7 @@ private const val SIGN_IN_LOG = "NoctoriumSignIn"
  */
 private fun forTheLog(url: String?): String? = url?.substringBefore('?')?.substringBefore('#')
 
-/**
- * The VK session out of what the hosts hold: `p` from the host that signs people in, and `remixsid` from the
- * first of the site's hosts that has one. Null without both, because VK treats one alone as signed out.
- */
-internal fun vkSessionFrom(loginCookies: String?, siteCookies: List<String?>): String? {
-    val p = cookieValue(loginCookies, "p") ?: return null
-    val remixsid = siteCookies.firstNotNullOfOrNull { cookieValue(it, "remixsid") } ?: return null
-    return "p=$p; remixsid=$remixsid"
-}
 
-/** One cookie's value out of the `name=value; name=value` line a WebView reports for a host. */
-internal fun cookieValue(header: String?, name: String): String? = header.orEmpty().split(';').firstNotNullOfOrNull { pair ->
-    val key = pair.substringBefore('=', "").trim()
-    val value = pair.substringAfter('=', "").trim()
-    value.takeIf { key == name && it.isNotEmpty() }
-}
 
 /** The names in such a line, for removing them one by one. */
 internal fun cookieNames(header: String?): List<String> =
@@ -78,7 +63,7 @@ internal fun cookieNames(header: String?): List<String> =
 internal fun cookieHostsFor(provider: ProviderType): List<String> = when (provider) {
     ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO -> (hostsOf(YOUTUBE_SESSION_URLS) + GOOGLE_SIGN_IN_HOSTS).distinct()
     ProviderType.SOUNDCLOUD -> hostsOf(SOUNDCLOUD_SESSION_URLS)
-    ProviderType.VK -> VK_COOKIE_HOSTS
+
     // The web player, its sign-in window, and the Apple ID pages that window shows.
     ProviderType.APPLE_MUSIC -> hostsOf(APPLE_MUSIC_SESSION_URLS)
     ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.DEEZER, ProviderType.TIDAL, ProviderType.LOCAL, ProviderType.RADIO -> emptyList()
@@ -109,19 +94,13 @@ private fun hostsOf(urls: List<String>): List<String> = urls.map { it.substringA
  */
 private val GOOGLE_SIGN_IN_HOSTS = listOf("m.youtube.com", "accounts.youtube.com", "myaccount.google.com")
 
-/** Every host a VK sign-in passes through and might leave a cookie on. */
-private val VK_COOKIE_HOSTS = listOf(
-    "vk.ru", "login.vk.ru", "id.vk.ru", "m.vk.ru",
-    "vk.com", "login.vk.com", "id.vk.com", "m.vk.com",
-)
 
 object WebViewSignIn {
 
     /** Where each service's sign-in starts. */
     fun startUrlFor(provider: ProviderType): String = when (provider) {
         ProviderType.SOUNDCLOUD -> "https://soundcloud.com/signin"
-        // VK's own page, which leads on to VK ID and to whatever confirmation VK asks for.
-        ProviderType.VK -> "https://vk.ru/login"
+
         // Apple's web player at its sign-in, which opens Apple's own window for the Apple ID and its password.
         ProviderType.APPLE_MUSIC -> APPLE_MUSIC_SIGN_IN
         // Google's sign-in directly, rather than the music site's own button.
@@ -224,7 +203,7 @@ object WebViewSignIn {
      * one as well, where Noctorium keeps a copy of the session: two holders of one session is how a copy dies.
      *
      * Never the whole store: SoundCloud's writes are made from a WebView holding SoundCloud's session, and
-     * signing in to YouTube or VK has no business ending that. A WebView has no way of removing one host's
+     * signing in to YouTube has no business ending that. A WebView has no way of removing one host's
      * cookies, so each one is set again already expired, in every place it might be held.
      */
     fun clearCookiesOf(provider: ProviderType) {
@@ -238,20 +217,6 @@ object WebViewSignIn {
         manager.flush()
     }
 
-    /**
-     * The VK session, once VK has made one, as `p=…; remixsid=…`; null until both cookies are there.
-     *
-     * They live on different hosts, which is easy to miss: `p` on the host that signs people in, and
-     * `remixsid` on the site -- the mobile site's own host too, for a phone VK serves that to. Neither is
-     * ever written to the log.
-     */
-    fun vkSession(): String? {
-        val manager = CookieManager.getInstance()
-        return vkSessionFrom(
-            loginCookies = manager.getCookie("https://login.vk.ru"),
-            siteCookies = listOf(manager.getCookie("https://vk.ru"), manager.getCookie("https://m.vk.ru")),
-        )
-    }
 
     /**
      * The listener's Apple Music token, once Apple's web player has been signed in to and has set it; null until

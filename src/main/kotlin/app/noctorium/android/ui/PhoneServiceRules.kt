@@ -22,7 +22,7 @@ import app.noctorium.settings.ScrobbleServiceState
 import app.noctorium.settings.ScrobbleState
 import app.noctorium.settings.SpotifyConnectionState
 import app.noctorium.settings.TidalConnectionState
-import app.noctorium.settings.VkConnectionState
+
 import app.noctorium.spotify.SPOTIFY_CUT_NOTE
 import app.noctorium.spotify.SPOTIFY_PUBLIC_NOTE
 import app.noctorium.spotify.SpotifyDevice
@@ -53,14 +53,14 @@ internal val YOUTUBE_SYSTEM_PLAYLISTS = setOf("LM", "SE", "HL", "WL", "LL")
 
 /**
  * Whether [provider] signs in on a page of its own inside Noctorium: YouTube's, which plain YouTube shares,
- * SoundCloud's, VK's and Apple Music's.
+ * SoundCloud's and Apple Music's.
  *
- * The sign-in screen knows those four by name. One it does not know would fall through to Google's page
+ * The sign-in screen knows those by name. One it does not know would fall through to Google's page
  * and be saved as YouTube's session, so nothing else is let in: Bandcamp needs a name and Deezer a profile rather
  * than a sign-in, and Spotify and Tidal sign in through the browser.
  */
 internal fun hasSignInPage(provider: ProviderType): Boolean = when (provider) {
-    ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO, ProviderType.SOUNDCLOUD, ProviderType.VK, ProviderType.APPLE_MUSIC -> true
+    ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO, ProviderType.SOUNDCLOUD, ProviderType.APPLE_MUSIC -> true
     ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.DEEZER, ProviderType.TIDAL, ProviderType.LOCAL, ProviderType.RADIO -> false
 }
 
@@ -68,13 +68,13 @@ internal fun hasSignInPage(provider: ProviderType): Boolean = when (provider) {
  * The account a playlist holding [track] would live on, or null where no account here can take it.
  *
  * A YouTube video goes into a YouTube Music playlist, which is the one YouTube account there is. Spotify,
- * VK, Apple Music, Deezer and Tidal playlists are read here and not written to, a file belongs to no account,
+ * Apple Music, Deezer and Tidal playlists are read here and not written to, a file belongs to no account,
  * and Bandcamp's lists are a fan's collection and wishlist, which are bought into rather than added to.
  */
 internal fun playlistAccountFor(track: Track): ProviderType? = when (track.provider) {
     ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO -> ProviderType.YOUTUBE_MUSIC
     ProviderType.SOUNDCLOUD -> ProviderType.SOUNDCLOUD
-    ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.VK, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
+    ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
     ProviderType.TIDAL, ProviderType.LOCAL, ProviderType.RADIO -> null
 }
 
@@ -104,14 +104,14 @@ internal fun playlistsToAddTo(track: Track, playlists: List<Playlist>): List<Pla
 internal fun tracksPlaylistCanHold(service: ProviderType, tracks: List<Track>): List<Track> = when (service) {
     ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO -> tracks.filter { it.provider in YOUTUBE_PROVIDERS }
     ProviderType.SOUNDCLOUD -> tracks.filter { it.provider == ProviderType.SOUNDCLOUD }
-    ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.VK, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
+    ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
     ProviderType.TIDAL, ProviderType.LOCAL, ProviderType.RADIO -> emptyList()
 }
 
 /**
  * How many of [tracks] a "download all" would fetch, or null when it should not be offered at all.
  *
- * Null when not one of them may be kept, which is a Bandcamp album or a VK playlist: a button that can only
+ * Null when not one of them may be kept, which is a Bandcamp album: a button that can only
  * explain why it does nothing is worse than no button. Otherwise the ones that may be kept and are not yet,
  * so a list with such a song in it never counts a song the download will not fetch. [canKeep] is core's
  * word on that, and [kept] whether a track is on the phone already.
@@ -125,14 +125,14 @@ internal fun downloadsWanted(tracks: List<Track>, canKeep: (Track) -> Boolean, k
 /**
  * Why a song from [provider] is not downloaded, or null where it can be.
  *
- * Core keeps neither Bandcamp's songs nor VK's: what Bandcamp streams is for listening and the file is the
- * artist's to sell, and VK licenses its music for playing, not keeping. Said in the place a download was
+ * Core does not keep Bandcamp's songs: what Bandcamp streams is for listening and the file is the
+ * artist's to sell. Said in the place a download was
  * asked for, rather than the download being taken and nothing coming of it.
  */
 internal fun keepRefusal(provider: ProviderType): String? = when (provider) {
     ProviderType.BANDCAMP ->
         "Bandcamp streams are for listening, so its songs are not downloaded. Buy one on its Bandcamp page and the file is yours."
-    ProviderType.VK -> "VK songs play in Noctorium but are not downloaded: VK licenses its music for playing, not keeping."
+
     else -> null
 }
 
@@ -142,11 +142,11 @@ internal fun downloadsFrom(link: MusicLink?): Boolean = link != null && keepRefu
 /**
  * The page a song or a playlist opens on, or null where the phone has no reason to send anybody there.
  *
- * Bandcamp and VK are the services whose music is played here and kept nowhere, so the phone points back at
- * them instead: Bandcamp's page is where a song is bought, VK's is where it lives. [address] is the page as
+ * Bandcamp is the service whose music is played here and kept nowhere, so the phone points back at
+ * it instead: Bandcamp's page is where a song is bought. [address] is the page as
  * Noctorium has it -- a track's `pageUrl`, a playlist's `sourceUrl` -- and anything after a `#` is
- * Noctorium's own note of ids, which no browser should be handed. Only https is opened on a phone, and both
- * serve everything over it, so a plain http address is asked for over https. A service's front page is not
+ * Noctorium's own note of ids, which no browser should be handed. Only https is opened on a phone, and Bandcamp
+ * serves everything over it, so a plain http address is asked for over https. A service's front page is not
  * a page of anything and is not offered.
  */
 internal fun servicePage(provider: ProviderType, address: String?): String? {
@@ -164,15 +164,11 @@ internal fun servicePage(provider: ProviderType, address: String?): String? {
 /** The services whose pages the phone opens, each with the addresses of its front page. */
 private val FRONT_PAGES = mapOf(
     ProviderType.BANDCAMP to setOf("bandcamp.com", "www.bandcamp.com"),
-    ProviderType.VK to setOf("vk.ru", "vk.com", "m.vk.ru", "m.vk.com"),
+
 )
 
 /** What the action that opens a song or a playlist on [provider]'s own site is called. */
-internal fun openOnLabel(provider: ProviderType): String = when (provider) {
-    // "VK Music" is the service; the site the page opens on is VK.
-    ProviderType.VK -> "Open on VK"
-    else -> "Open on ${provider.displayName}"
-}
+internal fun openOnLabel(provider: ProviderType): String = "Open on ${provider.displayName}"
 
 /**
  * Whether a playlist is a whole artist rather than one record or list.
@@ -217,24 +213,23 @@ internal fun playlistLine(playlist: Playlist, vararg between: String?): String {
 /**
  * What Search says when its chosen service cannot answer until somebody signs in, or null when it can.
  *
- * Spotify and VK search only for an account, and Tidal only through a Tidal app; the rest answer anybody, Apple
+ * Spotify searches only for an account, and Tidal only through a Tidal app; the rest answer anybody, Apple
  * Music and Deezer included. Hybrid leaves out whichever cannot answer, so it is never the one waiting.
  */
 internal fun searchSignInHint(
     mode: SearchMode,
     spotifyConnected: Boolean,
-    vkConnected: Boolean,
     tidalReadsCatalogue: Boolean = true,
 ): String? = when {
     mode == SearchMode.SPOTIFY && !spotifyConnected -> "Spotify answers once it is connected, under Settings."
-    mode == SearchMode.VK && !vkConnected -> "VK answers once you are signed in to it, under Settings."
+
     mode == SearchMode.TIDAL && !tidalReadsCatalogue -> "Tidal answers once it is set up, under Settings."
     else -> null
 }
 
 /**
- * Who a playlist is by, when that says something: not when it only repeats the service, as VK's "My music"
- * does, being VK's own -- "VK Music · VK" says the same thing twice.
+ * Who a playlist is by, when that says something: not when it only repeats the service, as a service's own
+ * list does -- "Deezer · Deezer" says the same thing twice.
  */
 internal fun ownerWorthNaming(playlist: Playlist): String? {
     val owner = playlist.ownerName?.takeIf(String::isNotBlank) ?: return null
@@ -242,7 +237,7 @@ internal fun ownerWorthNaming(playlist: Playlist): String? {
     return owner.takeUnless { it.equals(service, ignoreCase = true) || it.equals(service.substringBefore(' '), ignoreCase = true) }
 }
 
-/** "Bandcamp", "Bandcamp and Spotify", "Bandcamp, Spotify and VK Music": services named as a sentence would. */
+/** "Bandcamp", "Bandcamp and Spotify", "Bandcamp, Spotify and Deezer": services named as a sentence would. */
 internal fun servicesNamed(services: List<ProviderType>): String {
     val names = services.distinct().map(ProviderType::displayName)
     return when (names.size) {
@@ -409,13 +404,6 @@ internal fun importFileName(displayName: String?, lastPathSegment: String?): Str
  */
 internal val SPOTIFY_EXPORT_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/json", "*/*")
 
-/** Where the VK account stands, in the few words a Settings tile has room for. */
-internal fun vkSummary(vk: VkConnectionState): String = when {
-    vk.checking -> "Checking with VK…"
-    vk.connected && vk.accountName.isNotBlank() -> "Signed in as ${vk.accountName}"
-    vk.connected -> "Signed in"
-    else -> "Not signed in"
-}
 
 /** Where the Apple Music sign-in stands, in the few words a Settings tile has room for. */
 internal fun appleMusicSummary(apple: AppleMusicConnectionState): String = when {

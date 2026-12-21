@@ -246,7 +246,7 @@ private fun PhoneLinkTrackCard(track: Track, playing: Boolean, state: AppState) 
                 SkinnedTonalButton({ state.addToQueue(track) }) {
                     Icon(Glyph.PLAYLIST_ADD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Queue")
                 }
-                // Not for a Bandcamp or VK song, which is there to be heard rather than kept.
+                // Not for a Bandcamp song, which is there to be heard rather than kept.
                 if (state.canKeep(track)) PhoneDownloadButton(track, state)
             }
         }
@@ -285,7 +285,7 @@ private fun PhonePlaylistActions(tracks: List<Track>, state: AppState, keep: Str
                 Icon(Glyph.LIBRARY_MUSIC.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Keep in library", maxLines = 1)
             }
         }
-        // A Bandcamp album has nothing in it that may be kept, nor a VK playlist, so neither is offered it.
+        // A Bandcamp album has nothing in it that may be kept, so it is not offered it.
         if (tracks.any(state::canKeep)) {
             SkinnedTonalButton({ state.downloadAll(tracks) }) {
                 Icon(Glyph.DOWNLOAD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Download all", maxLines = 1)

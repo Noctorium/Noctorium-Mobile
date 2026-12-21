@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 /**
  * The service's own sign-in page, inside Noctorium.
  *
- * The password is typed into Google's, SoundCloud's, VK's or Apple's real page, never into anything of ours, and the
+ * The password is typed into Google's, SoundCloud's or Apple's real page, never into anything of ours, and the
  * session it produces is kept in this app's cookie store. That is the same bargain the desktop makes with
  * embedded Chromium; Android simply already has the browser.
  *
@@ -59,12 +59,9 @@ import kotlinx.coroutines.launch
  * honest arrangement is a Done button — pressed when they can see they are signed in — which then checks
  * whether a usable session really was left behind rather than assuming it.
  *
- * VK is the exception, because its session cannot be mistaken: the two cookies it is made of are there
- * once VK has signed somebody in, and not before. So VK's is handed over the moment both appear, VK is asked
- * whether it is good, and the page closes itself once it is. Done is still there to ask again.
- *
- * Apple Music is the same kind of exception: its web player keeps the listener's token in one cookie,
- * media-user-token, once Apple has signed them in, and not before. Apple's sign-in finishes in a window of its own
+ * Apple Music is the exception: its web player keeps the listener's token in one cookie, media-user-token, once
+ * Apple has signed them in, and not before. So it is handed over the moment it appears, Apple is asked whether it
+ * is good, and the page closes itself once it is; Done is still there to ask again. Apple's sign-in finishes in a window of its own
  * which hands the answer back to the web player, so the cookie is looked for every few seconds as well as at each
  * page, rather than only when a page in this window finishes.
  */
@@ -87,27 +84,24 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
     // The address the page last settled on, which is how SoundCloud is asked who just signed in.
     var lastUrl by remember { mutableStateOf<String?>(null) }
 
-    val isVk = provider == ProviderType.VK
-    val isAppleMusic = provider == ProviderType.APPLE_MUSIC
-    // VK and Apple Music are handed over as soon as their cookies are there, and close the page themselves.
-    val byItself = isVk || isAppleMusic
-    val vk = settings.vk
+    // Apple Music is handed over as soon as its cookie is there, and closes the page itself.
+    val byItself = provider == ProviderType.APPLE_MUSIC
     val appleMusic = settings.appleMusic
-    // Whether the service has been asked about what was handed over and is asking still, has said yes, and what
+    // Whether Apple has been asked about what was handed over and is asking still, has said yes, and what
     // it said otherwise.
-    val checking = (isVk && vk.checking) || (isAppleMusic && appleMusic.checking)
-    val accepted = (isVk && vk.connected) || (isAppleMusic && appleMusic.connected)
-    val refusal = if (isVk) vk.message else appleMusic.message
+    val checking = byItself && appleMusic.checking
+    val accepted = byItself && appleMusic.connected
+    val refusal = appleMusic.message
     // The session last handed to Noctorium, so the same one is not handed over again with every page the sign-in
     // passes through. Held here and nowhere else: never shown, never logged.
     var handedOver by remember { mutableStateOf<String?>(null) }
 
-    /** Hands the session over once the service has made one -- VK's two cookies, Apple's one -- and false before. */
+    /** Hands the token over once Apple has made one, and false before. */
     fun handOver(again: Boolean): Boolean {
-        val session = (if (isVk) WebViewSignIn.vkSession() else WebViewSignIn.appleMusicToken()) ?: return false
+        val session = WebViewSignIn.appleMusicToken() ?: return false
         if (!again && session == handedOver) return true
         handedOver = session
-        if (isVk) state.completeVkSignIn(session) else state.completeAppleMusicSignIn(session)
+        state.completeAppleMusicSignIn(session)
         return true
     }
 
@@ -118,7 +112,7 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
         // and two holders of one session is how a copy dies. Only this service's cookies, never the whole store.
         DisposableEffect(Unit) { onDispose { WebViewSignIn.clearCookiesOf(provider) } }
     }
-    if (isAppleMusic) {
+    if (byItself) {
         // Apple's window hands its answer to the web player behind it, whose page does not finish again: so the
         // cookie is looked for every few seconds, not only as pages here finish.
         LaunchedEffect(Unit) {
@@ -154,14 +148,13 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                 IconButton(close) { Icon(Glyph.CLOSE.image, "Cancel") }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        // The site, not the service: what is signed in to is VK itself.
-                        if (isVk) "Sign in to VK" else "Sign in to ${provider.displayName}",
+                        "Sign in to ${provider.displayName}",
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp,
                     )
                     Text(
                         when {
-                            isVk && checking -> "Checking with VK…"
+
                             checking -> "Checking with Apple…"
                             byItself -> "Noctorium carries on by itself once you are in."
                             else -> "Press Done when you are signed in."
@@ -177,13 +170,8 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                         problem = null
                         if (byItself) {
                             if (!handOver(again = true)) {
-                                problem = if (isVk) {
-                                    "VK has not given this page a session yet. Finish signing in, and Noctorium " +
-                                        "carries on by itself."
-                                } else {
-                                    "Apple has not signed this page in yet. Finish signing in, and Noctorium " +
-                                        "carries on by itself."
-                                }
+                                problem = "Apple has not signed this page in yet. Finish signing in, and Noctorium " +
+                                    "carries on by itself."
                             }
                             return@SkinnedButton
                         }
@@ -246,8 +234,7 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                                 onPageFinished = { url ->
                                     loading = false
                                     lastUrl = url
-                                    // VK has made its session by the time a page after the sign-in finishes, and
-                                    // Apple's web player its token by the time it has gone back to itself.
+                                    // Apple's web player has its token by the time it has gone back to itself.
                                     if (byItself) handOver(again = false)
                                 },
                                 onPopup = { popup = it },
@@ -257,7 +244,7 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                             // the same stale cookies again — the loop this project has already had once, from
                             // the desktop browser. Cleared here, before the page is asked for, rather than in
                             // an effect that ran once it was already loading. This service's own cookies only:
-                            // SoundCloud's writes are made from this store, and signing in to YouTube, VK or
+                            // SoundCloud's writes are made from this store, and signing in to YouTube or
                             // Apple Music should not sign anybody out of it.
                             WebViewSignIn.clearCookiesOf(provider)
                             view.loadUrl(WebViewSignIn.startUrlFor(provider))

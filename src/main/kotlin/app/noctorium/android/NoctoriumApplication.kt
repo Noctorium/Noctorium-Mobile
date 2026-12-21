@@ -106,14 +106,13 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
             backend,
             downloadedFile = downloads::localFile,
             networkProblem = { describeNetworkProblem() },
-            vkAgent = { (backend as? NewPipeBackend)?.vkAgent },
         )
 
         players = app.noctorium.playback.ChosenPlaybackEngine(
             standard = player,
             buildOurs = {
                 app.noctorium.player.NoctoriumPlayer.init(this)
-                NoctoriumPhoneEngine(backend, downloadedFile = downloads::localFile, vkAgent = { (backend as? NewPipeBackend)?.vkAgent })
+                NoctoriumPhoneEngine(backend, downloadedFile = downloads::localFile)
             },
         )
 

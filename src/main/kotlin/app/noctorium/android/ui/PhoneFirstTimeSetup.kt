@@ -283,6 +283,6 @@ private fun BringYourMusic(state: AppState, settings: app.noctorium.settings.Set
         listOf(ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD).forEach { service ->
             OutlinedButton({ signIn(service) }, Modifier.fillMaxWidth()) { Text("Sign in to ${service.displayName}") }
         }
-        Text("Spotify, VK, Deezer and the rest are in Settings.", color = scheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text("Spotify, Deezer and the rest are in Settings.", color = scheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }

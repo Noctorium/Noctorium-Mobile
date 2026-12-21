@@ -124,15 +124,8 @@ class NewPipeBackend(
     /** Which of the two the addresses in [addresses] were chosen for, so a change of mind clears them. */
     @Volatile private var addressesSaveData = false
 
-    /** Bandcamp and VK, which core reads for itself rather than through NewPipe. See [ServiceStreams]. */
+    /** Bandcamp, which core reads for itself rather than through NewPipe. See [ServiceStreams]. */
     @Volatile private var serviceStreams: ServiceStreams? = null
-
-    /**
-     * The browser VK issued its audio addresses to, as its streams name it; null until a VK song has been
-     * looked up. The player asks VK's media hosts as that browser, since they serve nobody else.
-     */
-    @Volatile var vkAgent: String? = null
-        private set
 
     override fun useServiceStreams(streams: ServiceStreams) {
         serviceStreams = streams
@@ -302,10 +295,7 @@ class NewPipeBackend(
      */
     private suspend fun freshAddress(sourceUrl: String, small: Boolean): String {
         // Core's own services first: NewPipe cannot read their pages, and core already has the address.
-        serviceStreams?.streamFor(sourceUrl)?.let { stream ->
-            if (isVkMediaHost(hostOf(stream.address))) stream.userAgent?.let { vkAgent = it }
-            return stream.address
-        }
+        serviceStreams?.streamFor(sourceUrl)?.let { stream -> return stream.address }
         if (providerOf(sourceUrl) == ProviderType.SOUNDCLOUD && secretOf(sourceUrl) != null) {
             return privateSoundCloudStream?.invoke(sourceUrl)
                 ?: throw BackendException("SoundCloud would not give Noctorium the audio of this private track.")
@@ -555,8 +545,8 @@ class NewPipeBackend(
         ProviderType.YOUTUBE_MUSIC, ProviderType.YOUTUBE_VIDEO -> ServiceList.YouTube
         ProviderType.SOUNDCLOUD -> ServiceList.SoundCloud
         // Spotify, Apple Music, Deezer and Tidal hand out no audio, a local file needs no extractor, and Bandcamp
-        // and VK are read by clients of their own in the shared core rather than by NewPipe.
-        ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.VK, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
+        // is read by a client of its own in the shared core rather than by NewPipe.
+        ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
         ProviderType.TIDAL, ProviderType.LOCAL, ProviderType.RADIO -> null
     }
 
@@ -565,7 +555,7 @@ class NewPipeBackend(
         ProviderType.YOUTUBE_MUSIC -> listOf("music_songs")
         ProviderType.YOUTUBE_VIDEO -> listOf("videos")
         ProviderType.SOUNDCLOUD -> listOf("tracks")
-        ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.VK, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
+        ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.APPLE_MUSIC, ProviderType.DEEZER,
         ProviderType.TIDAL, ProviderType.LOCAL, ProviderType.RADIO -> emptyList()
     }
 

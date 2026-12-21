@@ -41,7 +41,7 @@ import app.noctorium.playlists.SmartRuleKind
 import app.noctorium.playlists.SmartRules
 
 private val SMART_SERVICES = listOf(
-    ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD, ProviderType.SPOTIFY, ProviderType.BANDCAMP, ProviderType.VK,
+    ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD, ProviderType.SPOTIFY, ProviderType.BANDCAMP,
     ProviderType.APPLE_MUSIC, ProviderType.DEEZER, ProviderType.TIDAL, ProviderType.LOCAL,
 )
 
