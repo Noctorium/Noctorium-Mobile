@@ -21,7 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,8 +52,8 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
  */
 @Composable
 internal fun TogetherCard(state: AppState) {
-    val together by state.together.collectAsState()
-    val signedIn = state.account.collectAsState().value.signedIn
+    val together by state.together.collectAsStateWithLifecycle()
+    val signedIn = state.account.collectAsStateWithLifecycle().value.signedIn
     SettingsCardShell {
         CardHeading(Glyph.DEVICES.image, "Listen together")
         Line(if (signedIn || together.inRoom) together.says else "Rooms are for people with a Noctorium account. Sign in under Settings to make or join one.")

@@ -16,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Alignment
@@ -42,7 +42,7 @@ internal object CloseMatchNotes {
 @Composable
 internal fun PhoneCloseMatchNote(result: LyricsResult?, trackKey: String, state: AppState) {
     val match = result?.closeMatch ?: return
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     if (!settings.preferences.lyricsCloseMatchWarning || trackKey in CloseMatchNotes.closed) return
     val tint = MaterialTheme.colorScheme.tertiary
     Surface(

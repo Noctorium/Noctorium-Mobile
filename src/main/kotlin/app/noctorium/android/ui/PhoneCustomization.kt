@@ -27,7 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -475,7 +475,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
 @Composable
 internal fun PlayerBarCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
-    val playback by state.playback.collectAsState()
+    val playback by state.playback.collectAsStateWithLifecycle()
     SettingsCardShell {
         CardHeading(Glyph.SMART_DISPLAY.image, "Player bar")
         Spacer(Modifier.height(10.dp))

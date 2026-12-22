@@ -35,7 +35,7 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -286,7 +286,7 @@ private fun RowScope.BarPart(
         BarElement.SEEK -> {
             val width = seekWidth(item.size)
             val room = if (width == null && weighted) Modifier.weight(1f) else Modifier.width((width ?: 200).dp)
-            val settings by state.settings.collectAsState()
+            val settings by state.settings.collectAsStateWithLifecycle()
             Box(room.padding(horizontal = 4.dp).then(tag), contentAlignment = Alignment.Center) {
                 InPartColour(ink) {
                     Seekbar(
@@ -310,7 +310,7 @@ private fun RowScope.BarPart(
                         }
                     }
                     BarElement.LIKE -> {
-                        val likes by state.likes.collectAsState()
+                        val likes by state.likes.collectAsStateWithLifecycle()
                         if (likes.supports(track)) {
                             val liked = likes.isLiked(track)
                             IconButton({ state.toggleLike(track) }, enabled = !likes.isBusy(track)) {
@@ -355,11 +355,11 @@ private fun RowScope.BarPart(
                     BarElement.QUEUE -> IconButton({ haptics.tick(); state.navigate(Destination.QUEUE) }) { Icon(Glyph.QUEUE_MUSIC.image, "Queue", Modifier.size(icon)) }
                     BarElement.DEVICES -> DevicesButton(state, haptics, openConnect)
                     BarElement.VISUALISER -> {
-                        val settings by state.settings.collectAsState()
+                        val settings by state.settings.collectAsStateWithLifecycle()
                         Visualiser(state, settings.preferences.visualiser.orBars(), Modifier.padding(horizontal = 4.dp).width((44 * scale).dp).height((rowHeight * .5f).dp))
                     }
                     BarElement.SPEED -> {
-                        val settings by state.settings.collectAsState()
+                        val settings by state.settings.collectAsStateWithLifecycle()
                         SpeedButton(settings.preferences.playbackSpeed, state)
                     }
                     BarElement.SLEEP -> SleepTimerButton(state, haptics)
@@ -614,7 +614,7 @@ private fun NowPlayingPart(index: Int, item: BlockItem, align: BlockAlign?, scre
             }
             NowPlayingBlock.VOLUME -> Box(wide.then(tag), contentAlignment = align.box(Alignment.Center)) { VolumeButton(screen.playback, screen.state) }
             NowPlayingBlock.LIKE -> Row(tag, verticalAlignment = Alignment.CenterVertically) {
-                val likes by screen.state.likes.collectAsState()
+                val likes by screen.state.likes.collectAsStateWithLifecycle()
                 if (likes.supports(screen.track)) {
                     val liked = likes.isLiked(screen.track)
                     IconButton({ screen.state.toggleLike(screen.track) }, enabled = !likes.isBusy(screen.track)) {

@@ -10,7 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -80,8 +80,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Read live, so changing the accent or the background in Settings repaints at once rather
             // than at the next launch.
-            val settings by state.settings.collectAsState()
-            val playback by state.playback.collectAsState()
+            val settings by state.settings.collectAsStateWithLifecycle()
+            val playback by state.playback.collectAsStateWithLifecycle()
 
             /*
              * Holding the screen awake, but only while something is actually playing.
@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = icons.darkNavigationBar
                 }
             }
-            val equalizerAvailable by (application as NoctoriumApplication).player.equalizerAvailable.collectAsState()
+            val equalizerAvailable by (application as NoctoriumApplication).player.equalizerAvailable.collectAsStateWithLifecycle()
             // The cover the player shows -- another device's, while this phone is its remote -- for the colour taken
             // from it by "Match the artwork" and by Afterglow.
             NoctoriumTheme(settings.preferences, equalizerAvailable, artworkUrl = state.playerPlayback().track?.artworkUrl) {

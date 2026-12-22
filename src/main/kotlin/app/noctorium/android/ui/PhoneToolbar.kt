@@ -29,7 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +81,7 @@ internal fun ToolbarBar(
     onSpotify: Boolean,
     hasNext: Boolean,
 ) {
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val queue = state.playerQueue()
     val phone = settings.preferences.phone
     val hidden = phone.hiddenPlayerButtons
@@ -164,9 +164,9 @@ internal fun Toolbar2Bar(
     onSpotify: Boolean,
     hasNext: Boolean,
 ) {
-    val settings by state.settings.collectAsState()
-    val ui by state.ui.collectAsState()
-    val likes by state.likes.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
+    val ui by state.ui.collectAsStateWithLifecycle()
+    val likes by state.likes.collectAsStateWithLifecycle()
     val queue = state.playerQueue()
     val phone = settings.preferences.phone
     val haptics = rememberHaptics(state)
@@ -465,7 +465,7 @@ private fun Modifier.described(description: String): Modifier = semantics { cont
 @Composable
 internal fun StopButton(state: AppState, size: Dp = 24.dp, flat: Boolean = false) {
     val haptics = rememberHaptics(state)
-    val stopAfter by state.stopAfterCurrent.collectAsState()
+    val stopAfter by state.stopAfterCurrent.collectAsStateWithLifecycle()
     val description = if (stopAfter) "Stop. Stopping after this song" else "Stop"
     val content: @Composable (Color) -> Unit = { ink ->
         Icon(if (stopAfter) Glyph.STOP_AFTER.image else Glyph.STOP.image, null, Modifier.size(size), tint = ink)

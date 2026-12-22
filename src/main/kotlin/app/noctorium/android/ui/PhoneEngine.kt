@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,7 +46,7 @@ internal fun EngineChoiceCard(settings: SettingsState, state: AppState) {
         }
         Spacer(Modifier.height(14.dp))
         val ours = settings.preferences.noctoriumPlayer
-        val fallback by state.playerFallback.collectAsState()
+        val fallback by state.playerFallback.collectAsStateWithLifecycle()
         SettingAnchor(SettingIds.NOCTORIUM_PLAYER) {
             OptionRow("Play songs with") {
                 SkinnedFilterChip(selected = !ours, onClick = { state.setNoctoriumPlayer(false) }, label = { Text("Standard player", fontSize = 11.sp) })

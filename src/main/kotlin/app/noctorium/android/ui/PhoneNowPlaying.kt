@@ -54,7 +54,7 @@ import app.noctorium.settings.VisualiserStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -125,8 +125,8 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
     val playback = state.playerPlayback()
     val queue = state.playerQueue()
     val connect = state.connectNow()
-    val lyrics by state.lyrics.collectAsState()
-    val settings by state.settings.collectAsState()
+    val lyrics by state.lyrics.collectAsStateWithLifecycle()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val track = playback.track ?: return
     val layout = settings.preferences.phone.nowPlayingLayout
 
@@ -415,7 +415,7 @@ private val LocalInSkinWindow = staticCompositionLocalOf { false }
 @Composable
 private fun NowPlayingToolbar(screen: NowPlaying) {
     val connect = screen.connect
-    val sleepTimer by screen.state.sleepTimer.collectAsState()
+    val sleepTimer by screen.state.sleepTimer.collectAsStateWithLifecycle()
     val hidden = screen.hidden
     Row(Modifier.fillMaxWidth().height(46.dp).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -612,7 +612,7 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
     // A skin's window has these on its title bar and its toolbar instead.
     if (LocalInSkinWindow.current) return
     val connect = screen.connect
-    val sleepTimer by screen.state.sleepTimer.collectAsState()
+    val sleepTimer by screen.state.sleepTimer.collectAsStateWithLifecycle()
     val hidden = screen.hidden
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(screen.close) { Icon(Glyph.EXPAND_MORE.image, "Close") }
@@ -839,7 +839,7 @@ private fun ShapedPlay(play: @Composable () -> Unit) {
 /** The speed, the like and the song's menu, and the volume. */
 @Composable
 internal fun ToolsRow(screen: NowPlaying, speed: Boolean = true, spread: Boolean = false) {
-    val likes by screen.state.likes.collectAsState()
+    val likes by screen.state.likes.collectAsStateWithLifecycle()
     val state = screen.state
     val track = screen.track
     val hidden = screen.hidden

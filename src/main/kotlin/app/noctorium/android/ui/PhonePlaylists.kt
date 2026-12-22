@@ -27,7 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -360,7 +360,7 @@ internal fun ServicePageAction(label: String, page: String, state: AppState) {
  */
 @Composable
 internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, services: List<ProviderType>, state: AppState) {
-    val playback by state.playback.collectAsState()
+    val playback by state.playback.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }

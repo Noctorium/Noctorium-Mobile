@@ -20,7 +20,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +63,7 @@ internal fun noctoriumPlaylistsSubtitle(sync: PlaylistSyncState): String {
 
 @Composable
 internal fun NoctoriumPlaylistsCard(settings: SettingsState, state: AppState) {
-    val sync by state.playlistSyncState.collectAsState()
+    val sync by state.playlistSyncState.collectAsStateWithLifecycle()
     val cloud = settings.preferences.playlistCloud
     val context = LocalContext.current
     var clientId by remember(cloud.googleClientId) { mutableStateOf(cloud.googleClientId) }

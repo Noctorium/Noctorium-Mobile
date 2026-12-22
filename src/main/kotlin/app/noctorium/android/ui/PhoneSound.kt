@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,7 +77,7 @@ private const val PREAMP_RANGE_DB = Equalizer.MAX_GAIN_DB
 internal fun SoundCard(settings: SettingsState, state: AppState) {
     val equalizer = settings.preferences.equalizer
     val available = LocalEqualizerAvailable.current
-    val playback by state.playback.collectAsState()
+    val playback by state.playback.collectAsStateWithLifecycle()
     val onSpotify = playsOnSpotify(playback.track, settings.spotify)
     val usable = !onSpotify
     var heldBand by remember { mutableStateOf<Pair<Int, Float>?>(null) }

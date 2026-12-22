@@ -16,7 +16,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +34,7 @@ import app.noctorium.settings.SettingsState
  */
 @Composable
 internal fun UpdateCard(settings: SettingsState, state: AppState) {
-    val updates by state.updates.collectAsState()
+    val updates by state.updates.collectAsStateWithLifecycle()
     val available = updates.available
     val file = available?.file
 
@@ -131,7 +131,7 @@ private fun megabytes(bytes: Long): String =
  */
 @Composable
 internal fun UpdatePrompt(state: AppState) {
-    val updates by state.updates.collectAsState()
+    val updates by state.updates.collectAsStateWithLifecycle()
     val offer = updates.prompt ?: return
     // Whether Noctorium can do it, or can only point at the page: a release with no file for this phone,
     // or none that published a checksum, is one it will not fetch and run unseen.

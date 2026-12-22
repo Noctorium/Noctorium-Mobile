@@ -28,7 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,8 +66,8 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun LinkScreen(state: AppState) {
-    val link by state.linkState.collectAsState()
-    val playback by state.playback.collectAsState()
+    val link by state.linkState.collectAsStateWithLifecycle()
+    val playback by state.playback.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var text by remember { mutableStateOf(link.link?.url.orEmpty()) }
     // A link shared from another app arrives without going through the box, and the box then shows it.
@@ -263,7 +263,7 @@ private fun PhoneLinkTrackCard(track: Track, playing: Boolean, state: AppState) 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PhonePlaylistActions(tracks: List<Track>, state: AppState, keep: String? = null) {
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val adding = settings.spotify.addingPublicPlaylist
     // Whether Keep in library was pressed for the playlist on screen, so what came of it is said under this one and
     // not under whichever playlist is open when one is added in Settings.
@@ -315,7 +315,7 @@ private fun PhonePlaylistActions(tracks: List<Track>, state: AppState, keep: Str
 /** Download as a labelled button that says how far along it is. */
 @Composable
 private fun PhoneDownloadButton(track: Track, state: AppState) {
-    val downloads by state.downloadState.collectAsState()
+    val downloads by state.downloadState.collectAsStateWithLifecycle()
     val onDisk = state.downloadableTrack(track)
     val job = downloads.jobFor(onDisk)
     val kept = downloads.isDownloaded(onDisk)
@@ -351,9 +351,9 @@ private fun PhoneDownloadButton(track: Track, state: AppState) {
  */
 @Composable
 internal fun DownloadsScreen(state: AppState) {
-    val downloads by state.downloadState.collectAsState()
-    val link by state.linkState.collectAsState()
-    val playback by state.playback.collectAsState()
+    val downloads by state.downloadState.collectAsStateWithLifecycle()
+    val link by state.linkState.collectAsStateWithLifecycle()
+    val playback by state.playback.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var text by remember { mutableStateOf("") }
     // A Bandcamp link is turned down here, with the reason, rather than taken and nothing coming of it.

@@ -60,6 +60,7 @@ internal fun NoctoriumTheme(
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
+    val saving = rememberBatterySaver()
     val skin = preferences.themeSkin
     val glow = preferences.themeGlow
     // Only looked at when something takes its colour from it, so every other theme and accent decodes nothing.
@@ -104,7 +105,9 @@ internal fun NoctoriumTheme(
         CompositionLocalProvider(
             LocalDensity provides Density(density.density, density.fontScale * preferences.textSize.scale * preferences.font.scale),
             LocalDensityLook provides preferences.density,
-            LocalMotion provides preferences.animations,
+            // Android's battery saver stills everything that moves by itself, whatever the setting says.
+            LocalMotion provides (preferences.animations && !saving),
+            LocalBatterySaver provides saving,
             LocalEqualizerAvailable provides equalizerAvailable,
             LocalSkin provides skin,
             LocalWin98 provides Win98Paint.of(preferences.windows98Palette),

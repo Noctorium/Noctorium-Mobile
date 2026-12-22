@@ -7,6 +7,7 @@ import app.noctorium.playback.PlaybackLog
 import app.noctorium.playback.PlaybackState
 import app.noctorium.playback.PlaybackStatus
 import app.noctorium.playback.StreamFormat
+import app.noctorium.playback.positionTickMs
 import app.noctorium.player.NoctoriumPlayer
 import app.noctorium.radio.isRadio
 import kotlinx.coroutines.CancellationException
@@ -75,12 +76,25 @@ class NoctoriumPhoneEngine(
             if (failed is CancellationException) throw failed
             return@withLock
         }
+        tick()
+    }
+
+    @Volatile private var followed = true
+
+    override suspend fun setFollowed(on: Boolean) = playMutex.withLock {
+        followed = on
+        // Back on the screen, the seek bar is right at once rather than at the next report.
+        if (on && ticker?.isActive == true) tick()
+    }
+
+    private fun tick() {
+        ticker?.cancel()
         ticker = scope.launch {
             while (isActive) {
                 val now = player.state()
                 mutableState.update { it.from(now) }
                 if (now.status == NoctoriumPlayer.Status.ENDED || now.status == NoctoriumPlayer.Status.ERROR) break
-                delay(250)
+                delay(positionTickMs(followed, 250, mutableState.value))
             }
         }
     }

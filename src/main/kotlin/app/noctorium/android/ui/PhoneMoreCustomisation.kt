@@ -125,7 +125,7 @@ private fun rememberMotionTime(): State<Long> {
 /** How loud the music is just now, 0 to 1, while [listening]; collecting it is what has the player measure. */
 @Composable
 private fun rememberBeat(listening: Boolean, state: AppState?): State<Float> {
-    if (!listening || state == null) return remember { mutableFloatStateOf(0f) }
+    if (!listening || state == null || !LocalMotion.current) return remember { mutableFloatStateOf(0f) }
     val frame by state.audioAnalysis.collectAsStateWithLifecycle()
     return remember { mutableFloatStateOf(0f) }.also { beat ->
         beat.floatValue = (frame?.rms?.maxOrNull() ?: frame?.bands?.take(4)?.average()?.toFloat() ?: 0f).coerceIn(0f, 1f)

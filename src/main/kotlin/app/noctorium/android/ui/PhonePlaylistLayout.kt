@@ -28,7 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -187,7 +187,7 @@ private fun QueueRows(screen: NowPlaying, columns: List<QueueColumn>, rows: List
     val list = rememberLazyListState(initialFirstVisibleItemIndex = (playing - 1).coerceAtLeast(0))
     LaunchedEffect(playing) { if (playing >= 0) list.animateScrollToItem((playing - 1).coerceAtLeast(0)) }
     // In a room, who added each song: the room's queue is this one, in the same order.
-    val together by screen.state.together.collectAsState()
+    val together by screen.state.together.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize(), state = list) {
         itemsIndexed(rows, key = { index, track -> "$index:${track.queueKey}" }) { index, track ->
             TableRow(index, track, columns, current = index == playing, odd = index % 2 == 1, addedBy = together.addedBy(index)) {

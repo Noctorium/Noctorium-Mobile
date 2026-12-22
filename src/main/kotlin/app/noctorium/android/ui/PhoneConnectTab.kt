@@ -31,7 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -86,8 +86,8 @@ internal fun ConnectScreen(state: AppState) {
     val place = state.musicPlaceNow()
     val here = state.playbackHere()
     val shown = state.playerPlayback()
-    val settings by state.settings.collectAsState()
-    val account by state.account.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
+    val account by state.account.collectAsStateWithLifecycle()
     val picture = LocalConnectPicture.current
     val onWifi = picture?.onWifi ?: rememberOnWifi()
     val unrestricted = picture?.backgroundUnrestricted ?: rememberBackgroundUnrestricted()

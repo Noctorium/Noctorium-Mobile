@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -48,7 +49,9 @@ import app.noctorium.settings.WindowsXpColours
 @Composable
 internal fun Visualiser(state: AppState, style: VisualiserStyle, modifier: Modifier = Modifier) {
     if (style == VisualiserStyle.OFF) return
-    val frame by state.audioAnalysis.collectAsStateWithLifecycle()
+    // The battery saver on, it is not measured either, and stands as it would in silence.
+    val saving = LocalBatterySaver.current
+    val frame by remember(saving) { if (saving) MutableStateFlow(null) else state.audioAnalysis }.collectAsStateWithLifecycle()
     val available = frame?.kind?.takeIf { it != AudioAnalysisKind.NONE } ?: state.audioAnalysisKind
     val shown = style.shownWith(available)
     if (shown == VisualiserStyle.OFF) return

@@ -22,7 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,7 +65,7 @@ internal fun VolumeButton(
     /** One of the Toolbar bar's flat buttons, drawn as the others are, rather than an icon button of its own. */
     flat: Boolean = false,
 ) {
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
     val boost = shownBoost(settings, playback)
     val lit = playback.isMuted || boost != null
@@ -295,7 +295,7 @@ internal fun BoosterLevel(level: Int, available: Boolean, state: AppState) {
  */
 @Composable
 internal fun VolumeBoosterCard(settings: SettingsState, state: AppState) {
-    val playback by state.playback.collectAsState()
+    val playback by state.playback.collectAsStateWithLifecycle()
     val level = settings.preferences.volumeBoostPercent
     val available = boostAvailable(settings, playback)
     SettingsCardShell {

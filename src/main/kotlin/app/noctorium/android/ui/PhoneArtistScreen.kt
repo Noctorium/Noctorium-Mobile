@@ -25,7 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,8 +49,8 @@ import coil.compose.AsyncImage
  */
 @Composable
 internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Boolean, error: String?, state: AppState) {
-    val playback by state.playback.collectAsState()
-    val settings by state.settings.collectAsState()
+    val playback by state.playback.collectAsStateWithLifecycle()
+    val settings by state.settings.collectAsStateWithLifecycle()
     ScreenScaffold {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(state::closePlaylist) { Icon(Glyph.ARROW_BACK.image, "Back") }

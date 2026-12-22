@@ -21,7 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,11 +105,11 @@ internal fun StatsScreen(
     close: () -> Unit,
 ) {
     BackHandler(onBack = close)
-    val history by state.history.collectAsState()
-    val settings by state.settings.collectAsState()
+    val history by state.history.collectAsStateWithLifecycle()
+    val settings by state.settings.collectAsStateWithLifecycle()
     var span by rememberSaveable { mutableStateOf(StatsSpan.MONTH) }
     val stats = remember(history, span) { listeningStats(history, span) }
-    val signedIn = load != null || state.account.collectAsState().value.user != null
+    val signedIn = load != null || state.account.collectAsStateWithLifecycle().value.user != null
     // The account's figures for the span, once they come; null while they load and when there are none to have.
     var remote by remember { mutableStateOf<AccountStats?>(null) }
     var asked by remember { mutableStateOf(false) }

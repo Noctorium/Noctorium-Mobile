@@ -76,7 +76,7 @@ import app.noctorium.settings.ThemeColours
 import app.noctorium.settings.ThemePreset
 import app.noctorium.settings.ThemeSkin
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -193,14 +193,14 @@ fun noctoriumColors(theme: ThemeColours, accent: Color): ColorScheme {
  */
 @Composable
 fun NoctoriumPhone(state: AppState) {
-    val ui by state.ui.collectAsState()
-    val reported by state.playback.collectAsState()
+    val ui by state.ui.collectAsStateWithLifecycle()
+    val reported by state.playback.collectAsStateWithLifecycle()
     // What the player shows: this phone's own playback, or -- while it is the remote control of another device --
     // that device's. The queue kept from the last session puts its song in the player at launch, paused, so the
     // music is where it was left rather than nowhere; play picks it up at the place it stopped.
     val playback = state.playerPlayback()
-    val library by state.library.collectAsState()
-    val settings by state.settings.collectAsState()
+    val library by state.library.collectAsStateWithLifecycle()
+    val settings by state.settings.collectAsStateWithLifecycle()
     // Asked once, the first time something plays on a phone that could stop it when the screen locks: playing
     // here, which music on another device is not.
     KeepPlayingPrompt(state, playing = reported.isPlaying)
@@ -715,7 +715,7 @@ internal fun PlayerBar(
 ) {
     val track = playback.track ?: return
     val haptics = rememberHaptics(state)
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     // The queue the player shows: this phone's, or the driven device's.
     val queue = state.playerQueue()
     // Next is greyed where it would go nowhere: the end of a queue with nothing lined up after it.
@@ -893,7 +893,7 @@ private fun SlimBar(
 private fun SlimControls(playback: PlaybackState, state: AppState) {
     val haptics = rememberHaptics(state)
     val queue = state.playerQueue()
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val hidden = settings.preferences.phone.hiddenPlayerButtons
     val lit = MaterialTheme.colorScheme.primary
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
@@ -947,7 +947,7 @@ private fun ControlsBar(
     hasNext: Boolean,
 ) {
     val haptics = rememberHaptics(state)
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth().padding(horizontal = if (glass) 10.dp else 12.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Artwork(track.artworkUrl, 44.dp, corner = if (glass) 22.dp else 8.dp)

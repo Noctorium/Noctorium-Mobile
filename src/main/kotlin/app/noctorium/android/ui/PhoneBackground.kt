@@ -9,7 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,7 +105,7 @@ internal fun OpenLinksCard() {
 internal fun KeepPlayingPrompt(state: AppState, playing: Boolean) {
     val context = LocalContext.current
     val unrestricted = rememberBackgroundUnrestricted()
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val asked = settings.preferences.phone.askedAboutBackground
     var showing by remember { mutableStateOf(false) }
     LaunchedEffect(playing, unrestricted, asked) {

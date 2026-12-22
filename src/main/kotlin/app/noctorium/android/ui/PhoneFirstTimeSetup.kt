@@ -33,7 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,9 +71,9 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PhoneFirstTimeSetup(state: AppState, signIn: (ProviderType) -> Unit) {
-    val settings = state.settings.collectAsState().value
+    val settings = state.settings.collectAsStateWithLifecycle().value
     val preferences = settings.preferences
-    val ui by state.ui.collectAsState()
+    val ui by state.ui.collectAsStateWithLifecycle()
     val step = preferences.setupStep
     val quick = preferences.setupQuick
     val scheme = MaterialTheme.colorScheme
@@ -217,7 +217,7 @@ private fun LookCodeField(state: AppState) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TastePicker(state: AppState) {
-    val taste = state.settings.collectAsState().value.preferences.taste
+    val taste = state.settings.collectAsStateWithLifecycle().value.preferences.taste
     val scheme = MaterialTheme.colorScheme
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Mood.entries.forEach { mood ->
@@ -266,7 +266,7 @@ private fun BringYourMusic(state: AppState, settings: app.noctorium.settings.Set
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         var link by rememberSaveable { mutableStateOf("") }
-        val opened by state.linkState.collectAsState()
+        val opened by state.linkState.collectAsStateWithLifecycle()
         OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth(), label = { Text("A playlist link: YouTube, Spotify, SoundCloud…") }, singleLine = true)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button({ state.openLink(link, LinkAction.KEEP); link = "" }, enabled = link.isNotBlank() && opened.status != LinkStatus.OPENING) { Text("Bring it in") }

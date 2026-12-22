@@ -21,7 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,14 +92,14 @@ internal val LocalConnectPicture = staticCompositionLocalOf<ConnectPicture?> { n
 @Composable
 internal fun AppState.connectNow(): ConnectState {
     LocalConnectPicture.current?.let { return it.connect }
-    val connect by connect.collectAsState()
+    val connect by connect.collectAsStateWithLifecycle()
     return connect
 }
 
 /** Whether Noctorium Connect is switched on on this phone: the switch at the top of the Connect tab, and in Settings. */
 @Composable
 internal fun AppState.connectSwitchedOn(): Boolean =
-    LocalConnectPicture.current?.switchedOn ?: settings.collectAsState().value.preferences.connect.enabled
+    LocalConnectPicture.current?.switchedOn ?: settings.collectAsStateWithLifecycle().value.preferences.connect.enabled
 
 /** What the Connect switch says Connect does, on or off: the desktop's words, with a phone in them. */
 internal fun connectSwitchLine(on: Boolean): String =
@@ -175,7 +175,7 @@ internal fun ConnectSwitch(on: Boolean, connect: ConnectState, switch: (Boolean)
  */
 @Composable
 internal fun AppState.musicPlaceNow(): MusicPlace {
-    val place = LocalConnectPicture.current?.place ?: musicPlace.collectAsState().value
+    val place = LocalConnectPicture.current?.place ?: musicPlace.collectAsStateWithLifecycle().value
     return place.withKeptSong(playbackHere())
 }
 
@@ -190,20 +190,20 @@ internal fun MusicPlace.withKeptSong(here: PlaybackState): MusicPlace =
 @Composable
 internal fun AppState.playerPlayback(): PlaybackState {
     val picture = LocalConnectPicture.current
-    val reported = picture?.shown ?: shownPlayback.collectAsState().value
+    val reported = picture?.shown ?: shownPlayback.collectAsStateWithLifecycle().value
     return shownPlayback(reported, playerQueue())
 }
 
 /** The queue the player shows: this phone's, or the driven device's as far as it has said. */
 @Composable
-internal fun AppState.playerQueue(): QueueState = LocalConnectPicture.current?.shownQueue ?: shownQueue.collectAsState().value
+internal fun AppState.playerQueue(): QueueState = LocalConnectPicture.current?.shownQueue ?: shownQueue.collectAsStateWithLifecycle().value
 
 /** This phone's own playback, the kept queue's song included, whatever the player is showing. */
 @Composable
 internal fun AppState.playbackHere(): PlaybackState {
     LocalConnectPicture.current?.let { return it.here }
-    val reported by playback.collectAsState()
-    val queue by this.queue.state.collectAsState()
+    val reported by playback.collectAsStateWithLifecycle()
+    val queue by this.queue.state.collectAsStateWithLifecycle()
     return shownPlayback(reported, queue)
 }
 

@@ -21,7 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +70,7 @@ internal fun QueueScreen(
 ) {
     val queue = state.playerQueue()
     val remote = state.connectNow().target
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     var naming by remember { mutableStateOf(false) }
     // What saving the queue came to, in the library's own words; gone again once the queue changes.
     var saved by remember(queue.tracks) { mutableStateOf<String?>(null) }
@@ -143,7 +143,7 @@ internal fun QueueScreen(
 @Composable
 private fun QueueMenu(queue: QueueState, state: AppState, saveAs: () -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val stopAfter by state.stopAfterCurrent.collectAsState()
+    val stopAfter by state.stopAfterCurrent.collectAsStateWithLifecycle()
     Box {
         IconButton({ open = true }) { Icon(Glyph.MORE_VERT.image, "Queue actions") }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

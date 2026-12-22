@@ -7,6 +7,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +32,7 @@ import coil.compose.AsyncImage
 internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
     // A service from before usernames has no people either.
     val mine = user.username ?: return
-    val people by state.people.collectAsState()
+    val people by state.people.collectAsStateWithLifecycle()
     var username by remember(mine) { mutableStateOf(mine) }
     LaunchedEffect(mine) { state.showPeople(PeopleList.FRIENDS) }
     SettingsCardShell {
@@ -93,7 +94,7 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
 /** Search's Users: the people found as the name is typed, and the one opened, with what they are listening to. */
 @Composable
 internal fun UsersResults(state: AppState) {
-    val people by state.people.collectAsState()
+    val people by state.people.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         people.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp)) }
         people.opened?.let {

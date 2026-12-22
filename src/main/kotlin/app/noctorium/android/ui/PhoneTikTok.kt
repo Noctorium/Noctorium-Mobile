@@ -11,7 +11,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,8 +29,8 @@ import app.noctorium.core.AppState
  */
 @Composable
 internal fun TikTokCard(state: AppState) {
-    val ui by state.ui.collectAsState()
-    val finding by state.tikTok.collectAsState()
+    val ui by state.ui.collectAsStateWithLifecycle()
+    val finding by state.tikTok.collectAsStateWithLifecycle()
     Column(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),

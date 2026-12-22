@@ -20,7 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,7 +51,7 @@ import java.util.Locale
 /** What the history card says, with the switch that stops it and the way to clear it, asked first. */
 @Composable
 internal fun HistoryCard(settings: SettingsState, state: AppState) {
-    val history by state.history.collectAsState()
+    val history by state.history.collectAsStateWithLifecycle()
     var confirmClear by remember { mutableStateOf(false) }
     SettingsCardShell {
         SettingAnchor(SettingIds.HISTORY) {
@@ -110,7 +110,7 @@ internal class HistoryView(val total: Int, val shown: Int, val days: List<Histor
 /** The history, filtered and gathered by day once for each change rather than at every turn of the list. */
 @Composable
 internal fun rememberHistoryDays(state: AppState, filter: String): HistoryView {
-    val history by state.history.collectAsState()
+    val history by state.history.collectAsStateWithLifecycle()
     return remember(history, filter) {
         val shown = if (filter.isBlank()) history else history.filter { it.matches(filter) }
         HistoryView(history.size, shown.size, historyByDay(shown))

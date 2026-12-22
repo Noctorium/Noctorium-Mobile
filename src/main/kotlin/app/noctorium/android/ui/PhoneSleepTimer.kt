@@ -21,7 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,8 +47,8 @@ import app.noctorium.playback.sleepTimerLabel
  */
 @Composable
 internal fun SleepTimerButton(state: AppState, haptics: Haptics) {
-    val timer by state.sleepTimer.collectAsState()
-    val remaining by state.sleepTimerRemainingMs.collectAsState()
+    val timer by state.sleepTimer.collectAsStateWithLifecycle()
+    val remaining by state.sleepTimerRemainingMs.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
     val label = sleepTimerLabel(timer, remaining)
 
@@ -73,7 +73,7 @@ private fun SleepTimerDialog(
     remaining: Long?,
     dismiss: () -> Unit,
 ) {
-    val lastMinutes = state.settings.collectAsState().value.preferences.sleepTimerMinutes
+    val lastMinutes = state.settings.collectAsStateWithLifecycle().value.preferences.sleepTimerMinutes
     var custom by remember { mutableStateOf("") }
     val customMinutes = custom.toIntOrNull()?.takeIf { it in 1..720 }
 

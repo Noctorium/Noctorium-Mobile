@@ -44,6 +44,7 @@ import app.noctorium.playback.PlaybackStatus
 import app.noctorium.playback.SongLevels
 import app.noctorium.playback.Visualiser
 import app.noctorium.playback.VolumeBoost
+import app.noctorium.playback.positionTickMs
 import app.noctorium.settings.EqualizerSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -326,6 +327,14 @@ class Media3PlaybackEngine(
 
     override suspend fun setSameLoudness(on: Boolean) {
         sameLoudness = on
+    }
+
+    private var followed = true
+
+    override suspend fun setFollowed(on: Boolean) = withContext(Dispatchers.Main) {
+        followed = on
+        // Back on the screen, the seek bar is right at once rather than at the next report.
+        if (on && ticker?.isActive == true) startTicking()
     }
 
     init {
@@ -1281,7 +1290,7 @@ class Media3PlaybackEngine(
                 // not yet playing, and ended before a single second had elapsed.
                 val moving = player.isPlaying || player.playbackState == Player.STATE_BUFFERING
                 if (!moving) break
-                delay(500)
+                delay(positionTickMs(followed, 500, mutableState.value))
             }
         }
     }

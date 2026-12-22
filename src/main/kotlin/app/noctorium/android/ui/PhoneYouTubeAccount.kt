@@ -22,7 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -152,7 +152,7 @@ internal fun PhoneYouTubeExtras(settings: SettingsState, likes: LikeState, state
 /** Follow the playing song's artist on YouTube Music. Shown once the artist is known, for YouTube songs only. */
 @Composable
 internal fun PhoneFollowArtistChip(track: Track, state: AppState, modifier: Modifier = Modifier) {
-    val artist by state.artistFollow.collectAsState()
+    val artist by state.artistFollow.collectAsStateWithLifecycle()
     if (track.provider != ProviderType.YOUTUBE_MUSIC && track.provider != ProviderType.YOUTUBE_VIDEO) return
     val known = artist ?: return
     val following = known.following == true

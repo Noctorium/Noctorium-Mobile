@@ -163,8 +163,28 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
             state.setPlaybackSpeed(speed)
             state.updatePhone { copy(playbackSpeed = 1f) }
         }
+        followTheScreen()
         keepAlive()
         NowPlayingWidgets.follow(this, state)
+    }
+
+    /**
+     * Tells the state whether any of Noctorium's screens is showing, so that what only the eye needs can rest: see
+     * AppState.setOnScreen. Counted, since moving from one to another starts the second before it stops the first; and
+     * none to begin with, for a process Android or the watchdog started for the music.
+     */
+    private fun followTheScreen() {
+        state.setOnScreen(false)
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            private var showing = 0
+            override fun onActivityStarted(activity: android.app.Activity) = state.setOnScreen(++showing > 0)
+            override fun onActivityStopped(activity: android.app.Activity) = state.setOnScreen(--showing > 0)
+            override fun onActivityCreated(activity: android.app.Activity, saved: android.os.Bundle?) = Unit
+            override fun onActivityResumed(activity: android.app.Activity) = Unit
+            override fun onActivityPaused(activity: android.app.Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, out: android.os.Bundle) = Unit
+            override fun onActivityDestroyed(activity: android.app.Activity) = Unit
+        })
     }
 
     /**

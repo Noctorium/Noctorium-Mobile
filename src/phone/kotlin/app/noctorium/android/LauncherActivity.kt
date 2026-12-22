@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -46,8 +46,8 @@ class LauncherActivity : ComponentActivity() {
         val state = (application as NoctoriumApplication).state
         val music = AppStatePlayerMusic(state)
         setContent {
-            val settings by state.settings.collectAsState()
-            val equalizer by (application as NoctoriumApplication).player.equalizerAvailable.collectAsState()
+            val settings by state.settings.collectAsStateWithLifecycle()
+            val equalizer by (application as NoctoriumApplication).player.equalizerAvailable.collectAsStateWithLifecycle()
             NoctoriumTheme(settings.preferences, equalizer, artworkUrl = state.playerPlayback().track?.artworkUrl) {
                 PlayerHome(
                     music,

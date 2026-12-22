@@ -54,7 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -155,8 +155,8 @@ internal fun ScreenScaffold(content: @Composable () -> Unit) {
 
 @Composable
 internal fun HomeScreen(state: AppState) {
-    val ui by state.ui.collectAsState()
-    val settings by state.settings.collectAsState()
+    val ui by state.ui.collectAsStateWithLifecycle()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val preferences = settings.preferences
     val hidden = preferences.hiddenHomeParts
     // Whatever the listener put away is taken out here, before anything below decides what to show, so an
@@ -215,7 +215,7 @@ internal fun HomeScreen(state: AppState) {
         } else {
             // Your name, small enough that the subtitle fits under it without the bar turning chunky; signed
             // out, the greeting stands in for it.
-            val user = state.account.collectAsState().value.user
+            val user = state.account.collectAsStateWithLifecycle().value.user
             ScreenTitle(
                 user?.displayName ?: greeting(),
                 subtitle = "What is on, and what you were listening to",
@@ -260,7 +260,7 @@ internal fun HomeScreen(state: AppState) {
             }
             // A radio for each mood, sideways like the filters, and the radio starting or playing named under them.
             item(key = "home:moods") {
-                val radio by state.radio.collectAsState()
+                val radio by state.radio.collectAsStateWithLifecycle()
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -504,8 +504,8 @@ internal sealed interface PlaylistChoice {
 /** The accounts a playlist can actually be made on, in the order the rest of the application names them. */
 @Composable
 private fun playlistServices(state: AppState): List<ProviderType> {
-    val settings by state.settings.collectAsState()
-    val likes by state.likes.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
+    val likes by state.likes.collectAsStateWithLifecycle()
     return buildList {
         if (settings.preferences.youtubeCookies.cookieFile.isNotBlank()) add(ProviderType.YOUTUBE_MUSIC)
         // The session, not the cookie file: SoundCloud's playlists are written with the token, and a
@@ -693,8 +693,8 @@ private val PULL_TO_SEARCH = 64.dp
  */
 @Composable
 private fun HomeSearchBar(state: AppState, close: () -> Unit) {
-    val ui by state.ui.collectAsState()
-    val playback by state.playback.collectAsState()
+    val ui by state.ui.collectAsStateWithLifecycle()
+    val playback by state.playback.collectAsStateWithLifecycle()
     var text by remember { mutableStateOf("") }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -831,9 +831,9 @@ private fun greeting(): String = when (java.time.LocalTime.now().hour) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SearchScreen(state: AppState) {
-    val ui by state.ui.collectAsState()
-    val playback by state.playback.collectAsState()
-    val settings by state.settings.collectAsState()
+    val ui by state.ui.collectAsStateWithLifecycle()
+    val playback by state.playback.collectAsStateWithLifecycle()
+    val settings by state.settings.collectAsStateWithLifecycle()
 
     ScreenScaffold {
         // Music or Radio, small, beside the heading and above the box: what the page searches, with the box
@@ -973,12 +973,12 @@ internal fun SearchScreen(state: AppState) {
 
 @Composable
 internal fun LibraryScreen(state: AppState) {
-    val unordered by state.library.collectAsState()
-    val preferences = state.settings.collectAsState().value.preferences
+    val unordered by state.library.collectAsStateWithLifecycle()
+    val preferences = state.settings.collectAsStateWithLifecycle().value.preferences
     val pinned = preferences.pinnedPlaylists
     // Pinned first, then the latest played: see LibraryState.ordered.
     val library = remember(unordered, pinned, preferences.playlistPlayedAt) { unordered.ordered(preferences) }
-    val downloads by state.downloadState.collectAsState()
+    val downloads by state.downloadState.collectAsStateWithLifecycle()
 
     // Opening the library is what asks for it; the state itself decides whether that means a fetch.
     androidx.compose.runtime.LaunchedEffect(Unit) { state.refreshLibrary() }
@@ -1024,7 +1024,7 @@ private fun LibraryList(
         }
     }
     if (naming) {
-        val sync by state.playlistSyncState.collectAsState()
+        val sync by state.playlistSyncState.collectAsStateWithLifecycle()
         NewPlaylistDialog(
             services = services,
             dismiss = { naming = false },
@@ -1192,8 +1192,8 @@ private fun PlaylistRow(
 /** One playlist, opened. Loads in two passes the way the desktop does, so it appears before it is complete. */
 @Composable
 private fun PlaylistScreen(playlist: Playlist, loading: Boolean, error: String?, notice: String?, noticeIsProblem: Boolean, state: AppState) {
-    val playback by state.playback.collectAsState()
-    val downloads by state.downloadState.collectAsState()
+    val playback by state.playback.collectAsStateWithLifecycle()
+    val downloads by state.downloadState.collectAsStateWithLifecycle()
 
     ScreenScaffold {
         val subtitle = playlistLine(playlist)
@@ -1376,9 +1376,9 @@ internal fun TrackMenuButton(
 ) {
     var open by remember { mutableStateOf(false) }
     var editOpen by remember { mutableStateOf(false) }
-    val likes by state.likes.collectAsState()
-    val downloads by state.downloadState.collectAsState()
-    val ui by state.ui.collectAsState()
+    val likes by state.likes.collectAsStateWithLifecycle()
+    val downloads by state.downloadState.collectAsStateWithLifecycle()
+    val ui by state.ui.collectAsStateWithLifecycle()
     val onDisk = state.downloadableTrack(track)
     val job = downloads.jobFor(onDisk)
     val kept = downloads.isDownloaded(onDisk)
@@ -1400,7 +1400,7 @@ internal fun TrackMenuButton(
 
     // The sheet is the default; the old drop-down for anyone who asked for it back, and under the Windows themes,
     // whose menus were drop-downs.
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val sheet = settings.preferences.phone.trackMenuStyle == app.noctorium.settings.TrackMenuStyle.SHEET &&
         LocalSkin.current == ThemeSkin.STANDARD
     val canAddToPlaylist = playlistAccountFor(track) != null
@@ -1425,7 +1425,7 @@ internal fun TrackMenuButton(
                     onClick = { state.startRadio(track); open = false },
                 )
                 // In a radio, a thumbs down: skipped, and kept out of it.
-                if (state.radio.collectAsState().value.name != null && state.queue.state.value.tracks.any { it.queueKey == track.queueKey }) {
+                if (state.radio.collectAsStateWithLifecycle().value.name != null && state.queue.state.value.tracks.any { it.queueKey == track.queueKey }) {
                     DropdownMenuItem(
                         text = { Text("Not for this radio") },
                         leadingIcon = { Icon(Glyph.REMOVE_CIRCLE_OUTLINE.image, null) },
@@ -1568,7 +1568,7 @@ private fun TrackMenuSheet(
     addToPlaylist: (() -> Unit)?,
     items: @Composable () -> Unit,
 ) {
-    val likes by state.likes.collectAsState()
+    val likes by state.likes.collectAsStateWithLifecycle()
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = close,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -1636,13 +1636,13 @@ private fun SheetTile(glyph: Glyph, label: String, modifier: Modifier = Modifier
  */
 @Composable
 internal fun AddToPlaylistDialog(track: Track, state: AppState, dismiss: () -> Unit) {
-    val library by state.library.collectAsState()
+    val library by state.library.collectAsStateWithLifecycle()
     var naming by remember { mutableStateOf(false) }
 
     androidx.compose.runtime.LaunchedEffect(Unit) { state.refreshLibrary() }
 
     if (naming) {
-        val sync by state.playlistSyncState.collectAsState()
+        val sync by state.playlistSyncState.collectAsStateWithLifecycle()
         NewPlaylistDialog(
             // A playlist made to hold this track is made where the track can go into it: SoundCloud's
             // playlists take SoundCloud tracks and nothing else, and the same is true of YouTube Music's.

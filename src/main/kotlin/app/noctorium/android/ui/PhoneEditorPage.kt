@@ -49,7 +49,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -209,7 +209,7 @@ private class EditorSession<T>(val read: () -> T, val write: ((T) -> T) -> Unit,
 
 @Composable
 private fun BarEditor(state: AppState, back: () -> Unit) {
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val bar = settings.preferences.customPlayerBar.normalised()
     val session = remember { EditorSession({ state.settings.value.preferences.customPlayerBar.normalised() }, { change -> state.editPlayerBar { change(this) } }) { it.copy(on = true) } }
     var picked by remember { mutableStateOf<Int?>(null) }
@@ -273,7 +273,7 @@ private fun BarEditor(state: AppState, back: () -> Unit) {
 
 @Composable
 private fun NowPlayingEditor(state: AppState, back: () -> Unit) {
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val layout = settings.preferences.customNowPlaying.normalised()
     val session = remember { EditorSession({ state.settings.value.preferences.customNowPlaying.normalised() }, { change -> state.editNowPlaying { change(this) } }) { it.copy(on = true) } }
     var picked by remember { mutableStateOf<Int?>(null) }
@@ -439,7 +439,7 @@ private fun NowPlayingPreview(state: AppState, settings: SettingsState, layout: 
     val scale = ((height - taken) / height).coerceIn(.25f, .42f)
     val playback = previewPlayback(state)
     val track = playback.track ?: SAMPLE
-    val lyrics by state.lyrics.collectAsState()
+    val lyrics by state.lyrics.collectAsStateWithLifecycle()
     val haptics = rememberHaptics(state)
     val screen = NowPlaying(
         state = state, track = track, playback = playback, queue = state.playerQueue(), settings = settings, lyrics = lyrics,

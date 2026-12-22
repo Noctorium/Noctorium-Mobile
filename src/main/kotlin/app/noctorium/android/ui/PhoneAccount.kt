@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,7 +36,7 @@ import java.io.ByteArrayOutputStream
 /** The listener's picture in a circle, on Home's title: the account's, or their initial, or an empty head when signed out. */
 @Composable
 internal fun AccountPicture(state: AppState, size: Dp, open: () -> Unit) {
-    val user = state.account.collectAsState().value.user
+    val user = state.account.collectAsStateWithLifecycle().value.user
     val circle = Modifier.size(size).clip(CircleShape).clickable(onClickLabel = "Account", onClick = open)
     when {
         user?.avatarUrl != null -> AsyncImage(user.avatarUrl, "Account", circle, contentScale = ContentScale.Crop)
@@ -51,7 +52,7 @@ internal fun AccountPicture(state: AppState, size: Dp, open: () -> Unit) {
 /** The Noctorium account as a screen of its own, opened from the picture on Home. */
 @Composable
 internal fun AccountScreen(state: AppState) {
-    val account by state.account.collectAsState()
+    val account by state.account.collectAsStateWithLifecycle()
     ScreenScaffold {
         ScreenTitle("Account", close = { state.navigate(Destination.HOME) })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {

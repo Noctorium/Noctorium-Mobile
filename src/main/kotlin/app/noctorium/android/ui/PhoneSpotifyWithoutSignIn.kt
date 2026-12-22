@@ -23,7 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +70,7 @@ import java.io.FileNotFoundException
 @Composable
 internal fun SpotifyPublicPlaylistsCard(settings: SettingsState, state: AppState) {
     val spotify = settings.spotify
-    val library by state.library.collectAsState()
+    val library by state.library.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     var link by remember { mutableStateOf("") }
     // How many were followed when Add was pressed, until the answer comes: more than that, and the box is done with.

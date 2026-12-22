@@ -43,7 +43,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.noctorium.settings.LyricsAlignment
 import app.noctorium.settings.LyricsLook
 import androidx.compose.ui.unit.Dp
@@ -226,7 +226,7 @@ private fun LyricsElsewhere(result: app.noctorium.lyrics.LyricsResult, state: Ap
 private fun FollowingLyrics(result: app.noctorium.lyrics.LyricsResult, positionMs: Long, state: AppState) {
     val listState = rememberLazyListState()
     val density = LocalDensity.current
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val look = settings.preferences.lyrics
 
     // The last line whose moment has come. Plain lyrics carry no moments, so nothing is lit and the whole

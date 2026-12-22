@@ -1,7 +1,7 @@
 package app.noctorium.android.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -22,7 +22,7 @@ internal fun interface Haptics {
  */
 @Composable
 internal fun rememberHaptics(state: AppState): Haptics {
-    val settings by state.settings.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
     val enabled = settings.preferences.phone.haptics
     val feedback = LocalHapticFeedback.current
     return remember(enabled, feedback) {

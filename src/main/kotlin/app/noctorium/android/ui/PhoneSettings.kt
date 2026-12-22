@@ -36,7 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -139,13 +139,13 @@ private fun SettingsHome(
     search: (String) -> Unit,
     open: (SettingsPage, String?) -> Unit,
 ) {
-    val settings by state.settings.collectAsState()
-    val likes by state.likes.collectAsState()
-    val account by state.account.collectAsState()
-    val connect by state.connect.collectAsState()
-    val updates by state.updates.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
+    val likes by state.likes.collectAsStateWithLifecycle()
+    val account by state.account.collectAsStateWithLifecycle()
+    val connect by state.connect.collectAsStateWithLifecycle()
+    val updates by state.updates.collectAsStateWithLifecycle()
     // For the playlists made from Spotify's data download, which Spotify's tile counts.
-    val library by state.library.collectAsState()
+    val library by state.library.collectAsStateWithLifecycle()
     val preferences = settings.preferences
     val found = remember(query) { searchPhoneSettings(query) }
     val tabSetting = LocalTabSetting.current
@@ -197,7 +197,7 @@ private fun SettingsHome(
             }
         }
         item {
-            val sync by state.playlistSyncState.collectAsState()
+            val sync by state.playlistSyncState.collectAsStateWithLifecycle()
             SettingsTile(SettingsPage.NOCTORIUM_PLAYLISTS.glyph.image, "Noctorium playlists", noctoriumPlaylistsSubtitle(sync)) {
                 open(SettingsPage.NOCTORIUM_PLAYLISTS, null)
             }
@@ -459,8 +459,8 @@ internal fun SettingsPageScreen(
     highlight: String? = null,
     back: () -> Unit,
 ) {
-    val settings by state.settings.collectAsState()
-    val likes by state.likes.collectAsState()
+    val settings by state.settings.collectAsStateWithLifecycle()
+    val likes by state.likes.collectAsStateWithLifecycle()
     val cards = pageCards(page, settings, likes, state, signIn)
     // The profile page has the history under its cards, as many lines as there are songs in it, so they are items
     // of this list rather than one card that would lay out every one of them at once.
@@ -717,7 +717,7 @@ private fun serviceSummary(
 
 @Composable
 internal fun NoctoriumAccountCard(state: AppState) {
-    val account by state.account.collectAsState()
+    val account by state.account.collectAsStateWithLifecycle()
     SettingsCardShell(anchor = SettingIds.ACCOUNT) {
         CardHeading(Glyph.INSIGHTS.image, "Noctorium account")
         Spacer(Modifier.height(6.dp))
