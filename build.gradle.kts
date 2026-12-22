@@ -202,6 +202,8 @@ kotlin {
         // AGP refuses the build outright when Java and Kotlin disagree rather than letting the mismatch
         // surface later as a class-version error on a device.
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // For NewPipe's few classes in Kotlin; see the compile classpath below.
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
     }
 }
 
@@ -305,6 +307,12 @@ if (providers.gradleProperty("live").isPresent) {
         systemProperty("noctorium.live", "true")
         outputs.upToDateWhen { false }
     }
+}
+
+// NewPipe is built with a newer Kotlin than this app from 0.27.2. The app runs with that Kotlin's library, which
+// still has everything an older one had, and is compiled against its own, the newest its compiler can read.
+configurations.configureEach {
+    if (name.endsWith("CompileClasspath")) resolutionStrategy.force("org.jetbrains.kotlin:kotlin-stdlib:2.1.21")
 }
 
 if (screenshots) {

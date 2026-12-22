@@ -141,6 +141,8 @@ class MainActivity : ComponentActivity() {
         BackgroundPlay.visible = true
         KeepAlive.start(applicationContext, KeepAliveStart.APP)
         BackgroundPlay.ensure(applicationContext, ForegroundCheck.APP)
+        // Android keeps Noctorium alive for days, so opening it is when a newer one is looked for.
+        (application as NoctoriumApplication).state.checkForUpdatesIfDue()
     }
 
     /** Off the screen: from here, a loss of the music's foreground is noted, to be explained when Noctorium is back. */

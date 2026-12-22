@@ -992,8 +992,8 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
     ),
     // About
     PhoneSetting(
-        SettingIds.CHECK_UPDATES, "Look for updates when Noctorium starts", SettingsPage.UPDATES, "updates",
-        "One request to GitHub; nothing downloads without asking.",
+        SettingIds.CHECK_UPDATES, "Look for updates automatically", SettingsPage.UPDATES, "updates",
+        "When you open Noctorium, and every six hours. Nothing downloads without asking.",
         listOf("update", "new version", "upgrade", "github", "release"),
         stores = listOf("updates.checkOnLaunch", "updates.dismissedVersion"),
     ),

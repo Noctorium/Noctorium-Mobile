@@ -93,9 +93,9 @@ internal fun UpdateCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.CHECK_UPDATES) { Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Look for updates when Noctorium starts", fontSize = 13.sp)
+                Text("Look for updates automatically", fontSize = 13.sp)
                 Text(
-                    "One request to GitHub. Nothing downloads without asking.",
+                    "When you open Noctorium, and every six hours. Nothing downloads without asking.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                 )
