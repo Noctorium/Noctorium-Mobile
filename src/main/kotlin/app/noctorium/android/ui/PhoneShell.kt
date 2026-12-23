@@ -298,6 +298,7 @@ fun NoctoriumPhone(state: AppState) {
                     }
                     Destination.QUEUE -> QueueScreen(state)
                     Destination.CONNECT -> ConnectScreen(state)
+                    Destination.TOGETHER -> TogetherScreen(state)
                     Destination.ACCOUNT -> AccountScreen(state)
                     // Now playing is a sheet here rather than a destination, so anything that asks for it lands on
                     // Home with the sheet open instead of on an empty screen.
@@ -576,7 +577,7 @@ private fun Destination.tabIcon(): Glyph = when (this) {
     Destination.LIBRARY -> Glyph.LIBRARY_MUSIC
     Destination.DOWNLOADS -> Glyph.DOWNLOAD_FOR_OFFLINE
     Destination.QUEUE -> Glyph.QUEUE_MUSIC
-    Destination.CONNECT -> Glyph.DEVICES
+    Destination.CONNECT, Destination.TOGETHER -> Glyph.DEVICES
     Destination.SETTINGS -> Glyph.SETTINGS
     Destination.ACCOUNT -> Glyph.ACCOUNT_CIRCLE
 }

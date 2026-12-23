@@ -198,6 +198,11 @@ internal fun HomeScreen(state: AppState) {
                         onClick = { menu = false; state.navigate(Destination.ACCOUNT) },
                     )
                     DropdownMenuItem(
+                        text = { Text("Listen together") },
+                        leadingIcon = { Icon(Glyph.DEVICES.image, null) },
+                        onClick = { menu = false; state.navigate(Destination.TOGETHER) },
+                    )
+                    DropdownMenuItem(
                         text = { Text("Stats") },
                         leadingIcon = { Icon(Glyph.INSIGHTS.image, null) },
                         onClick = { menu = false; statsOpen = true },

@@ -220,6 +220,7 @@ internal object SettingIds {
     const val CONNECT_NAME = "connect-name"
     const val CONNECT_ENABLED = "connect-enabled"
     const val CONNECT_TAB = "connect-tab"
+    const val TOGETHER = "together"
     const val CONNECT_ADDRESS = "connect-address"
     const val EXPORT_FOLDER = "export-folder"
     const val CHECK_UPDATES = "check-updates"
@@ -958,6 +959,12 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
             "transfer", "hand over", "controlled from", "playing on",
         ),
         tab = Destination.CONNECT,
+    ),
+    PhoneSetting(
+        SettingIds.TOGETHER, "Listen together", SettingsPage.CONNECT, "connect",
+        "A room where you and your friends hear the same song at the same moment.",
+        listOf("room", "party", "friends", "jam", "group session", "room code"),
+        tab = Destination.TOGETHER,
     ),
     PhoneSetting(
         SettingIds.CONNECT_ADDRESS, "Add a device by its address", SettingsPage.CONNECT, "connect",

@@ -134,6 +134,7 @@ internal fun tabName(destination: Destination): String = when (destination) {
     Destination.DOWNLOADS -> "Downloads"
     Destination.QUEUE -> "Queue"
     Destination.CONNECT -> "Connect"
+    Destination.TOGETHER -> "Listen together"
     Destination.SETTINGS -> "Settings"
     Destination.ACCOUNT -> "Account"
 }

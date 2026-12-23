@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -39,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.noctorium.core.AppState
+import app.noctorium.core.Destination
 import app.noctorium.together.TogetherState
 import coil.compose.AsyncImage
 import com.google.zxing.BarcodeFormat
@@ -46,8 +49,17 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
+/** Listen Together's own page, from the picture's menu on Home. */
+@Composable
+internal fun TogetherScreen(state: AppState) {
+    ScreenScaffold {
+        ScreenTitle("Listen together", "The same song at the same moment as your friends", close = { state.navigate(Destination.HOME) })
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) { TogetherCard(state) }
+    }
+}
+
 /**
- * Listen Together on the Connect tab: making or joining a room with other people, and, in one, its code to send
+ * Listen Together, on its page and the Connect tab: making or joining a room with other people, and, in one, its code to send
  * them, who is there, and whose the controls are. What plays is the player's own to show.
  */
 @Composable
@@ -56,12 +68,13 @@ internal fun TogetherCard(state: AppState) {
     val signedIn = state.account.collectAsStateWithLifecycle().value.signedIn
     SettingsCardShell {
         CardHeading(Glyph.DEVICES.image, "Listen together")
-        Line(if (signedIn || together.inRoom) together.says else "Rooms are for people with a Noctorium account. Sign in under Settings to make or join one.")
+        Line(if (signedIn || together.inRoom) together.says else "Rooms are for people with a Noctorium account.")
         together.message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
         Spacer(Modifier.height(8.dp))
         when {
             together.inRoom -> InTheRoom(together, state)
             signedIn -> MakeOrJoin(together.busy, state)
+            else -> SkinnedButton({ state.navigate(Destination.ACCOUNT) }) { Text("Sign in") }
         }
     }
 }
