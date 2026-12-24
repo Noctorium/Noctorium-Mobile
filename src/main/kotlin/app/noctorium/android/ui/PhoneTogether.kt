@@ -129,7 +129,7 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text("Party", fontSize = 13.sp)
-                Text("Guests add songs from their phone's browser, no app or account", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Friends with a Noctorium account add songs from their phone's browser, no app needed", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(12.dp))
             Switch(party, onCheckedChange = null)
