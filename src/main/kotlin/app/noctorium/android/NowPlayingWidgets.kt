@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -118,11 +119,11 @@ object NowPlayingWidgets {
             setInt(R.id.widget_background, "setColorFilter", colours.panel.toInt())
             setTextViewText(R.id.widget_title, track?.title ?: "Noctorium")
             setTextColor(R.id.widget_title, colours.text.toInt())
-            setTextViewText(R.id.widget_artist, track?.artistLine ?: "Nothing playing")
+            setTextViewText(R.id.widget_artist, track?.artistLine ?: t("Nothing playing"))
             setTextColor(R.id.widget_artist, colours.subtext.toInt())
             setImageViewResource(R.id.widget_play, if (playback.status == PlaybackStatus.PLAYING) R.drawable.ic_widget_pause else R.drawable.ic_widget_play)
             setInt(R.id.widget_play, "setColorFilter", colours.accent.toInt())
-            setContentDescription(R.id.widget_play, if (playback.status == PlaybackStatus.PLAYING) "Pause" else "Play")
+            setContentDescription(R.id.widget_play, if (playback.status == PlaybackStatus.PLAYING) t("Pause") else t("Play"))
             setOnClickPendingIntent(R.id.widget_play, button(context, kind, NowPlayingWidget.ACTION_TOGGLE))
             setOnClickPendingIntent(R.id.widget_body, openPending(context))
             if (coverPx > 0) {

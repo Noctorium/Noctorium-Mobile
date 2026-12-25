@@ -28,6 +28,25 @@ class ExitReasonsTest {
     private fun exit(reason: Int, importance: Int = playing, atMs: Long = now - 60_000, note: String? = null) = Exit(reason, importance, atMs, note)
 
     @Test
+    fun `only a crash or a freeze just now is told of, and once`() {
+        val log = app.noctorium.diagnostics.CrashLog
+        val today = System.currentTimeMillis()
+        val folder = java.nio.file.Files.createTempDirectory("noctorium-crashes")
+        val handler = Thread.getDefaultUncaughtExceptionHandler()
+        log.install("Noctorium", "Android", folder = folder)
+        // The newest end counts, and not one of yesterday's or one that was no fault.
+        tellOfACrashOutsideTheCode(listOf(exit(ApplicationExitInfo.REASON_LOW_MEMORY, atMs = today - 1_000), exit(ApplicationExitInfo.REASON_ANR, atMs = today - 60_000)), today)
+        tellOfACrashOutsideTheCode(listOf(exit(ApplicationExitInfo.REASON_ANR, atMs = today - 25 * 60 * 60 * 1_000L)), today)
+        assertEquals(0, log.all().size)
+        repeat(2) { tellOfACrashOutsideTheCode(listOf(exit(ApplicationExitInfo.REASON_ANR, atMs = today - 60_000)), today) }
+        assertEquals(1, log.all().size)
+        assertEquals(true, "It stopped answering" in log.all().single().text)
+        log.clear()
+        Thread.setDefaultUncaughtExceptionHandler(handler)
+        folder.toFile().deleteRecursively()
+    }
+
+    @Test
     fun `the phone running short of memory, a kill, and Android's own closing count, while it was at work in the background`() {
         for (reason in listOf(
             ApplicationExitInfo.REASON_LOW_MEMORY,

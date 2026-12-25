@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -72,6 +73,6 @@ class AndroidUpdateInstaller(private val context: Context) : UpdateInstaller {
         context.startActivity(intent)
         null
     }.getOrElse { error ->
-        "Could not open the installer: ${error.message}. The download is in the app's files."
+        t("Could not open the installer: {0}. The download is in the app's files.", error.message)
     }
 }

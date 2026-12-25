@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import app.noctorium.settings.LyricsSpacing
 import app.noctorium.settings.LyricsHighlight
 import androidx.compose.ui.graphics.Shadow
@@ -96,7 +97,7 @@ internal fun LyricsPane(lyrics: LyricsUiState, positionMs: Long, track: Track, s
                 result != null && result.lines.isNotEmpty() -> FollowingLyrics(result, positionMs, state)
                 result?.sourceUrl != null -> LyricsElsewhere(result, state)
                 selected != null -> LyricsNote(nothingFrom(selected))
-                else -> LyricsNote(lyrics.errorMessage ?: "No lyrics found for this one.")
+                else -> LyricsNote(lyrics.errorMessage ?: t("No lyrics found for this one."))
             }
         }
     }
@@ -125,7 +126,7 @@ private fun LyricsSources(lyrics: LyricsUiState, refresh: () -> Unit, choose: (L
                     onClick = { choose(outcome.provider) },
                     label = {
                         Text(
-                            outcome.provider.displayName + if (outcome.result?.synced == true) " · Synced" else "",
+                            outcome.provider.displayName + if (outcome.result?.synced == true) t(" · Synced") else "",
                             fontSize = 11.sp,
                             color = if (empty) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f) else Color.Unspecified,
                         )
@@ -135,7 +136,7 @@ private fun LyricsSources(lyrics: LyricsUiState, refresh: () -> Unit, choose: (L
             }
         }
         IconButton(refresh, Modifier.size(36.dp)) {
-            Icon(Glyph.REFRESH.image, "Ask every source again", Modifier.size(18.dp))
+            Icon(Glyph.REFRESH.image, t("Ask every source again"), Modifier.size(18.dp))
         }
     }
 }
@@ -188,10 +189,10 @@ private fun Modifier.fadingEdges(top: Dp, bottom: Dp): Modifier = this
 private fun nothingFrom(outcome: LyricsProviderOutcome): String {
     val name = outcome.provider.displayName
     return when (outcome.status) {
-        LyricsProviderStatus.SEARCHING -> "Waiting for $name…"
-        LyricsProviderStatus.NEEDS_KEY -> "$name needs its own key before Noctorium can ask it. Pick another source above."
-        LyricsProviderStatus.ERROR -> "$name did not answer properly. Refresh to ask again, or pick another source above."
-        else -> "$name has nothing for this song. Pick another source above."
+        LyricsProviderStatus.SEARCHING -> t("Waiting for {0}…", name)
+        LyricsProviderStatus.NEEDS_KEY -> t("{0} needs its own key before Noctorium can ask it. Pick another source above.", name)
+        LyricsProviderStatus.ERROR -> t("{0} did not answer properly. Refresh to ask again, or pick another source above.", name)
+        else -> t("{0} has nothing for this song. Pick another source above.", name)
     }
 }
 
@@ -210,13 +211,13 @@ private fun LyricsNote(message: String) {
 @Composable
 private fun LyricsElsewhere(result: app.noctorium.lyrics.LyricsResult, state: AppState) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        LyricsNote(result.message ?: "${result.provider.displayName} has these lyrics on its own site.")
+        LyricsNote(result.message ?: t("{0} has these lyrics on its own site.", result.provider.displayName))
         Spacer(Modifier.height(12.dp))
         result.sourceUrl?.let { url ->
             SkinnedTonalButton({ state.openExternalUrl(url) }) {
                 Icon(Glyph.OPEN_IN_NEW.image, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Open ${result.provider.displayName}")
+                Text(t("Open {0}", result.provider.displayName))
             }
         }
     }
@@ -278,13 +279,20 @@ private fun FollowingLyrics(result: app.noctorium.lyrics.LyricsResult, positionM
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (result.synced) "Synced lyrics, following the song" else "Plain lyrics",
+                    if (result.synced) t("Synced lyrics, following the song") else t("Plain lyrics"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 10.sp,
                     modifier = Modifier.weight(1f),
                 )
+                val lyrics by state.lyrics.collectAsStateWithLifecycle()
+                if (lyrics.foreign) {
+                    val latin = settings.preferences.lyricsInLatin
+                    lyrics.lettersProblem?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.weight(1f)) }
+                    SkinnedFilterChip(selected = latin, onClick = { state.setLyricsInLatin(!latin) }, label = { Text(t("Latin letters"), fontSize = 11.sp) })
+                    Spacer(Modifier.width(4.dp))
+                }
                 result.sourceUrl?.let { url ->
-                    SkinnedTextButton({ state.openExternalUrl(url) }) { Text("Source", fontSize = 10.sp) }
+                    SkinnedTextButton({ state.openExternalUrl(url) }) { Text(t("Source"), fontSize = 10.sp) }
                 }
             }
             LazyColumn(
@@ -300,7 +308,7 @@ private fun FollowingLyrics(result: app.noctorium.lyrics.LyricsResult, positionM
                     // A tap on a synced line jumps the song there, and the page follows it again at once.
                     val at = line.startTimeMs.takeIf { result.synced }
                     LyricLine(
-                        line.text, active = index == activeIndex, synced = result.synced, look = look, sung = sung,
+                        line.text, active = index == activeIndex, synced = result.synced, look = look, sung = sung, romanised = line.romanised,
                         modifier = if (at == null) Modifier else Modifier.clickable { handHeld = false; state.seekTo(at) },
                     )
                 }
@@ -328,7 +336,7 @@ private fun FollowingLyrics(result: app.noctorium.lyrics.LyricsResult, positionM
  * Shared with the preview in Settings, so what is chosen there is exactly what the lyrics look like.
  */
 @Composable
-internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: LyricsLook, modifier: Modifier = Modifier, sung: Int = -1) {
+internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: LyricsLook, modifier: Modifier = Modifier, sung: Int = -1, romanised: String? = null) {
     val dim = look.dimOtherLines
     val colour by animateColorAsState(
         when {
@@ -380,4 +388,15 @@ internal fun LyricLine(text: String, active: Boolean, synced: Boolean, look: Lyr
             }
             .padding(vertical = 6.dp * look.spacing.scale * if (look.spacing == LyricsSpacing.WIDE) 1.5f else 1f, horizontal = 4.dp),
     )
+    // How the line sounds, right under it.
+    romanised?.let { latin ->
+        Text(
+            latin,
+            color = colour.copy(alpha = colour.alpha * .75f),
+            fontSize = 14.sp * look.size.scale,
+            lineHeight = 19.sp * look.size.scale,
+            textAlign = if (start) TextAlign.Start else TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+        )
+    }
 }

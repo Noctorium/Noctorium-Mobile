@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,7 +51,7 @@ import app.noctorium.settings.SettingsState
  */
 
 /** What every one of the three says about where its songs are played from. */
-private const val MATCHED = "Its songs play matched to the same recordings on YouTube Music: its own audio plays only in its own apps."
+private val MATCHED: String get() = t("Its songs play matched to the same recordings on YouTube Music: its own audio plays only in its own apps.")
 
 /**
  * Apple Music, through the token Apple's web player keeps once somebody is signed in to it.
@@ -78,25 +79,24 @@ internal fun AppleMusicCard(settings: SettingsState, state: AppState, signIn: (P
         CardHeading(SettingsPage.APPLE_MUSIC.glyph.image, "Apple Music", tint = ProviderType.APPLE_MUSIC.tint())
         Spacer(Modifier.height(6.dp))
         if (apple.connected) {
-            Text("Signed in.", fontSize = 12.sp)
+            Text(t("Signed in."), fontSize = 12.sp)
             Text(
-                "Your playlists, albums and songs are in the library, and Home has rows from Apple Music. $MATCHED",
+                t("Your playlists, albums and songs are in the library, and Home has rows from Apple Music. {0}", MATCHED),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 4.dp),
             )
         } else {
             Text(
-                "Searching Apple Music, its albums, artists and playlists, and its links work without signing in. " +
-                    "Sign in on Apple's own page for your library and rows on Home. $MATCHED",
+                t("Searching Apple Music, its albums, artists and playlists, and its links work without signing in. Sign in on Apple's own page for your library and rows on Home. {0}", MATCHED),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
             )
         }
         if (apple.storefront.isNotBlank()) {
             Text(
-                "Storefront: ${apple.storefront.uppercase()}" +
-                    if (apple.connected) ", your account's." else ", from this phone's country until you sign in.",
+                t("Storefront: {0}", apple.storefront.uppercase()) +
+                    if (apple.connected) t(", your account's.") else t(", from this phone's country until you sign in."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 6.dp),
@@ -104,21 +104,20 @@ internal fun AppleMusicCard(settings: SettingsState, state: AppState, signIn: (P
         }
         Spacer(Modifier.height(10.dp))
         if (apple.connected) {
-            SkinnedOutlinedButton(state::disconnectAppleMusic, enabled = !apple.checking) { Text("Disconnect") }
+            SkinnedOutlinedButton(state::disconnectAppleMusic, enabled = !apple.checking) { Text(t("Disconnect")) }
         } else {
-            SkinnedButton({ signIn(ProviderType.APPLE_MUSIC) }, enabled = !apple.checking) { Text("Sign in on music.apple.com") }
+            SkinnedButton({ signIn(ProviderType.APPLE_MUSIC) }, enabled = !apple.checking) { Text(t("Sign in on music.apple.com")) }
             Spacer(Modifier.height(6.dp))
             Row(
                 Modifier.fillMaxWidth().clickable { pasteOpen = !pasteOpen }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Paste the media-user-token cookie instead", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                Icon(if (pasteOpen) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (pasteOpen) "Fold away" else "Show")
+                Text(t("Paste the media-user-token cookie instead"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Icon(if (pasteOpen) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (pasteOpen) t("Fold away") else t("Show"))
             }
             if (pasteOpen) {
                 Text(
-                    "From a browser signed in on music.apple.com: the media-user-token cookie there, on its own or as " +
-                        "a Cookie: line, however the browser copies it.",
+                    t("From a browser signed in on music.apple.com: the media-user-token cookie there, on its own or as a Cookie: line, however the browser copies it."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                 )
@@ -135,10 +134,10 @@ internal fun AppleMusicCard(settings: SettingsState, state: AppState, signIn: (P
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
-                SkinnedButton({ usePasted() }, enabled = pasted.isNotBlank() && !apple.checking) { Text("Use this") }
+                SkinnedButton({ usePasted() }, enabled = pasted.isNotBlank() && !apple.checking) { Text(t("Use this")) }
             }
         }
-        if (apple.checking) Checking("Checking with Apple…")
+        if (apple.checking) Checking(t("Checking with Apple…"))
         apple.message?.let { Note(it) }
     }
 }
@@ -157,20 +156,19 @@ internal fun AppleMusicTokenCard(settings: SettingsState, state: AppState) {
     SettingsCardShell(anchor = SettingIds.APPLE_MUSIC_DEVELOPER_TOKEN) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Your own developer token", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(t("Your own developer token"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text(
-                    if (apple.ownDeveloperToken) "In use." else "Optional. Without one, Apple Music is read as its web player reads it.",
+                    if (apple.ownDeveloperToken) t("In use.") else t("Optional. Without one, Apple Music is read as its web player reads it."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                 )
             }
-            Icon(if (open) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (open) "Fold away" else "Show")
+            Icon(if (open) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (open) t("Fold away") else t("Show"))
         }
         if (open) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "A MusicKit developer token you made with a key from your own Apple Developer account. It is kept in " +
-                    "this phone's secure store and never shown again.",
+                t("A MusicKit developer token you made with a key from your own Apple Developer account. It is kept in this phone's secure store and never shown again."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -178,7 +176,7 @@ internal fun AppleMusicTokenCard(settings: SettingsState, state: AppState) {
             OutlinedTextField(
                 token,
                 { token = it.trim().take(4_000) },
-                label = { Text("Developer token") },
+                label = { Text(t("Developer token")) },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                 singleLine = true,
@@ -187,10 +185,10 @@ internal fun AppleMusicTokenCard(settings: SettingsState, state: AppState) {
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SkinnedButton({ focus.clearFocus(); state.setAppleMusicDeveloperToken(token); token = "" }, enabled = token.isNotBlank()) {
-                    Text("Use this token")
+                    Text(t("Use this token"))
                 }
                 if (apple.ownDeveloperToken) {
-                    SkinnedOutlinedButton({ focus.clearFocus(); token = ""; state.setAppleMusicDeveloperToken("") }) { Text("Remove") }
+                    SkinnedOutlinedButton({ focus.clearFocus(); token = ""; state.setAppleMusicDeveloperToken("") }) { Text(t("Remove")) }
                 }
             }
         }
@@ -224,9 +222,7 @@ internal fun DeezerCard(settings: SettingsState, state: AppState) {
         CardHeading(SettingsPage.DEEZER.glyph.image, "Deezer", tint = ProviderType.DEEZER.tint())
         Spacer(Modifier.height(6.dp))
         Text(
-            "No sign-in is needed. Give your Deezer profile, by its link or the number at the end of " +
-                "deezer.com/profile/<number>, and its public playlists, loved tracks and albums appear in the library, " +
-                "with Deezer's charts and editors' picks on Home. Searching Deezer and its links work without one.",
+            t("No sign-in is needed. Give your Deezer profile, by its link or the number at the end of deezer.com/profile/<number>, and its public playlists, loved tracks and albums appear in the library, with Deezer's charts and editors' picks on Home. Searching Deezer and its links work without one."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
         )
@@ -235,19 +231,19 @@ internal fun DeezerCard(settings: SettingsState, state: AppState) {
         OutlinedTextField(
             typed,
             { typed = it.take(300) },
-            label = { Text("Your Deezer profile") },
+            label = { Text(t("Your Deezer profile")) },
             placeholder = { Text("deezer.com/profile/123456") },
             singleLine = true,
-            supportingText = { Text("Its link, a share link, or its number.") },
+            supportingText = { Text(t("Its link, a share link, or its number.")) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { save() }),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SkinnedButton({ save() }, enabled = canSave) { Text("Save") }
+            SkinnedButton({ save() }, enabled = canSave) { Text(t("Save")) }
             if (saved.isNotBlank()) {
-                SkinnedOutlinedButton({ focus.clearFocus(); state.setDeezerProfile("") }, enabled = !deezer.checking) { Text("Remove") }
+                SkinnedOutlinedButton({ focus.clearFocus(); state.setDeezerProfile("") }, enabled = !deezer.checking) { Text(t("Remove")) }
             }
         }
         deezerStatus(deezer)?.let { status ->
@@ -281,18 +277,14 @@ internal fun TidalCard(settings: SettingsState, state: AppState) {
         Text(
             when {
                 !tidal.configured ->
-                    "Tidal lets other apps in only through an app registered with it, and Noctorium has none of its own " +
-                        "yet. Register one of your own, free, at developer.tidal.com and give its client id below; then " +
-                        "connect here."
+                    t("Tidal lets other apps in only through an app registered with it, and Noctorium has none of its own yet. Register one of your own, free, at developer.tidal.com and give its client id below; then connect here.")
                 tidal.connected && tidal.accountName.isNotBlank() ->
-                    "Signed in as ${tidal.accountName}. Your collection is in the library, and your mixes are on Home."
-                tidal.connected -> "Signed in. Your collection is in the library, and your mixes are on Home."
+                    t("Signed in as {0}. Your collection is in the library, and your mixes are on Home.", tidal.accountName)
+                tidal.connected -> t("Signed in. Your collection is in the library, and your mixes are on Home.")
                 tidal.readsCatalogue ->
-                    "Tidal can be searched already. Connect it to bring your collection into the library and your " +
-                        "mixes to Home: you sign in on Tidal's own page, in your browser."
+                    t("Tidal can be searched already. Connect it to bring your collection into the library and your mixes to Home: you sign in on Tidal's own page, in your browser.")
                 else ->
-                    "Connect Tidal to search it, and to bring your collection into the library and your mixes to Home. " +
-                        "You sign in on Tidal's own page, in your browser."
+                    t("Connect Tidal to search it, and to bring your collection into the library and your mixes to Home. You sign in on Tidal's own page, in your browser.")
             },
             color = if (tidal.configured) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             fontSize = 12.sp,
@@ -301,13 +293,13 @@ internal fun TidalCard(settings: SettingsState, state: AppState) {
         Spacer(Modifier.height(10.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (tidal.connected) {
-                SkinnedOutlinedButton(state::connectTidal, enabled = !tidal.connecting) { Text("Reconnect") }
-                SkinnedOutlinedButton(state::disconnectTidal, enabled = !tidal.connecting) { Text("Disconnect") }
+                SkinnedOutlinedButton(state::connectTidal, enabled = !tidal.connecting) { Text(t("Reconnect")) }
+                SkinnedOutlinedButton(state::disconnectTidal, enabled = !tidal.connecting) { Text(t("Disconnect")) }
             } else {
-                SkinnedButton(state::connectTidal, enabled = tidal.configured && !tidal.connecting) { Text("Connect Tidal") }
+                SkinnedButton(state::connectTidal, enabled = tidal.configured && !tidal.connecting) { Text(t("Connect Tidal")) }
             }
         }
-        if (tidal.connecting) Checking("Waiting for Tidal in your browser…")
+        if (tidal.connecting) Checking(t("Waiting for Tidal in your browser…"))
         tidal.message?.let { Note(it) }
     }
 }
@@ -331,44 +323,42 @@ internal fun TidalAppCard(settings: SettingsState, state: AppState) {
     SettingsCardShell(anchor = SettingIds.TIDAL_APP) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Your Tidal app", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(t("Your Tidal app"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text(
                     when {
-                        tidal.ownApp -> "In use."
-                        tidal.configured -> "Optional while Noctorium's own is in use."
-                        else -> "Needed until Noctorium has a Tidal app of its own."
+                        tidal.ownApp -> t("In use.")
+                        tidal.configured -> t("Optional while Noctorium's own is in use.")
+                        else -> t("Needed until Noctorium has a Tidal app of its own.")
                     },
                     color = if (tidal.configured) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                     fontSize = 11.sp,
                 )
             }
-            Icon(if (open) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (open) "Fold away" else "Show")
+            Icon(if (open) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (open) t("Fold away") else t("Show"))
         }
         if (open) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "Create an app at developer.tidal.com, add this address to its redirect URIs exactly as it is written, " +
-                    "then give its client id below. Its secret is optional: with it, Tidal can be searched without " +
-                    "signing in.",
+                t("Create an app at developer.tidal.com, add this address to its redirect URIs exactly as it is written, then give its client id below. Its secret is optional: with it, Tidal can be searched without signing in."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(tidal.redirectUri, fontSize = 10.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                 IconButton(state::copyTidalRedirectUri, Modifier.size(30.dp)) {
-                    Icon(Glyph.CONTENT_COPY.image, "Copy the redirect address", Modifier.size(15.dp))
+                    Icon(Glyph.CONTENT_COPY.image, t("Copy the redirect address"), Modifier.size(15.dp))
                 }
             }
             SkinnedOutlinedButton(state::openTidalDeveloperPortal) {
                 Icon(Glyph.OPEN_IN_NEW.image, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Open developer.tidal.com")
+                Text(t("Open developer.tidal.com"))
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 clientId,
                 { clientId = it.trim().take(128) },
-                label = { Text("Client id") },
+                label = { Text(t("Client id")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -376,11 +366,11 @@ internal fun TidalAppCard(settings: SettingsState, state: AppState) {
             OutlinedTextField(
                 secret,
                 { secret = it.trim().take(256) },
-                label = { Text("Client secret, if you like") },
+                label = { Text(t("Client secret, if you like")) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                supportingText = { Text("Both are kept in this phone's secure store.") },
+                supportingText = { Text(t("Both are kept in this phone's secure store.")) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
@@ -394,10 +384,10 @@ internal fun TidalAppCard(settings: SettingsState, state: AppState) {
                         secret = ""
                     },
                     enabled = clientId.isNotBlank() && !tidal.connecting,
-                ) { Icon(Glyph.SAVE.image, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Use this app") }
+                ) { Icon(Glyph.SAVE.image, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(t("Use this app")) }
                 if (tidal.ownApp) {
                     SkinnedOutlinedButton({ focus.clearFocus(); clientId = ""; secret = ""; state.configureTidalApplication("", "") }) {
-                        Text("Remove")
+                        Text(t("Remove"))
                     }
                 }
             }

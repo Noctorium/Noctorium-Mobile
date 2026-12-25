@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,27 +53,27 @@ internal fun PhoneOptionsCard(settings: SettingsState, state: AppState) {
     val phone = settings.preferences.phone
 
     SettingsCardShell {
-        CardHeading(Glyph.PHONE_ANDROID.image, "On this phone")
+        CardHeading(Glyph.PHONE_ANDROID.image, t("On this phone"))
         Spacer(Modifier.height(10.dp))
 
         SettingAnchor(SettingIds.KEEP_SCREEN_ON) {
             Toggle(
-                "Keep the screen on",
-                "While something is playing. Useful on a desk, hard on a battery everywhere else.",
+                t("Keep the screen on"),
+                t("While something is playing. Useful on a desk, hard on a battery everywhere else."),
                 phone.keepScreenOn,
             ) { state.updatePhone { copy(keepScreenOn = it) } }
         }
 
         SettingAnchor(SettingIds.WIFI_ONLY) {
             Toggle(
-                "Download on Wi-Fi only",
-                "Refuses downloads on mobile data, so an album cannot quietly spend your allowance.",
+                t("Download on Wi-Fi only"),
+                t("Refuses downloads on mobile data, so an album cannot quietly spend your allowance."),
                 phone.downloadOnWifiOnly,
             ) { state.updatePhone { copy(downloadOnWifiOnly = it) } }
         }
 
         SettingAnchor(SettingIds.DATA_SAVER) {
-            OptionRow("Data saver") {
+            OptionRow(t("Data saver")) {
                 DataSaver.entries.forEach { saver ->
                     SkinnedFilterChip(
                         selected = phone.dataSaver == saver,
@@ -83,8 +84,7 @@ internal fun PhoneOptionsCard(settings: SettingsState, state: AppState) {
             }
             // Which services it reaches, said plainly: the rest offer one quality, or play somewhere else.
             Text(
-                "${phone.dataSaver.description} YouTube and SoundCloud offer more than one quality, so those are " +
-                    "the songs it changes, downloads included.",
+                t("{0} YouTube and SoundCloud offer more than one quality, so those are the songs it changes, downloads included.", phone.dataSaver.description),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -93,8 +93,8 @@ internal fun PhoneOptionsCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.HAPTICS) {
             Toggle(
-                "Haptics",
-                "A short tick when a control does something.",
+                t("Haptics"),
+                t("A short tick when a control does something."),
                 phone.haptics,
             ) { state.updatePhone { copy(haptics = it) } }
         }
@@ -120,24 +120,24 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
     val speed = heldSpeed ?: preferences.playbackSpeed
 
     SettingsCardShell {
-        CardHeading(Glyph.GRAPHIC_EQ.image, "Playback")
+        CardHeading(Glyph.GRAPHIC_EQ.image, t("Playback"))
         Spacer(Modifier.height(10.dp))
 
         SettingAnchor(SettingIds.SWIPE_BAR) {
             Toggle(
-                "Swipe the player bar",
-                "Sideways to move through the queue, without opening the full screen.",
+                t("Swipe the player bar"),
+                t("Sideways to move through the queue, without opening the full screen."),
                 phone.swipeToChangeTrack,
             ) { state.updatePhone { copy(swipeToChangeTrack = it) } }
         }
 
         SettingAnchor(SettingIds.DOUBLE_TAP) {
-            OptionRow("Double tap the cover jumps") {
+            OptionRow(t("Double tap the cover jumps")) {
                 SEEK_STEPS.forEach { seconds ->
                     SkinnedFilterChip(
                         selected = phone.seekStepSeconds == seconds,
                         onClick = { state.updatePhone { copy(seekStepSeconds = seconds) } },
-                        label = { Text("${seconds}s", fontSize = 11.sp) },
+                        label = { Text(t("{0}s", seconds), fontSize = 11.sp) },
                     )
                 }
             }
@@ -145,7 +145,7 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.SPEED) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Speed", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(t("Speed"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(
                     speedLabel(speed),
                     color = if (speed != 1f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -166,13 +166,13 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Faster or slower, keeping the pitch. A song playing on Spotify keeps Spotify's own speed.",
+                    t("Faster or slower, keeping the pitch. A song playing on Spotify keeps Spotify's own speed."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     modifier = Modifier.weight(1f),
                 )
                 if (preferences.playbackSpeed != 1f) {
-                    SkinnedTextButton({ state.setPlaybackSpeed(1f) }) { Text("Normal") }
+                    SkinnedTextButton({ state.setPlaybackSpeed(1f) }) { Text(t("Normal")) }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -180,57 +180,56 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.SKIP_SILENCE) {
             Toggle(
-                "Skip silence",
-                "Shortens gaps and long quiet intros. Leaves the music alone.",
+                t("Skip silence"),
+                t("Shortens gaps and long quiet intros. Leaves the music alone."),
                 phone.skipSilence,
             ) { state.updatePhone { copy(skipSilence = it) } }
         }
 
         SettingAnchor(SettingIds.SKIP_NON_MUSIC) {
             Toggle(
-                "Skip the parts of a YouTube video that are not the music",
-                "Intros, outros, sponsor reads and talking, as marked by SponsorBlock's contributors. YouTube " +
-                    "Music tracks are never touched.",
+                t("Skip the parts of a YouTube video that are not the music"),
+                t("Intros, outros, sponsor reads and talking, as marked by SponsorBlock's contributors. YouTube Music tracks are never touched."),
                 preferences.skipNonMusic,
                 onChange = state::setSkipNonMusic,
             )
         }
 
         Toggle(
-            "Same loudness for every song",
-            "Each song is measured the first time it plays, then played at the same loudness as the rest from its next play on.",
+            t("Same loudness for every song"),
+            t("Each song is measured the first time it plays, then played at the same loudness as the rest from its next play on."),
             preferences.sameLoudness,
             onChange = state::setSameLoudness,
         )
         SettingAnchor(SettingIds.CROSSFADE) {
-            OptionRow("Crossfade") {
+            OptionRow(t("Crossfade")) {
                 Crossfade.CHOICES.forEach { seconds ->
                     SkinnedFilterChip(
                         selected = preferences.crossfadeSeconds == seconds,
                         onClick = { state.setCrossfade(seconds) },
-                        label = { Text(if (seconds == 0) "Off" else "$seconds s", fontSize = 11.sp) },
+                        label = { Text(if (seconds == 0) t("Off") else t("{0} s", seconds), fontSize = 11.sp) },
                     )
                 }
             }
             Text(
-                "Each song fades into the next instead of stopping first. Never inside an album, whose gaps are the record's.",
+                t("Each song fades into the next instead of stopping first. Never inside an album, whose gaps are the record's."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
         }
 
         SettingAnchor(SettingIds.SLEEP_FADE) {
-            OptionRow("A sleep timer fades out over") {
+            OptionRow(t("A sleep timer fades out over")) {
                 sleepFadeChoices(preferences.sleepFadeSeconds).forEach { seconds ->
                     SkinnedFilterChip(
                         selected = preferences.sleepFadeSeconds == seconds,
                         onClick = { state.setSleepFade(seconds) },
-                        label = { Text(if (seconds == 0) "Off" else "$seconds s", fontSize = 11.sp) },
+                        label = { Text(if (seconds == 0) t("Off") else t("{0} s", seconds), fontSize = 11.sp) },
                     )
                 }
             }
             Text(
-                "The volume comes back once the music has stopped, so the next song is not silent.",
+                t("The volume comes back once the music has stopped, so the next song is not silent."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -246,12 +245,12 @@ internal fun PlaybackOptionsCard(settings: SettingsState, state: AppState) {
 internal fun AutoplayCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.ALL_INCLUSIVE.image, "Autoplay and the queue")
+        CardHeading(Glyph.ALL_INCLUSIVE.image, t("Autoplay and the queue"))
         Spacer(Modifier.height(10.dp))
 
         SettingAnchor(SettingIds.AUTOPLAY) {
             Toggle(
-                "Keep playing when the queue ends",
+                t("Keep playing when the queue ends"),
                 autoplayDetail(preferences.autoplayFrom),
                 preferences.autoplay,
             ) { state.setAutoplay(it) }
@@ -260,7 +259,7 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
         // What autoplay plays and what it leaves out, which only mean something while it is on.
         SettingAnchor(SettingIds.AUTOPLAY_FROM) {
             Text(
-                "Where autoplay's songs come from",
+                t("Where autoplay's songs come from"),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 6.dp).alpha(if (preferences.autoplay) 1f else DISABLED_ALPHA),
@@ -275,9 +274,8 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
         }
         SettingAnchor(SettingIds.AUTOPLAY_AVOID_RECENT) {
             Toggle(
-                "Skip songs played lately",
-                "Autoplay leaves out what you have heard lately, so it brings something new rather than the same " +
-                    "songs again.",
+                t("Skip songs played lately"),
+                t("Autoplay leaves out what you have heard lately, so it brings something new rather than the same songs again."),
                 preferences.autoplayAvoidRecent,
                 enabled = preferences.autoplay,
                 onChange = state::setAutoplayAvoidRecent,
@@ -285,14 +283,14 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
         }
         // A radio from a song, an artist or a mood: how much of it is the listener's own songs.
         SettingAnchor(SettingIds.RADIO_MIX) {
-        Text("Radio: your songs or new ones", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+        Text(t("Radio: your songs or new ones"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
         Column(Modifier.selectableGroup()) {
             listOf(
-                Triple(0, "All new", "Only what the radio finds"),
-                Triple(25, "A quarter yours", "One song in four is one you already play"),
-                Triple(50, "Half yours", "Every other song is one of yours"),
-                Triple(75, "Mostly yours", "Three songs in four are yours"),
-                Triple(100, "All yours", "Only songs you play and like"),
+                Triple(0, t("All new"), t("Only what the radio finds")),
+                Triple(25, t("A quarter yours"), t("One song in four is one you already play")),
+                Triple(50, t("Half yours"), t("Every other song is one of yours")),
+                Triple(75, t("Mostly yours"), t("Three songs in four are yours")),
+                Triple(100, t("All yours"), t("Only songs you play and like")),
             ).forEach { (percent, label, description) ->
                 ChoiceRadioRow(label, description, selected = preferences.radioFamiliarPercent == percent, enabled = true) { state.setRadioFamiliar(percent) }
             }
@@ -301,27 +299,27 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
 
         // What the setup asked: the taste Home and the mixes are made from, weekly discovery, and the setup again.
         SettingAnchor(SettingIds.TASTE) {
-            Text("Your taste", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            Text(t("Your taste"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
             val taste = preferences.taste
             Text(
-                if (taste.isEmpty) "Nothing chosen yet." else (taste.artists + taste.moods.map { it.label }).joinToString(", "),
+                if (taste.isEmpty) t("Nothing chosen yet.") else (taste.artists + taste.moods.map { it.label }).joinToString(", "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
             )
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("Discover weekly", fontSize = 14.sp)
-                    Text("A playlist of songs you haven't heard, new every Monday", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Text(t("Discover weekly"), fontSize = 14.sp)
+                    Text(t("A playlist of songs you haven't heard, new every Monday"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
                 androidx.compose.material3.Switch(preferences.discoverWeekly, state::setDiscoverWeekly)
             }
-            androidx.compose.material3.TextButton(state::redoSetup) { Text("Redo first-time setup") }
+            androidx.compose.material3.TextButton(state::redoSetup) { Text(t("Redo first-time setup")) }
         }
 
         // A song picked on Home or from a search: a radio from it, or the songs around it -- and with autoplay off,
         // always the songs around it.
         SettingAnchor(SettingIds.HOME_PLAY) {
-            Text("Playing a song from Home or a search", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            Text(t("Playing a song from Home or a search"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
             Column(Modifier.selectableGroup()) {
                 HomePlay.entries.forEach { choice ->
                     ChoiceRadioRow(choice.displayName, choice.description, selected = preferences.homePlay == choice, enabled = true) {
@@ -331,7 +329,7 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
             }
             if (!preferences.autoplay && preferences.homePlay == HomePlay.AUTOPLAY) {
                 Text(
-                    "Autoplay is off, so the songs around it play after it until autoplay is back on.",
+                    t("Autoplay is off, so the songs around it play after it until autoplay is back on."),
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(bottom = 6.dp),
@@ -341,9 +339,8 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.KEEP_QUEUE) {
             Toggle(
-                "Keep the queue between launches",
-                "Noctorium opens with the queue it closed with, on the song it was playing, and play carries on " +
-                    "where it stopped. Off, the kept queue is forgotten.",
+                t("Keep the queue between launches"),
+                t("Noctorium opens with the queue it closed with, on the song it was playing, and play carries on where it stopped. Off, the kept queue is forgotten."),
                 preferences.keepQueue,
                 onChange = state::setKeepQueue,
             )
@@ -364,9 +361,9 @@ internal fun TabsCard(settings: SettingsState, state: AppState) {
     val hidden = phone.hiddenDestinations
 
     SettingsCardShell {
-        CardHeading(Glyph.TAB.image, "Tabs along the bottom")
+        CardHeading(Glyph.TAB.image, t("Tabs along the bottom"))
         Text(
-            "Home always stays, and so does Settings unless its button is on Home.",
+            t("Home always stays, and so does Settings unless its button is on Home."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
@@ -386,8 +383,8 @@ internal fun TabsCard(settings: SettingsState, state: AppState) {
         }
         SettingAnchor(SettingIds.TAB_LABELS) {
             Toggle(
-                "Labels under the tabs",
-                "Off leaves the icons alone, which buys a little height.",
+                t("Labels under the tabs"),
+                t("Off leaves the icons alone, which buys a little height."),
                 phone.navigationLabels,
             ) { state.updatePhone { copy(navigationLabels = it) } }
         }

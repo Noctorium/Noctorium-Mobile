@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,29 +47,27 @@ internal fun KeepPlayingCard() {
     SettingsCardShell(anchor = SettingIds.KEEP_PLAYING) {
         CardHeading(
             if (unrestricted) Glyph.BATTERY_FULL.image else Glyph.BATTERY_ALERT.image,
-            "Keep playing when the phone locks",
+            t("Keep playing when the phone locks"),
             tint = if (unrestricted) null else MaterialTheme.colorScheme.error,
         )
         Spacer(Modifier.height(6.dp))
         Text(
             when {
                 unrestricted && strict ->
-                    "Android lets Noctorium run in the background. On this phone, also set Noctorium's battery " +
-                        "saver to No restrictions, or it can still be stopped when the screen locks."
-                unrestricted -> "Android lets Noctorium run in the background, so the music carries on with the screen off."
+                    t("Android lets Noctorium run in the background. On this phone, also set Noctorium's battery saver to No restrictions, or it can still be stopped when the screen locks.")
+                unrestricted -> t("Android lets Noctorium run in the background, so the music carries on with the screen off.")
                 else ->
-                    "Android can stop Noctorium to save battery once the screen locks, and the music stops with it. " +
-                        "Allow it to run in the background and it will not."
+                    t("Android can stop Noctorium to save battery once the screen locks, and the music stops with it. Allow it to run in the background and it will not.")
             },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!unrestricted) SkinnedButton({ BackgroundPlayback.ask(context) }) { Text("Allow") }
+            if (!unrestricted) SkinnedButton({ BackgroundPlayback.ask(context) }) { Text(t("Allow")) }
             if (strict || !unrestricted) {
                 SkinnedOutlinedButton({ BackgroundPlayback.openBatteryPage(context) }) {
-                    Text(if (strict) "Battery saver" else "Battery settings")
+                    Text(if (strict) t("Battery saver") else t("Battery settings"))
                 }
             }
         }
@@ -80,17 +79,15 @@ internal fun KeepPlayingCard() {
 internal fun OpenLinksCard() {
     val context = LocalContext.current
     SettingsCardShell(anchor = SettingIds.OPEN_LINKS) {
-        CardHeading(Glyph.LINK.image, "Open music links in Noctorium")
+        CardHeading(Glyph.LINK.image, t("Open music links in Noctorium"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "A link to a song, album or playlist on YouTube, YouTube Music, SoundCloud, Spotify, Bandcamp, Deezer, " +
-                "Tidal or Apple Music can open here and play. Android only lets an app open other sites' links once " +
-                "you allow it: under Open by default, turn on Open supported links and tick the addresses.",
+            t("A link to a song, album or playlist on YouTube, YouTube Music, SoundCloud, Spotify, Bandcamp, Deezer, Tidal or Apple Music can open here and play. Android only lets an app open other sites' links once you allow it: under Open by default, turn on Open supported links and tick the addresses."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         Spacer(Modifier.height(10.dp))
-        SkinnedButton({ BackgroundPlayback.openLinkSettings(context) }) { Text("Open by default") }
+        SkinnedButton({ BackgroundPlayback.openLinkSettings(context) }) { Text(t("Open by default")) }
     }
 }
 
@@ -119,18 +116,16 @@ internal fun KeepPlayingPrompt(state: AppState, playing: Boolean) {
     }
     SkinnedAlertDialog(
         onDismissRequest = done,
-        title = "Keep the music playing when your phone locks?",
+        title = t("Keep the music playing when your phone locks?"),
         text = {
             Column {
                 Text(
-                    "Your phone can close Noctorium to save battery once the screen locks, and the music stops with " +
-                        "it. Allowing Noctorium to run in the background stops that.",
+                    t("Your phone can close Noctorium to save battery once the screen locks, and the music stops with it. Allowing Noctorium to run in the background stops that."),
                 )
                 if (BackgroundPlayback.strictManufacturer) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "On this phone, also set Noctorium's battery saver to No restrictions. Settings › On this " +
-                            "phone has a button for it.",
+                        t("On this phone, also set Noctorium's battery saver to No restrictions. Settings › On this phone has a button for it."),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -141,8 +136,8 @@ internal fun KeepPlayingPrompt(state: AppState, playing: Boolean) {
             SkinnedTextButton({
                 done()
                 BackgroundPlayback.ask(context)
-            }) { Text("Allow") }
+            }) { Text(t("Allow")) }
         },
-        dismissButton = { SkinnedTextButton(done) { Text("Not now") } },
+        dismissButton = { SkinnedTextButton(done) { Text(t("Not now")) } },
     )
 }

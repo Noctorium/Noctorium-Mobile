@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -54,7 +55,7 @@ internal fun SleepTimerButton(state: AppState, haptics: Haptics) {
 
     IconButton({ haptics.tick(); open = true }) {
         if (label == null) {
-            Icon(Glyph.BEDTIME.image, "Sleep timer")
+            Icon(Glyph.BEDTIME.image, t("Sleep timer"))
         } else {
             Text(label, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
@@ -79,15 +80,15 @@ private fun SleepTimerDialog(
 
     SkinnedAlertDialog(
         onDismissRequest = dismiss,
-        title = "Sleep timer",
+        title = t("Sleep timer"),
         titleSize = 16.sp,
         text = {
             Column {
                 Text(
                     when (timer) {
-                        null -> "Stops the music after a while. It remembers what you pick."
-                        SleepTimerState.EndOfTrack -> "Stopping when this track ends."
-                        is SleepTimerState.Countdown -> "Stopping in ${sleepTimerLabel(timer, remaining)}."
+                        null -> t("Stops the music after a while. It remembers what you pick.")
+                        SleepTimerState.EndOfTrack -> t("Stopping when this track ends.")
+                        is SleepTimerState.Countdown -> t("Stopping in {0}.", sleepTimerLabel(timer, remaining))
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
@@ -98,13 +99,13 @@ private fun SleepTimerDialog(
                         SkinnedFilterChip(
                             selected = minutes == lastMinutes && timer == null,
                             onClick = { state.startSleepTimer(minutes); dismiss() },
-                            label = { Text("$minutes min", fontSize = 11.sp) },
+                            label = { Text(t("{0} min", minutes), fontSize = 11.sp) },
                         )
                     }
                     SkinnedFilterChip(
                         selected = timer == SleepTimerState.EndOfTrack,
                         onClick = { state.sleepAtEndOfTrack(); dismiss() },
-                        label = { Text("End of track", fontSize = 11.sp) },
+                        label = { Text(t("End of track"), fontSize = 11.sp) },
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -112,28 +113,28 @@ private fun SleepTimerDialog(
                     OutlinedTextField(
                         custom,
                         { custom = it.filter(Char::isDigit).take(3) },
-                        label = { Text("Minutes") },
+                        label = { Text(t("Minutes")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.width(120.dp),
                     )
                     Spacer(Modifier.width(10.dp))
                     SkinnedButton({ customMinutes?.let { state.startSleepTimer(it); dismiss() } }, enabled = customMinutes != null) {
-                        Text("Start")
+                        Text(t("Start"))
                     }
                 }
             }
         },
         confirmButton = {
             if (timer is SleepTimerState.Countdown) {
-                SkinnedTextButton({ state.extendSleepTimer(15); dismiss() }) { Text("+15 min") }
+                SkinnedTextButton({ state.extendSleepTimer(15); dismiss() }) { Text(t("+15 min")) }
             }
         },
         dismissButton = {
             if (timer != null) {
-                SkinnedOutlinedButton({ state.cancelSleepTimer(); dismiss() }) { Text("Stop timer") }
+                SkinnedOutlinedButton({ state.cancelSleepTimer(); dismiss() }) { Text(t("Stop timer")) }
             } else {
-                SkinnedTextButton(dismiss) { Text("Cancel") }
+                SkinnedTextButton(dismiss) { Text(t("Cancel")) }
             }
         },
     )

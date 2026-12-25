@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -56,7 +57,7 @@ internal fun Visualiser(state: AppState, style: VisualiserStyle, modifier: Modif
     val shown = style.shownWith(available)
     if (shown == VisualiserStyle.OFF) return
     val falling = rememberFalling(frame, shown)
-    VisualiserDrawing(shown, falling, modifier.semantics { contentDescription = "Visualiser" })
+    VisualiserDrawing(shown, falling, modifier.semantics { contentDescription = t("Visualiser") })
 }
 
 /** One look of the visualiser, from [levels] as they stand: for the screen above, and the pictures in Settings. */

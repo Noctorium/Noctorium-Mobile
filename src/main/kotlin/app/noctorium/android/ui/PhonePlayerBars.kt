@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -194,7 +195,7 @@ internal fun RecordBar(
         TrackLines(track, playback, onSpotify, Modifier.weight(1f))
         PlayPauseButton(playback, state)
         IconButton({ haptics.tick(); state.next() }, enabled = hasNext) {
-            Icon(Glyph.SKIP_NEXT.image, "Next track")
+            Icon(Glyph.SKIP_NEXT.image, t("Next track"))
         }
     }
 }
@@ -233,8 +234,8 @@ internal fun TaskbarBar(
                 .width(46.dp)
                 .clip(RoundedCornerShape(50))
                 .background(MaterialTheme.colorScheme.primary)
-                .clickable(onClickLabel = "Open now playing", onClick = open)
-                .semantics { contentDescription = "Now playing" },
+                .clickable(onClickLabel = t("Open now playing"), onClick = open)
+                .semantics { contentDescription = t("Now playing") },
             contentAlignment = Alignment.Center,
         ) {
             NoctoriumMark(MaterialTheme.colorScheme.onPrimary, Modifier.size(15.dp))
@@ -253,7 +254,7 @@ internal fun TaskbarBar(
                 Spacer(Modifier.width(8.dp))
                 MotionContent(track, Modifier.weight(1f), kind = MotionKind.TRACK, contentKey = { it.queueKey }) { shown ->
                     Text(
-                        "${shown.title} - ${shown.artistLine.ifBlank { "Unknown artist" }}",
+                        "${shown.title} - ${shown.artistLine.ifBlank { t("Unknown artist") }}",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -289,7 +290,7 @@ private fun SkinTaskbarBar(
     open: () -> Unit,
 ) {
     TaskbarStrip {
-        StartButton(pressed = false, named = false, description = "Now playing", onClick = open)
+        StartButton(pressed = false, named = false, description = t("Now playing"), onClick = open)
         Spacer(Modifier.width(6.dp))
         TaskbarButton(
             chosen = true,
@@ -301,7 +302,7 @@ private fun SkinTaskbarBar(
             Artwork(track.artworkUrl, 22.dp, corner = 2.dp)
             Spacer(Modifier.width(7.dp))
             Text(
-                "${track.title} - ${track.artistLine.ifBlank { "Unknown artist" }}",
+                "${track.title} - ${track.artistLine.ifBlank { t("Unknown artist") }}",
                 color = ink,
                 fontSize = 12.sp,
                 maxLines = 1,
@@ -343,7 +344,7 @@ internal fun TrayClock(colour: Color, state: AppState, modifier: Modifier = Modi
     Box(modifier.fillMaxHeight().heldDown(onTap) { haptics.tick(); menu = true }, contentAlignment = Alignment.Center) {
         Text(time, color = colour, fontSize = TRAY_CLOCK_SIZE, maxLines = 1, softWrap = false)
         SkinnedDropdownMenu(menu, onDismissRequest = { menu = false }) {
-            SkinnedDropdownMenuItem("Show the clock", checked = true, onClick = {
+            SkinnedDropdownMenuItem(t("Show the clock"), checked = true, onClick = {
                 menu = false
                 state.setTaskbarClock(false)
             })
@@ -367,7 +368,7 @@ private fun Modifier.heldDown(onTap: (() -> Unit)?, held: () -> Unit): Modifier 
 }
 
 /** What holding the clock down does, said to somebody listening rather than looking. */
-internal const val CLOCK_MENU = "Open the clock's menu"
+internal val CLOCK_MENU: String get() = t("Open the clock's menu")
 
 /** The size of the tray's clock, which the Windows taskbar measures to leave it room. */
 internal val TRAY_CLOCK_SIZE = 12.sp

@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -314,14 +315,14 @@ private fun RowScope.BarPart(
                         if (likes.supports(track)) {
                             val liked = likes.isLiked(track)
                             IconButton({ state.toggleLike(track) }, enabled = !likes.isBusy(track)) {
-                                Icon(if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, if (liked) "Remove from likes" else "Like", Modifier.size(icon), tint = if (liked) lit else quiet(ink, quiet))
+                                Icon(if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, if (liked) t("Remove from likes") else t("Like"), Modifier.size(icon), tint = if (liked) lit else quiet(ink, quiet))
                             }
                         }
                     }
                     BarElement.SHUFFLE -> IconButton({ haptics.tick(); state.toggleShuffle() }) {
-                        Icon(Glyph.SHUFFLE.image, "Shuffle", Modifier.size(icon), tint = if (queue.shuffleEnabled) lit else quiet(ink, quiet))
+                        Icon(Glyph.SHUFFLE.image, t("Shuffle"), Modifier.size(icon), tint = if (queue.shuffleEnabled) lit else quiet(ink, quiet))
                     }
-                    BarElement.PREVIOUS -> IconButton({ haptics.tick(); state.previous() }) { Icon(Glyph.SKIP_PREVIOUS.image, "Previous track", Modifier.size(icon)) }
+                    BarElement.PREVIOUS -> IconButton({ haptics.tick(); state.previous() }) { Icon(Glyph.SKIP_PREVIOUS.image, t("Previous track"), Modifier.size(icon)) }
                     BarElement.PLAY -> when (item.play) {
                         PlayStyle.FILLED -> Surface(
                             onClick = state::togglePlayback, shape = CircleShape, color = MaterialTheme.colorScheme.primary,
@@ -330,19 +331,19 @@ private fun RowScope.BarPart(
                         // Two buttons, as the Toolbar has them: play lit while playing, pause lit while paused.
                         PlayStyle.APART -> Row {
                             IconButton({ haptics.tick(); if (!playback.isPlaying) state.togglePlayback() }) {
-                                Icon(Glyph.PLAY_ARROW.image, "Play", Modifier.size(icon), tint = if (playback.isPlaying) lit else LocalContentColor.current)
+                                Icon(Glyph.PLAY_ARROW.image, t("Play"), Modifier.size(icon), tint = if (playback.isPlaying) lit else LocalContentColor.current)
                             }
                             IconButton({ haptics.tick(); state.togglePlayback() }, enabled = playback.status == PlaybackStatus.PLAYING || playback.status == PlaybackStatus.PAUSED) {
-                                Icon(Glyph.PAUSE.image, "Pause", Modifier.size(icon), tint = if (playback.status == PlaybackStatus.PAUSED) lit else LocalContentColor.current)
+                                Icon(Glyph.PAUSE.image, t("Pause"), Modifier.size(icon), tint = if (playback.status == PlaybackStatus.PAUSED) lit else LocalContentColor.current)
                             }
                         }
                         else -> PlayPauseButton(playback, state, size = (24 * scale).dp)
                     }
-                    BarElement.NEXT -> IconButton({ haptics.tick(); state.next() }, enabled = hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next track", Modifier.size(icon)) }
+                    BarElement.NEXT -> IconButton({ haptics.tick(); state.next() }, enabled = hasNext) { Icon(Glyph.SKIP_NEXT.image, t("Next track"), Modifier.size(icon)) }
                     BarElement.REPEAT -> IconButton({ haptics.tick(); state.cycleRepeat() }) {
                         Icon(
                             if (queue.repeatMode == RepeatMode.ONE) Glyph.REPEAT_ONE.image else Glyph.REPEAT.image,
-                            when (queue.repeatMode) { RepeatMode.OFF -> "Repeat off"; RepeatMode.ALL -> "Repeat all"; RepeatMode.ONE -> "Repeat one" },
+                            when (queue.repeatMode) { RepeatMode.OFF -> t("Repeat off"); RepeatMode.ALL -> t("Repeat all"); RepeatMode.ONE -> t("Repeat one") },
                             Modifier.size(icon),
                             tint = if (queue.repeatMode != RepeatMode.OFF) lit else quiet(ink, quiet),
                         )
@@ -351,8 +352,8 @@ private fun RowScope.BarPart(
                         Text(barTime(item.time, playback), fontSize = 11.sp, color = ink ?: quiet, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
                     }
                     BarElement.VOLUME -> VolumeButton(playback, state, size = icon)
-                    BarElement.LYRICS -> IconButton({ haptics.tick(); lyricsFromBar.value = true; open() }) { Icon(Glyph.LYRICS.image, "Lyrics", Modifier.size(icon)) }
-                    BarElement.QUEUE -> IconButton({ haptics.tick(); state.navigate(Destination.QUEUE) }) { Icon(Glyph.QUEUE_MUSIC.image, "Queue", Modifier.size(icon)) }
+                    BarElement.LYRICS -> IconButton({ haptics.tick(); lyricsFromBar.value = true; open() }) { Icon(Glyph.LYRICS.image, t("Lyrics"), Modifier.size(icon)) }
+                    BarElement.QUEUE -> IconButton({ haptics.tick(); state.navigate(Destination.QUEUE) }) { Icon(Glyph.QUEUE_MUSIC.image, t("Queue"), Modifier.size(icon)) }
                     BarElement.DEVICES -> DevicesButton(state, haptics, openConnect)
                     BarElement.VISUALISER -> {
                         val settings by state.settings.collectAsStateWithLifecycle()
@@ -364,23 +365,23 @@ private fun RowScope.BarPart(
                     }
                     BarElement.SLEEP -> SleepTimerButton(state, haptics)
                     BarElement.DIVIDER -> Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height((rowHeight * .45f).dp).background(LocalContentColor.current.copy(alpha = .25f)))
-                    BarElement.STOP -> IconButton({ haptics.tick(); state.stop() }) { Icon(Glyph.STOP.image, "Stop", Modifier.size(icon)) }
+                    BarElement.STOP -> IconButton({ haptics.tick(); state.stop() }) { Icon(Glyph.STOP.image, t("Stop"), Modifier.size(icon)) }
                     BarElement.ADD -> {
                         var adding by remember { mutableStateOf(false) }
-                        IconButton({ haptics.tick(); adding = true }) { Icon(Glyph.PLAYLIST_ADD.image, "Add to playlist", Modifier.size(icon)) }
+                        IconButton({ haptics.tick(); adding = true }) { Icon(Glyph.PLAYLIST_ADD.image, t("Add to playlist"), Modifier.size(icon)) }
                         if (adding) AddToPlaylistDialog(track, state) { adding = false }
                     }
                     BarElement.MENU -> TrackMenuButton(track, state)
                     BarElement.CLOCK -> Scaled(scale) { TrayClock(ink ?: quiet, state, Modifier.padding(horizontal = 6.dp)) }
                     BarElement.BACK_10 -> IconButton({ haptics.tick(); state.seekTo((playback.positionMs - JUMP_MS).coerceAtLeast(0)) }) {
-                        Icon(Glyph.REPLAY_10.image, "Back 10 seconds", Modifier.size(icon))
+                        Icon(Glyph.REPLAY_10.image, t("Back 10 seconds"), Modifier.size(icon))
                     }
                     BarElement.FORWARD_10 -> IconButton({ haptics.tick(); state.seekTo((playback.positionMs + JUMP_MS).coerceAtMost(playback.durationMs.coerceAtLeast(0))) }, enabled = playback.durationMs > 0) {
-                        Icon(Glyph.FORWARD_10.image, "Forward 10 seconds", Modifier.size(icon))
+                        Icon(Glyph.FORWARD_10.image, t("Forward 10 seconds"), Modifier.size(icon))
                     }
                     BarElement.HOME -> Box(
                         Modifier.height((rowHeight - 12).coerceIn(24, 36).dp).width(46.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary)
-                            .clickable(onClickLabel = "Open now playing", onClick = open),
+                            .clickable(onClickLabel = t("Open now playing"), onClick = open),
                         contentAlignment = Alignment.Center,
                     ) { NoctoriumMark(MaterialTheme.colorScheme.onPrimary, Modifier.size(15.dp)) }
                     BarElement.TITLE, BarElement.SPACER, BarElement.SEEK -> Unit
@@ -577,7 +578,7 @@ private fun NowPlayingPart(index: Int, item: BlockItem, align: BlockAlign?, scre
             NowPlayingBlock.UP_NEXT -> Box(wide.then(tag), contentAlignment = align.box(Alignment.CenterStart)) {
                 val next = screen.queue.tracks.getOrNull(screen.queue.currentIndex + 1) ?: screen.queue.suggestions.firstOrNull()
                 Text(
-                    next?.let { "Up next: ${it.title} · ${it.artistLine}" } ?: "Nothing up next",
+                    next?.let { t("Up next: {0} · {1}", it.title, it.artistLine) } ?: t("Nothing up next"),
                     color = ink ?: MaterialTheme.colorScheme.onSurfaceVariant, fontSize = (12 * size.scale).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(vertical = 6.dp),
                 )
@@ -610,7 +611,7 @@ private fun NowPlayingPart(index: Int, item: BlockItem, align: BlockAlign?, scre
                         }
                     }
                 }
-                if (screen.queue.tracks.size <= from) Text("Nothing up next", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                if (screen.queue.tracks.size <= from) Text(t("Nothing up next"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
             NowPlayingBlock.VOLUME -> Box(wide.then(tag), contentAlignment = align.box(Alignment.Center)) { VolumeButton(screen.playback, screen.state) }
             NowPlayingBlock.LIKE -> Row(tag, verticalAlignment = Alignment.CenterVertically) {
@@ -619,7 +620,7 @@ private fun NowPlayingPart(index: Int, item: BlockItem, align: BlockAlign?, scre
                     val liked = likes.isLiked(screen.track)
                     IconButton({ screen.state.toggleLike(screen.track) }, enabled = !likes.isBusy(screen.track)) {
                         Icon(
-                            if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, if (liked) "Remove from likes" else "Like",
+                            if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, if (liked) t("Remove from likes") else t("Like"),
                             Modifier.size((24 * size.scale).dp), tint = if (liked) MaterialTheme.colorScheme.primary else ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

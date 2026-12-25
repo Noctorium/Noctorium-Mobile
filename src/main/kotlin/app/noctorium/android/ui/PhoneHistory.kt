@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,10 +56,9 @@ internal fun HistoryCard(settings: SettingsState, state: AppState) {
     var confirmClear by remember { mutableStateOf(false) }
     SettingsCardShell {
         SettingAnchor(SettingIds.HISTORY) {
-            CardHeading(Glyph.HISTORY.image, "History")
+            CardHeading(Glyph.HISTORY.image, t("History"))
             Text(
-                "Every song you listen to on this phone, newest first. It stays on this phone: it is not sent to your " +
-                    "Noctorium account, your other devices or anywhere else.",
+                t("Every song you listen to on this phone, newest first. It stays on this phone: it is not sent to your Noctorium account, your other devices or anywhere else."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
@@ -66,8 +66,8 @@ internal fun HistoryCard(settings: SettingsState, state: AppState) {
         }
         SettingAnchor(SettingIds.KEEP_HISTORY) {
             Toggle(
-                "Keep a history of what I play",
-                "A song goes in once you have heard half a minute of it. Off adds nothing more and keeps what is here.",
+                t("Keep a history of what I play"),
+                t("A song goes in once you have heard half a minute of it. Off adds nothing more and keeps what is here."),
                 settings.preferences.keepHistory,
             ) { state.setKeepHistory(it) }
         }
@@ -77,32 +77,32 @@ internal fun HistoryCard(settings: SettingsState, state: AppState) {
                 Text(
                     when {
                         history.isNotEmpty() -> songsPlayed(history.size)
-                        settings.preferences.keepHistory -> "Nothing played yet"
-                        else -> "Nothing here, and nothing goes in while it is off"
+                        settings.preferences.keepHistory -> t("Nothing played yet")
+                        else -> t("Nothing here, and nothing goes in while it is off")
                     },
                     Modifier.weight(1f),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                 )
-                SkinnedTextButton({ confirmClear = true }, enabled = history.isNotEmpty()) { Text("Clear history…") }
+                SkinnedTextButton({ confirmClear = true }, enabled = history.isNotEmpty()) { Text(t("Clear history…")) }
             }
         }
     }
     if (confirmClear) {
         SkinnedAlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = "Clear your history?",
-            text = { Text("All ${songsPlayed(history.size)} are forgotten, on this phone, for good. Nothing else is touched.") },
+            title = t("Clear your history?"),
+            text = { Text(t("All {0} are forgotten, on this phone, for good. Nothing else is touched.", songsPlayed(history.size))) },
             confirmButton = {
-                SkinnedTextButton({ confirmClear = false; state.clearHistory() }) { Text("Clear", color = MaterialTheme.colorScheme.error) }
+                SkinnedTextButton({ confirmClear = false; state.clearHistory() }) { Text(t("Clear"), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { SkinnedTextButton({ confirmClear = false }) { Text("Keep") } },
+            dismissButton = { SkinnedTextButton({ confirmClear = false }) { Text(t("Keep")) } },
         )
     }
 }
 
 /** "1 song played", "1,204 songs played": a song played twice is two of them. */
-private fun songsPlayed(count: Int): String = if (count == 1) "1 song played" else "${"%,d".format(count)} songs played"
+private fun songsPlayed(count: Int): String = if (count == 1) t("1 song played") else t("{0} songs played", "%,d".format(count))
 
 /** The history as the page lists it: how many there are, and the days of those [filter] lets through. */
 internal class HistoryView(val total: Int, val shown: Int, val days: List<HistoryDay>)
@@ -126,7 +126,7 @@ internal fun LazyListScope.historyLines(view: HistoryView, filter: String, setFi
     item(key = "history-filter") { HistoryFilter(filter, setFilter) }
     if (view.shown == 0) {
         item(key = "history-nothing") {
-            EmptyNote("Nothing matches “${filter.trim()}”", "The filter looks in the titles, the artists and the albums.")
+            EmptyNote(t("Nothing matches “{0}”", filter.trim()), t("The filter looks in the titles, the artists and the albums."))
         }
         return
     }
@@ -141,10 +141,10 @@ private fun HistoryFilter(filter: String, setFilter: (String) -> Unit) {
     OutlinedTextField(
         filter,
         setFilter,
-        placeholder = { Text("Filter by title, artist or album") },
+        placeholder = { Text(t("Filter by title, artist or album")) },
         leadingIcon = { Icon(Glyph.SEARCH.image, null, Modifier.size(20.dp)) },
         trailingIcon = if (filter.isEmpty()) null else {
-            { IconButton({ setFilter("") }) { Icon(Glyph.CLOSE.image, "Clear the filter", Modifier.size(18.dp)) } }
+            { IconButton({ setFilter("") }) { Icon(Glyph.CLOSE.image, t("Clear the filter"), Modifier.size(18.dp)) } }
         },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
@@ -154,7 +154,7 @@ private fun HistoryFilter(filter: String, setFilter: (String) -> Unit) {
 /** A day's name over its songs, in the accent as Settings names its sections, or the Windows skins' own label. */
 @Composable
 private fun HistoryDayLabel(day: HistoryDay) {
-    val count = if (day.entries.size == 1) "1 song" else "${day.entries.size} songs"
+    val count = if (day.entries.size == 1) t("1 song") else t("{0} songs", day.entries.size)
     if (LocalSkin.current != ThemeSkin.STANDARD) {
         SkinSectionLabel("${day.label} · $count")
         return
@@ -192,7 +192,7 @@ private fun HistoryLine(entry: HistoryEntry, state: AppState) {
             Text(track.title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 // An empty artist line means the service did not say, and is said as such.
-                track.artistLine.ifBlank { "Unknown artist" },
+                track.artistLine.ifBlank { t("Unknown artist") },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
                 maxLines = 1,
@@ -210,7 +210,7 @@ private fun HistoryLine(entry: HistoryEntry, state: AppState) {
             state,
             first = { close ->
                 DropdownMenuItem(
-                    text = { Text("Play") },
+                    text = { Text(t("Play")) },
                     leadingIcon = { Icon(Glyph.PLAY_ARROW.image, null) },
                     onClick = { state.playFromHome(track); close() },
                 )
@@ -219,7 +219,7 @@ private fun HistoryLine(entry: HistoryEntry, state: AppState) {
             last = { close ->
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Remove from history") },
+                    text = { Text(t("Remove from history")) },
                     leadingIcon = { Icon(Glyph.REMOVE_CIRCLE_OUTLINE.image, null) },
                     onClick = { state.removeFromHistory(entry); close() },
                 )

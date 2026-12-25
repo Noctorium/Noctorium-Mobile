@@ -124,6 +124,8 @@ class MainActivity : ComponentActivity() {
             NoctoriumTheme(settings.preferences, equalizerAvailable, artworkUrl = state.playerPlayback().track?.artworkUrl) {
                 app.noctorium.android.ui.FollowSystemTheme(state)
                 NoctoriumPhone(state)
+                app.noctorium.android.ui.SettingsSyncDialogs(state)
+                app.noctorium.android.ui.CrashNotice(state)
             }
         }
     }

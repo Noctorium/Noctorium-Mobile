@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import app.noctorium.core.Destination
 import app.noctorium.domain.ProviderType
 import app.noctorium.settings.SettingEntry
@@ -13,13 +14,17 @@ import app.noctorium.settings.SettingsSearch
  */
 
 /** The groups Settings' tiles are in, top to bottom. */
-internal enum class SettingsSection(val title: String) {
+internal enum class SettingsSection(title: String) {
     YOU("You"),
     LOOK("Look"),
     LISTENING("Listening"),
     SERVICES("Services"),
     PHONE("This phone"),
     ABOUT("About"),
+    ;
+
+    private val titleInEnglish = title
+    val title: String get() = t(titleInEnglish)
 }
 
 /**
@@ -33,7 +38,7 @@ internal enum class SettingsSection(val title: String) {
  * [app.noctorium.domain.betaWarning], whether the page opens with the beta warning.
  */
 internal enum class SettingsPage(
-    val title: String,
+    title: String,
     val section: SettingsSection,
     val glyph: Glyph,
     val service: ProviderType? = null,
@@ -43,6 +48,7 @@ internal enum class SettingsPage(
     PROFILE("Your profile", SettingsSection.YOU, Glyph.ACCOUNT_CIRCLE),
     /** Where the playlists every Noctorium shares are kept. */
     NOCTORIUM_PLAYLISTS("Noctorium playlists", SettingsSection.YOU, Glyph.CLOUD),
+    BACKUP("Backup and sync", SettingsSection.YOU, Glyph.SAVE),
     THEME("Theme and colour", SettingsSection.LOOK, Glyph.PALETTE),
     TEXT_AND_LAYOUT("Text and layout", SettingsSection.LOOK, Glyph.TEXT_FIELDS),
     HOME_LOOK("Home", SettingsSection.LOOK, Glyph.HOME),
@@ -74,6 +80,9 @@ internal enum class SettingsPage(
     DIAGNOSTICS("Diagnostics", SettingsSection.ABOUT, Glyph.MONITOR_HEART),
     ;
 
+    private val titleInEnglish = title
+    val title: String get() = t(titleInEnglish)
+
     /** "Look › Player bar": where a setting on this page is, as the search says it. */
     val path: String get() = "${section.title} › $title"
 }
@@ -98,12 +107,16 @@ internal data class PhoneSetting(
     /** The tab the setting is on, for one that is on a tab rather than on its page in Settings: see [LocalTabSetting]. */
     val tab: Destination? = null,
 ) {
-    val entry: SettingEntry get() = SettingEntry(id, title, page.path, description, keywords)
+    /** In the language in use, and found by its English name in any. */
+    val entry: SettingEntry get() = SettingEntry(id, t(title), page.path, t(description), if (t(title) == title) keywords else keywords + title)
 }
 
 /** The setting ids, for the places in the cards that mark where each one is. */
 internal object SettingIds {
     const val ACCOUNT = "noctorium-account"
+    const val SETTINGS_SYNC = "settings-sync"
+    const val BACKUP = "backup"
+    const val LYRICS_IN_LATIN = "lyrics-in-latin"
     const val YOUR_NAME = "your-name"
     const val HISTORY = "history"
     const val KEEP_HISTORY = "keep-history"
@@ -113,6 +126,7 @@ internal object SettingIds {
     const val SURFACES = "surfaces"
     const val TRACK_MENU = "track-menu"
     const val CORNERS = "corners"
+    const val LANGUAGE = "language"
     const val TEXT_SIZE = "text-size"
     const val TYPEFACE = "typeface"
     const val CARD_SIZE = "card-size"
@@ -294,6 +308,12 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         "How round the corners of cards and buttons are.",
         listOf("rounded corners", "square corners", "radius", "roundness"),
         stores = listOf("cornerStyle"),
+    ),
+    PhoneSetting(
+        SettingIds.LANGUAGE, "Language", SettingsPage.TEXT_AND_LAYOUT, "text",
+        "What Noctorium is written in. System follows this phone.",
+        listOf("language", "russian", "русский", "english", "английский", "язык", "translate", "translation"),
+        stores = listOf("language"),
     ),
     PhoneSetting(
         SettingIds.TEXT_SIZE, "Text size", SettingsPage.TEXT_AND_LAYOUT, "text",
@@ -732,6 +752,23 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         stores = listOf("playlistCloud"),
     ),
     PhoneSetting(
+        SettingIds.SETTINGS_SYNC, "Keep my settings the same everywhere", SettingsPage.BACKUP, "settings-sync",
+        "Your themes, player bars and playback settings on every device of your Noctorium account.",
+        listOf("settings sync", "sync settings", "synchronise", "synchronize", "cloud", "other devices", "same settings"),
+        stores = listOf("settingsSync"),
+    ),
+    PhoneSetting(
+        SettingIds.BACKUP, "Backup", SettingsPage.BACKUP, "backup",
+        "Saves your settings to a file, and puts them back from one.",
+        listOf("backup", "back up", "export settings", "import settings", "restore", "save settings", "new phone", "undo restore"),
+    ),
+    PhoneSetting(
+        SettingIds.LYRICS_IN_LATIN, "Lyrics in Latin letters too", SettingsPage.LYRICS, "lyrics-in-latin",
+        "Under lyrics in another script, how each line sounds: Japanese, Korean, Chinese, Russian, Greek and more.",
+        listOf("romaji", "romanized", "romanised", "romanization", "pinyin", "transliteration", "sing along", "japanese", "korean", "chinese", "cyrillic", "pronunciation"),
+        stores = listOf("lyricsInLatin"),
+    ),
+    PhoneSetting(
         SettingIds.LYRICS_CLOSE_MATCH, "Warn when lyrics are a close match", SettingsPage.LYRICS, "lyrics-close-match",
         "The note above lyrics found for a song under another name, that they may not be its own.",
         listOf("close match", "wrong lyrics", "lyrics warning", "approximate", "reupload", "uploaded"),
@@ -1022,6 +1059,7 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
  * holds to that, so a setting added to Base is not quietly left out of the phone's search.
  */
 internal val NOT_PHONE_SETTINGS: Map<String, String> = mapOf(
+    "settingsSyncAsked" to "Not a setting: whether keeping settings with the account was offered since signing in.",
     "seasonApplied" to "Not a setting: the season whose theme is on, which the seasons set themselves.",
     "playlistPlayedAt" to "Not a setting: when each playlist was last played from, for the Library's order.",
     "pinnedPlaylists" to "Not a setting: the playlists pinned in the Library, pinned and unpinned there.",

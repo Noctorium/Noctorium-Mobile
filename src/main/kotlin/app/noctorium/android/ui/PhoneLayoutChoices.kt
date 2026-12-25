@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import app.noctorium.core.Destination
 import app.noctorium.settings.PhonePreferences
 import app.noctorium.settings.PlayerButton
@@ -127,26 +128,26 @@ internal fun movedTab(ordered: List<Destination>, tab: Destination, by: Int): Li
 
 /** What a tab is called under its icon, and beside its switch in Settings. */
 internal fun tabName(destination: Destination): String = when (destination) {
-    Destination.HOME, Destination.NOW_PLAYING -> "Home"
-    Destination.SEARCH -> "Search"
-    Destination.LINK -> "Link"
-    Destination.LIBRARY -> "Library"
-    Destination.DOWNLOADS -> "Downloads"
-    Destination.QUEUE -> "Queue"
+    Destination.HOME, Destination.NOW_PLAYING -> t("Home")
+    Destination.SEARCH -> t("Search")
+    Destination.LINK -> t("Link")
+    Destination.LIBRARY -> t("Library")
+    Destination.DOWNLOADS -> t("Downloads")
+    Destination.QUEUE -> t("Queue")
     Destination.CONNECT -> "Connect"
-    Destination.TOGETHER -> "Listen together"
-    Destination.SETTINGS -> "Settings"
-    Destination.ACCOUNT -> "Account"
+    Destination.TOGETHER -> t("Listen together")
+    Destination.SETTINGS -> t("Settings")
+    Destination.ACCOUNT -> t("Account")
 }
 
 /** Somewhere a hidden tab is still reached from, said in Settings beside the switch that hides it. */
 internal fun Destination.stillReachedBy(): String = when (this) {
-    Destination.SEARCH -> "Searching happens only here, so with this tab hidden there is nowhere to search from."
-    Destination.LINK -> "A link shared to Noctorium from another app still opens it."
-    Destination.LIBRARY -> "A playlist opened from Home still opens there."
-    Destination.DOWNLOADS -> "Downloaded tracks still play with no connection wherever they turn up; this tab is the list of them."
-    Destination.QUEUE -> "The queue button on Now playing still opens it."
+    Destination.SEARCH -> t("Searching happens only here, so with this tab hidden there is nowhere to search from.")
+    Destination.LINK -> t("A link shared to Noctorium from another app still opens it.")
+    Destination.LIBRARY -> t("A playlist opened from Home still opens there.")
+    Destination.DOWNLOADS -> t("Downloaded tracks still play with no connection wherever they turn up; this tab is the list of them.")
+    Destination.QUEUE -> t("The queue button on Now playing still opens it.")
     Destination.CONNECT ->
-        "The devices button on Now playing still leads to it, and so does the player bar while the music is on another device."
+        t("The devices button on Now playing still leads to it, and so does the player bar while the music is on another device.")
     else -> ""
 }

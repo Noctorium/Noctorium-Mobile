@@ -1,5 +1,7 @@
 package app.noctorium.android.ui
 
+import app.noctorium.domain.counted
+import app.noctorium.language.t
 import app.noctorium.bandcamp.BandcampGenre
 import app.noctorium.core.SearchMode
 import app.noctorium.domain.MusicLink
@@ -131,7 +133,7 @@ internal fun downloadsWanted(tracks: List<Track>, canKeep: (Track) -> Boolean, k
  */
 internal fun keepRefusal(provider: ProviderType): String? = when (provider) {
     ProviderType.BANDCAMP ->
-        "Bandcamp streams are for listening, so its songs are not downloaded. Buy one on its Bandcamp page and the file is yours."
+        t("Bandcamp streams are for listening, so its songs are not downloaded. Buy one on its Bandcamp page and the file is yours.")
 
     else -> null
 }
@@ -168,7 +170,7 @@ private val FRONT_PAGES = mapOf(
 )
 
 /** What the action that opens a song or a playlist on [provider]'s own site is called. */
-internal fun openOnLabel(provider: ProviderType): String = "Open on ${provider.displayName}"
+internal fun openOnLabel(provider: ProviderType): String = t("Open on {0}", provider.displayName)
 
 /**
  * Whether a playlist is a whole artist rather than one record or list.
@@ -186,7 +188,7 @@ internal fun isArtistPlaylist(playlist: Playlist): Boolean = playlist.isArtistPa
 internal fun cardCaption(playlist: Playlist): String {
     val owner = playlist.ownerName?.takeIf(String::isNotBlank)
     if (!isArtistPlaylist(playlist)) return owner ?: playlist.provider.displayName
-    return listOfNotNull("Artist", owner?.takeUnless { it.equals("Artist", ignoreCase = true) }).joinToString(" · ")
+    return listOfNotNull(t("Artist"), owner?.takeUnless { it.equals("Artist", ignoreCase = true) }).joinToString(" · ")
 }
 
 /**
@@ -194,8 +196,8 @@ internal fun cardCaption(playlist: Playlist): String {
  * its name in the library and on its page, among playlists that look just like it. Null for a playlist.
  */
 internal fun playlistKind(playlist: Playlist): String? = when {
-    playlist.isArtistPage() -> "Artist"
-    playlist.isAlbumPage() -> "Album"
+    playlist.isArtistPage() -> t("Artist")
+    playlist.isAlbumPage() -> t("Album")
     else -> null
 }
 
@@ -221,9 +223,9 @@ internal fun searchSignInHint(
     spotifyConnected: Boolean,
     tidalReadsCatalogue: Boolean = true,
 ): String? = when {
-    mode == SearchMode.SPOTIFY && !spotifyConnected -> "Spotify answers once it is connected, under Settings."
+    mode == SearchMode.SPOTIFY && !spotifyConnected -> t("Spotify answers once it is connected, under Settings.")
 
-    mode == SearchMode.TIDAL && !tidalReadsCatalogue -> "Tidal answers once it is set up, under Settings."
+    mode == SearchMode.TIDAL && !tidalReadsCatalogue -> t("Tidal answers once it is set up, under Settings.")
     else -> null
 }
 
@@ -243,7 +245,7 @@ internal fun servicesNamed(services: List<ProviderType>): String {
     return when (names.size) {
         0 -> ""
         1 -> names.single()
-        else -> names.dropLast(1).joinToString(", ") + " and " + names.last()
+        else -> names.dropLast(1).joinToString(", ") + t(" and ") + names.last()
     }
 }
 
@@ -256,14 +258,14 @@ internal fun canSwitchHybrid(provider: ProviderType, included: Set<ProviderType>
 
 /** What the Search tile says: who Hybrid asks, in the order the chips are in. */
 internal fun hybridSummary(included: Set<ProviderType>): String =
-    "Hybrid asks " + servicesNamed(HYBRID_SEARCH_SERVICES.filter { it in included })
+    t("Hybrid asks {0}", servicesNamed(HYBRID_SEARCH_SERVICES.filter { it in included }))
 
 /** The speeds offered in a menu, where a slider would be too fine for a thumb; Settings has the slider. */
 internal val SPEED_STEPS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
 /** "Normal", "1.25×", "2×". Two decimal places at most: core keeps a speed to the nearest twentieth. */
 internal fun speedLabel(speed: Float): String {
-    if (abs(speed - 1f) < 0.001f) return "Normal"
+    if (abs(speed - 1f) < 0.001f) return t("Normal")
     return String.format(Locale.ROOT, "%.2f", speed).trimEnd('0').trimEnd('.') + "×"
 }
 
@@ -277,10 +279,10 @@ internal fun speedToCarryOver(preferences: NoctoriumPreferences): Float? =
 
 /** What the Playback tile says, in the few words it has room for. */
 internal fun playbackSummary(preferences: NoctoriumPreferences): String = listOfNotNull(
-    if (preferences.playbackSpeed == 1f) "Normal speed" else "${speedLabel(preferences.playbackSpeed)} speed",
+    if (preferences.playbackSpeed == 1f) t("Normal speed") else t("{0} speed", speedLabel(preferences.playbackSpeed)),
     "autoplay".takeIf { preferences.autoplay },
-    "skips silence".takeIf { preferences.phone.skipSilence },
-    "skips non-music".takeIf { preferences.skipNonMusic },
+    t("skips silence").takeIf { preferences.phone.skipSilence },
+    t("skips non-music").takeIf { preferences.skipNonMusic },
 ).joinToString(" · ")
 
 /**
@@ -307,8 +309,8 @@ internal fun spotifyDeviceName(spotify: SpotifyConnectionState): String? =
 /** What a Spotify device is, in Spotify's word, and whether it is the one playing or one that takes no orders. */
 internal fun spotifyDeviceDetail(device: SpotifyDevice): String = listOfNotNull(
     device.type.takeIf(String::isNotBlank),
-    "playing now".takeIf { device.isActive },
-    "takes no commands from other apps".takeIf { device.isRestricted },
+    t("playing now").takeIf { device.isActive },
+    t("takes no commands from other apps").takeIf { device.isRestricted },
 ).joinToString(" · ")
 
 /**
@@ -319,22 +321,19 @@ internal fun spotifyDeviceDetail(device: SpotifyDevice): String = listOfNotNull(
  * listener whose sign-in Spotify refuses sees that the way round it worked, rather than an offer to sign in.
  */
 internal fun spotifySummary(spotify: SpotifyConnectionState, imported: Int = 0): String {
-    val who = spotify.accountName.ifBlank { "Connected" }
+    val who = spotify.accountName.ifBlank { t("Connected") }
     val followed = spotify.publicPlaylists.size
     return when {
-        spotify.connecting -> "Waiting for Spotify…"
+        spotify.connecting -> t("Waiting for Spotify…")
         !spotify.connected && followed > 0 && imported > 0 ->
-            "${counted(followed, "public playlist")} followed · $imported imported"
-        !spotify.connected && followed > 0 -> "${counted(followed, "public playlist")} followed, no sign-in needed"
-        !spotify.connected && imported > 0 -> "${counted(imported, "playlist")} imported from Spotify's data download"
-        !spotify.connected -> "Your library, search and likes; with Premium, songs play on Spotify"
-        spotify.playsOnSpotify -> "$who · songs play on Spotify"
-        else -> "$who · songs play matched on YouTube Music"
+            t("{0} followed · {1} imported", counted(followed, "public playlist"), imported)
+        !spotify.connected && followed > 0 -> t("{0} followed, no sign-in needed", counted(followed, "public playlist"))
+        !spotify.connected && imported > 0 -> t("{0} imported from Spotify's data download", counted(imported, "playlist"))
+        !spotify.connected -> t("Your library, search and likes; with Premium, songs play on Spotify")
+        spotify.playsOnSpotify -> t("{0} · songs play on Spotify", who)
+        else -> t("{0} · songs play matched on YouTube Music", who)
     }
 }
-
-/** "1 playlist", "3 playlists": [count] of [thing], as a sentence would say it. */
-private fun counted(count: Int, thing: String): String = "$count ${if (count == 1) thing else "${thing}s"}"
 
 /** Whether Spotify's data download made this playlist, rather than the listener. */
 internal val LocalPlaylist.fromSpotifyImport: Boolean get() = importedFrom?.source == PlaylistImport.SPOTIFY_DATA
@@ -349,7 +348,7 @@ internal fun importedFromSpotify(playlists: List<LocalPlaylist>): Int = playlist
  */
 internal fun spotifyPublicLine(playlist: SpotifyPublicPlaylistState): String = listOfNotNull(
     playlist.owner.takeIf(String::isNotBlank),
-    playlist.songCount?.let(::pluralTracks) ?: "Not read yet".takeIf { playlist.lastError == null },
+    playlist.songCount?.let(::pluralTracks) ?: t("Not read yet").takeIf { playlist.lastError == null },
     SPOTIFY_CUT_NOTE.takeIf { playlist.mayBeLonger && playlist.songCount != null },
 ).joinToString(" · ")
 
@@ -382,9 +381,9 @@ internal fun publicPlaylistToOpen(playlist: SpotifyPublicPlaylistState, listed: 
  * is Noctorium's own all the same, listed with the rest.
  */
 internal fun localPlaylistOrigin(playlist: LocalPlaylist, short: Boolean = true): String = when {
-    playlist.fromSpotifyImport -> "imported from Spotify"
-    short -> "made here"
-    else -> "made in Noctorium"
+    playlist.fromSpotifyImport -> t("imported from Spotify")
+    short -> t("made here")
+    else -> t("made in Noctorium")
 }
 
 /**
@@ -395,7 +394,7 @@ internal fun localPlaylistOrigin(playlist: LocalPlaylist, short: Boolean = true)
 internal fun importFileName(displayName: String?, lastPathSegment: String?): String =
     displayName?.trim()?.takeIf(String::isNotBlank)
         ?: lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':')?.trim()?.takeIf(String::isNotBlank)
-        ?: "the file"
+        ?: t("the file")
 
 /**
  * What the file picker offers for Spotify's data download: the .zip Spotify sends, by either of the names a phone
@@ -407,18 +406,18 @@ internal val SPOTIFY_EXPORT_TYPES = arrayOf("application/zip", "application/x-zi
 
 /** Where the Apple Music sign-in stands, in the few words a Settings tile has room for. */
 internal fun appleMusicSummary(apple: AppleMusicConnectionState): String = when {
-    apple.checking -> "Checking with Apple…"
-    apple.connected && apple.storefront.isNotBlank() -> "Signed in · the ${apple.storefront.uppercase()} storefront"
-    apple.connected -> "Signed in"
-    else -> "Search and links; sign in for your library"
+    apple.checking -> t("Checking with Apple…")
+    apple.connected && apple.storefront.isNotBlank() -> t("Signed in · the {0} storefront", apple.storefront.uppercase())
+    apple.connected -> t("Signed in")
+    else -> t("Search and links; sign in for your library")
 }
 
 /** Where the Deezer profile stands, in the few words a Settings tile has room for. */
 internal fun deezerSummary(deezer: DeezerConnectionState): String = when {
-    deezer.checking -> "Asking Deezer about the profile…"
-    deezer.profileId.isBlank() -> "Search and links; give a profile for your library"
-    deezer.name.isNotBlank() -> "${deezer.name}'s playlists, loved tracks and albums"
-    else -> "Profile ${deezer.profileId}"
+    deezer.checking -> t("Asking Deezer about the profile…")
+    deezer.profileId.isBlank() -> t("Search and links; give a profile for your library")
+    deezer.name.isNotBlank() -> t("{0}'s playlists, loved tracks and albums", deezer.name)
+    else -> t("Profile {0}", deezer.profileId)
 }
 
 /**
@@ -426,13 +425,13 @@ internal fun deezerSummary(deezer: DeezerConnectionState): String = when {
  * through at all, since nothing works without one.
  */
 internal fun tidalSummary(tidal: TidalConnectionState): String = when {
-    tidal.connecting -> "Waiting for Tidal…"
-    !tidal.configured -> "Needs a Tidal app of your own"
-    tidal.connected && tidal.accountName.isNotBlank() -> "Signed in as ${tidal.accountName}"
-    tidal.connected -> "Signed in"
-    tidal.readsCatalogue -> "Search works; connect for your collection"
-    tidal.ownApp -> "Your Tidal app is set; connect to sign in"
-    else -> "Not connected"
+    tidal.connecting -> t("Waiting for Tidal…")
+    !tidal.configured -> t("Needs a Tidal app of your own")
+    tidal.connected && tidal.accountName.isNotBlank() -> t("Signed in as {0}", tidal.accountName)
+    tidal.connected -> t("Signed in")
+    tidal.readsCatalogue -> t("Search works; connect for your collection")
+    tidal.ownApp -> t("Your Tidal app is set; connect to sign in")
+    else -> t("Not connected")
 }
 
 /**
@@ -440,10 +439,10 @@ internal fun tidalSummary(tidal: TidalConnectionState): String = when {
  * is, with its number, since the number is all Settings is given back after a restart until Deezer has said more.
  */
 internal fun deezerStatus(deezer: DeezerConnectionState): String? = when {
-    deezer.checking -> "Asking Deezer about the profile…"
+    deezer.checking -> t("Asking Deezer about the profile…")
     deezer.profileId.isBlank() -> null
-    deezer.name.isNotBlank() -> "Showing ${deezer.name}, profile ${deezer.profileId}."
-    else -> "Showing profile ${deezer.profileId}."
+    deezer.name.isNotBlank() -> t("Showing {0}, profile {1}.", deezer.name, deezer.profileId)
+    else -> t("Showing profile {0}.", deezer.profileId)
 }
 
 /**
@@ -484,15 +483,15 @@ internal fun scrobblingSummary(scrobbling: ScrobbleState): String {
         .distinct()
     val waiting = services.firstOrNull { it.second.status == ScrobbleConnectionStatus.AWAITING_APPROVAL }?.first
     return when {
-        refused != null -> "$refused needs connecting again"
-        connected.isNotEmpty() -> "Connected: ${connected.joinToString()}"
-        waiting != null -> "$waiting sign-in waiting for you"
-        else -> "Connect Last.fm, Libre.fm or ListenBrainz"
+        refused != null -> t("{0} needs connecting again", refused)
+        connected.isNotEmpty() -> t("Connected: {0}", connected.joinToString())
+        waiting != null -> t("{0} sign-in waiting for you", waiting)
+        else -> t("Connect Last.fm, Libre.fm or ListenBrainz")
     }
 }
 
 /** The parts of Home that are the listener's own rather than a service's rows. */
-private val OWN_HOME_PARTS = setOf(HomePart.GREETING, HomePart.PINNED, HomePart.RECENT)
+private val OWN_HOME_PARTS = setOf(HomePart.GREETING, HomePart.PINNED, HomePart.RECENT, HomePart.FRIENDS)
 
 /**
  * Whether every service's rows on Home are put away, so there is nothing to wait for from any of them.
@@ -523,9 +522,9 @@ internal fun bandcampName(input: String): String =
 
 /** Where the Bandcamp collection stands, in the few words a Settings tile has room for. */
 internal fun bandcampSummary(username: String, connection: BandcampConnectionState): String = when {
-    connection.checking -> "Checking the name with Bandcamp…"
-    username.isBlank() -> "Not set"
-    else -> "${connection.fanName.ifBlank { username }}'s collection and wishlist"
+    connection.checking -> t("Checking the name with Bandcamp…")
+    username.isBlank() -> t("Not set")
+    else -> t("{0}'s collection and wishlist", connection.fanName.ifBlank { username })
 }
 
 /**
@@ -535,8 +534,8 @@ internal fun bandcampSummary(username: String, connection: BandcampConnectionSta
  * when it is saved, not every time Noctorium opens, so after a restart the address is all there is.
  */
 internal fun bandcampStatus(username: String, connection: BandcampConnectionState): String? = when {
-    connection.checking -> "Checking the name with Bandcamp…"
+    connection.checking -> t("Checking the name with Bandcamp…")
     username.isBlank() -> null
-    connection.fanName.isNotBlank() -> "Showing the collection of ${connection.fanName}."
-    else -> "Showing the collection of bandcamp.com/$username."
+    connection.fanName.isNotBlank() -> t("Showing the collection of {0}.", connection.fanName)
+    else -> t("Showing the collection of bandcamp.com/{0}.", username)
 }

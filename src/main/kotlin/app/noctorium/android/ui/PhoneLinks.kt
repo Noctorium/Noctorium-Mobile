@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -81,7 +82,7 @@ internal fun LinkScreen(state: AppState) {
     }
 
     ScreenScaffold {
-        ScreenTitle("Link", "Play a song or a playlist from its link", close = { state.navigate(Destination.HOME) })
+        ScreenTitle(t("Link"), t("Play a song or a playlist from its link"), close = { state.navigate(Destination.HOME) })
         LazyColumn(contentPadding = chromePadding(24.dp)) {
             item {
                 PhoneLinkField(
@@ -98,7 +99,7 @@ internal fun LinkScreen(state: AppState) {
                     },
                     onSubmit = { submit(text) },
                     onClear = { text = ""; state.clearLink() },
-                    placeholder = "Paste a music link",
+                    placeholder = t("Paste a music link"),
                 )
             }
             item {
@@ -108,7 +109,7 @@ internal fun LinkScreen(state: AppState) {
                 ) {
                     Icon(Glyph.CONTENT_PASTE.image, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Paste and play", fontSize = 16.sp)
+                    Text(t("Paste and play"), fontSize = 16.sp)
                 }
             }
             phoneLinkOutcome(link, playback, state)
@@ -117,7 +118,7 @@ internal fun LinkScreen(state: AppState) {
                     Icon(Glyph.SHARE.image, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Or, wherever you found it, tap Share and pick Noctorium.",
+                        t("Or, wherever you found it, tap Share and pick Noctorium."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                     )
@@ -141,7 +142,7 @@ private fun PhoneLinkField(
         placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Glyph.LINK.image, null) },
         trailingIcon = {
-            if (text.isNotEmpty()) IconButton(onClear) { Icon(Glyph.CLOSE.image, "Clear") }
+            if (text.isNotEmpty()) IconButton(onClear) { Icon(Glyph.CLOSE.image, t("Clear")) }
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
@@ -160,9 +161,9 @@ private fun LazyListScope.phoneLinkOutcome(link: LinkState, playback: PlaybackSt
                 Spacer(Modifier.width(12.dp))
                 Text(
                     when {
-                        link.link?.kind == LinkKind.SHORT -> "Following the share link…"
-                        link.link?.kind == LinkKind.PLAYLIST -> "Reading the playlist…"
-                        else -> "Opening the song…"
+                        link.link?.kind == LinkKind.SHORT -> t("Following the share link…")
+                        link.link?.kind == LinkKind.PLAYLIST -> t("Reading the playlist…")
+                        else -> t("Opening the song…")
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -170,7 +171,7 @@ private fun LazyListScope.phoneLinkOutcome(link: LinkState, playback: PlaybackSt
         }
         LinkStatus.FAILED -> item {
             Text(
-                link.message ?: "Could not open that link.",
+                link.message ?: t("Could not open that link."),
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
@@ -223,12 +224,12 @@ private fun PhoneLinkTrackCard(track: Track, playing: Boolean, state: AppState) 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Glyph.GRAPHIC_EQ.image, null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(4.dp))
-                            Text("Playing", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                            Text(t("Playing"), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
                         }
                     }
                     Text(track.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
-                        listOf(track.artistLine.ifBlank { "Reading the artist…" }, track.provider.displayName).joinToString(" · "),
+                        listOf(track.artistLine.ifBlank { t("Reading the artist…") }, track.provider.displayName).joinToString(" · "),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         maxLines = 1,
@@ -240,11 +241,11 @@ private fun PhoneLinkTrackCard(track: Track, playing: Boolean, state: AppState) 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!playing) {
                     SkinnedButton({ state.play(track) }) {
-                        Icon(Glyph.PLAY_ARROW.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Play")
+                        Icon(Glyph.PLAY_ARROW.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Play"))
                     }
                 }
                 SkinnedTonalButton({ state.addToQueue(track) }) {
-                    Icon(Glyph.PLAYLIST_ADD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Queue")
+                    Icon(Glyph.PLAYLIST_ADD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Queue"))
                 }
                 // Not for a Bandcamp song, which is there to be heard rather than kept.
                 if (state.canKeep(track)) PhoneDownloadButton(track, state)
@@ -275,20 +276,20 @@ private fun PhonePlaylistActions(tracks: List<Track>, state: AppState, keep: Str
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         SkinnedButton({ tracks.firstOrNull()?.let { state.play(it, PlaybackOrigin.PLAYLIST, tracks) } }) {
-            Icon(Glyph.PLAY_ARROW.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Play all", maxLines = 1)
+            Icon(Glyph.PLAY_ARROW.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Play all"), maxLines = 1)
         }
         SkinnedTonalButton({ tracks.forEach(state::addToQueue) }) {
-            Icon(Glyph.PLAYLIST_ADD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Queue all", maxLines = 1)
+            Icon(Glyph.PLAYLIST_ADD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Queue all"), maxLines = 1)
         }
         if (keep != null) {
             SkinnedTonalButton({ kept = true; state.addSpotifyPublicPlaylist(keep) }, enabled = !adding) {
-                Icon(Glyph.LIBRARY_MUSIC.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Keep in library", maxLines = 1)
+                Icon(Glyph.LIBRARY_MUSIC.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Keep in library"), maxLines = 1)
             }
         }
         // A Bandcamp album has nothing in it that may be kept, so it is not offered it.
         if (tracks.any(state::canKeep)) {
             SkinnedTonalButton({ state.downloadAll(tracks) }) {
-                Icon(Glyph.DOWNLOAD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Download all", maxLines = 1)
+                Icon(Glyph.DOWNLOAD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Download all"), maxLines = 1)
             }
         }
     }
@@ -297,7 +298,7 @@ private fun PhonePlaylistActions(tracks: List<Track>, state: AppState, keep: Str
             adding -> Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text("Keeping it in your library…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text(t("Keeping it in your library…"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
             else -> settings.spotify.publicMessage?.let { said ->
                 Text(said, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
@@ -333,11 +334,11 @@ private fun PhoneDownloadButton(track: Track, state: AppState) {
         Spacer(Modifier.width(6.dp))
         Text(
             when {
-                kept -> "Downloaded"
-                job?.stage == DownloadStage.FAILED -> "Try again"
+                kept -> t("Downloaded")
+                job?.stage == DownloadStage.FAILED -> t("Try again")
                 job?.stage == DownloadStage.DOWNLOADING -> "${(job.progress * 100).roundToInt()}%"
-                job != null -> "Waiting"
-                else -> "Download"
+                job != null -> t("Waiting")
+                else -> t("Download")
             },
         )
     }
@@ -361,14 +362,14 @@ internal fun DownloadsScreen(state: AppState) {
     val downloadable = downloadsFrom(pasted)
 
     val summary = buildString {
-        append(if (downloads.entries.isEmpty()) "Nothing kept yet" else pluralTracks(downloads.entries.size))
-        if (downloads.entries.isNotEmpty()) append(" · they play with no connection")
+        append(if (downloads.entries.isEmpty()) t("Nothing kept yet") else pluralTracks(downloads.entries.size))
+        if (downloads.entries.isNotEmpty()) append(t(" · they play with no connection"))
     }
 
     ScreenScaffold {
-        ScreenTitle("Downloads", summary, close = { state.navigate(Destination.HOME) }) {
+        ScreenTitle(t("Downloads"), summary, close = { state.navigate(Destination.HOME) }) {
             if (downloads.entries.isNotEmpty()) {
-                FilledTonalIconButton({ state.playDownloads() }) { Icon(Glyph.PLAY_ARROW.image, "Play all downloads") }
+                FilledTonalIconButton({ state.playDownloads() }) { Icon(Glyph.PLAY_ARROW.image, t("Play all downloads")) }
             }
         }
         LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
@@ -378,7 +379,7 @@ internal fun DownloadsScreen(state: AppState) {
                     onText = { text = it },
                     onSubmit = { if (downloadable) state.openLink(text, LinkAction.DOWNLOAD) },
                     onClear = { text = "" },
-                    placeholder = "Paste a link to download it",
+                    placeholder = t("Paste a link to download it"),
                 )
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -388,20 +389,20 @@ internal fun DownloadsScreen(state: AppState) {
                         { clipboard.getText()?.text?.takeIf(String::isNotBlank)?.let { text = it } },
                         Modifier.weight(1f),
                     ) {
-                        Icon(Glyph.CONTENT_PASTE.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Paste")
+                        Icon(Glyph.CONTENT_PASTE.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Paste"))
                     }
                     SkinnedButton(
                         { state.openLink(text, LinkAction.DOWNLOAD) },
                         Modifier.weight(1f),
                         enabled = downloadable,
                     ) {
-                        Icon(Glyph.DOWNLOAD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Download")
+                        Icon(Glyph.DOWNLOAD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Download"))
                     }
                 }
                 pasted?.let { keepRefusal(it.provider) }?.let { PhoneNote(it) }
                 if (link.action == LinkAction.DOWNLOAD) {
                     when (link.status) {
-                        LinkStatus.OPENING -> PhoneNote("Looking it up…")
+                        LinkStatus.OPENING -> PhoneNote(t("Looking it up…"))
                         LinkStatus.FAILED -> PhoneNote(link.message ?: "", error = true)
                         else -> Unit
                     }
@@ -409,7 +410,7 @@ internal fun DownloadsScreen(state: AppState) {
                 downloads.message?.let { PhoneNote(it) }
             }
             if (downloads.active.isNotEmpty()) {
-                item { PhoneSection("On the way") }
+                item { PhoneSection(t("On the way")) }
                 items(downloads.active, key = { "active:" + it.track.queueKey }) { job ->
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -421,18 +422,18 @@ internal fun DownloadsScreen(state: AppState) {
                             Text(job.track.title, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(5.dp))
                             if (job.stage == DownloadStage.FAILED) {
-                                Text(job.detail ?: "Could not download this one.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, maxLines = 2)
+                                Text(job.detail ?: t("Could not download this one."), color = MaterialTheme.colorScheme.error, fontSize = 11.sp, maxLines = 2)
                             } else {
                                 LinearProgressIndicator(progress = { job.progress }, modifier = Modifier.fillMaxWidth().height(3.dp))
                             }
                         }
-                        IconButton({ state.cancelDownload(job.track.queueKey) }) { Icon(Glyph.CLOSE.image, "Stop this download") }
+                        IconButton({ state.cancelDownload(job.track.queueKey) }) { Icon(Glyph.CLOSE.image, t("Stop this download")) }
                     }
                 }
             }
-            item { PhoneSection("On this phone") }
+            item { PhoneSection(t("On this phone")) }
             if (downloads.entries.isEmpty()) {
-                item { PhoneNote("Nothing yet. Download a song from its ⋮ menu anywhere in Noctorium, or paste its link above.") }
+                item { PhoneNote(t("Nothing yet. Download a song from its ⋮ menu anywhere in Noctorium, or paste its link above.")) }
             } else {
                 items(downloads.entries, key = { "kept:" + it.queueKey }) { entry ->
                     val track = entry.toTrack()
@@ -442,14 +443,14 @@ internal fun DownloadsScreen(state: AppState) {
                         isCurrent = playback.track?.queueKey == track.queueKey,
                         trailing = {
                             IconButton({ state.deleteDownload(entry.queueKey) }) {
-                                Icon(Glyph.DELETE.image, "Remove this download", Modifier.size(20.dp))
+                                Icon(Glyph.DELETE.image, t("Remove this download"), Modifier.size(20.dp))
                             }
                         },
                     ) { state.playDownloads(track) }
                 }
                 item {
                     SkinnedTextButton(state::deleteAllDownloads, Modifier.padding(horizontal = 8.dp)) {
-                        Text("Remove all downloads", color = MaterialTheme.colorScheme.error)
+                        Text(t("Remove all downloads"), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }

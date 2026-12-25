@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -58,22 +59,22 @@ internal fun SearchKind.glyph(): Glyph = when (this) {
 
 /** What each kind of search finds, under its name in the menu. */
 internal fun SearchKind.about(): String = when (this) {
-    SearchKind.MUSIC -> "Songs, artists and albums from your services"
-    SearchKind.RADIO -> "Live stations from every country"
-    SearchKind.ARTISTS -> "Artists, each opening their page on their service"
-    SearchKind.PLAYLISTS -> "Playlists from YouTube Music, SoundCloud and the rest"
-    SearchKind.LYRICS -> "Songs from a line of their words, by YouTube Music"
-    SearchKind.USERS -> "People on Noctorium, and what they are listening to"
+    SearchKind.MUSIC -> t("Songs, artists and albums from your services")
+    SearchKind.RADIO -> t("Live stations from every country")
+    SearchKind.ARTISTS -> t("Artists, each opening their page on their service")
+    SearchKind.PLAYLISTS -> t("Playlists from YouTube Music, SoundCloud and the rest")
+    SearchKind.LYRICS -> t("Songs from a line of their words, by YouTube Music")
+    SearchKind.USERS -> t("People on Noctorium, and what they are listening to")
 }
 
 /** What the search box asks for, for each kind. */
 internal fun SearchKind.placeholder(): String = when (this) {
-    SearchKind.MUSIC -> "Songs, albums and artists"
-    SearchKind.RADIO -> "Stations, cities or genres"
-    SearchKind.ARTISTS -> "An artist's name"
-    SearchKind.PLAYLISTS -> "A playlist's name or a mood"
-    SearchKind.LYRICS -> "A line of the song you remember"
-    SearchKind.USERS -> "A username or a name"
+    SearchKind.MUSIC -> t("Songs, albums and artists")
+    SearchKind.RADIO -> t("Stations, cities or genres")
+    SearchKind.ARTISTS -> t("An artist's name")
+    SearchKind.PLAYLISTS -> t("A playlist's name or a mood")
+    SearchKind.LYRICS -> t("A line of the song you remember")
+    SearchKind.USERS -> t("A username or a name")
 }
 
 /**
@@ -96,7 +97,7 @@ internal fun SearchKindPill(kind: SearchKind, choose: (SearchKind) -> Unit, modi
             Icon(kind.glyph().image, null, Modifier.size(14.dp), tint = accent)
             Spacer(Modifier.width(4.dp))
             Text(kind.displayName, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = accent)
-            Icon(Glyph.EXPAND_MORE.image, "Music or radio", Modifier.size(16.dp), tint = accent)
+            Icon(Glyph.EXPAND_MORE.image, t("Music or radio"), Modifier.size(16.dp), tint = accent)
         }
         DropdownMenu(open, { open = false }) {
             kinds.forEach { option ->
@@ -121,7 +122,7 @@ internal fun SearchKindPill(kind: SearchKind, choose: (SearchKind) -> Unit, modi
 
 /** "Germany", or "Everywhere" for no country. */
 internal fun radioCountryName(code: String?, countries: List<RadioCountry>): String =
-    code?.let { c -> countries.firstOrNull { it.code == c }?.name ?: c } ?: "Everywhere"
+    code?.let { c -> countries.firstOrNull { it.code == c }?.name ?: c } ?: t("Everywhere")
 
 /** The countries [filter] picks out, by name or by code, as the picker lists them. */
 internal fun filterRadioCountries(countries: List<RadioCountry>, filter: String): List<RadioCountry> {
@@ -156,20 +157,20 @@ internal fun RadioCountryPicker(ui: AppUiState, choose: (String?) -> Unit, modif
             }
             Spacer(Modifier.width(7.dp))
             Text(radioCountryName(ui.radioCountry, ui.radioCountries), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-            Icon(Glyph.EXPAND_MORE.image, "Country", Modifier.size(20.dp))
+            Icon(Glyph.EXPAND_MORE.image, t("Country"), Modifier.size(20.dp))
         }
         DropdownMenu(open, { open = false }, Modifier.width(290.dp).heightIn(max = 420.dp)) {
             OutlinedTextField(
                 value = filter,
                 onValueChange = { filter = it },
-                placeholder = { Text("Find a country") },
+                placeholder = { Text(t("Find a country")) },
                 leadingIcon = { Icon(Glyph.SEARCH.image, null, Modifier.size(18.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
             )
             if (filter.isBlank()) {
                 DropdownMenuItem(
-                    text = { Text("Everywhere") },
+                    text = { Text(t("Everywhere")) },
                     onClick = { open = false; choose(null) },
                     leadingIcon = { Icon(Glyph.PUBLIC.image, null) },
                     trailingIcon = { if (ui.radioCountry == null) Icon(Glyph.CHECK.image, null, tint = MaterialTheme.colorScheme.primary) },
@@ -178,9 +179,9 @@ internal fun RadioCountryPicker(ui: AppUiState, choose: (String?) -> Unit, modif
             val shown = filterRadioCountries(ui.radioCountries, filter)
             val quiet = MaterialTheme.colorScheme.onSurfaceVariant
             if (ui.radioCountries.isEmpty()) {
-                Text("Fetching the countries…", fontSize = 12.sp, color = quiet, modifier = Modifier.padding(14.dp))
+                Text(t("Fetching the countries…"), fontSize = 12.sp, color = quiet, modifier = Modifier.padding(14.dp))
             } else if (shown.isEmpty()) {
-                Text("No country called “$filter”.", fontSize = 12.sp, color = quiet, modifier = Modifier.padding(14.dp))
+                Text(t("No country called “{0}”.", filter), fontSize = 12.sp, color = quiet, modifier = Modifier.padding(14.dp))
             }
             shown.forEach { country ->
                 DropdownMenuItem(
@@ -205,10 +206,10 @@ internal fun RadioCountryPicker(ui: AppUiState, choose: (String?) -> Unit, modif
 internal fun radioHeading(ui: AppUiState): String {
     val where = radioCountryName(ui.radioCountry, ui.radioCountries)
     return when {
-        ui.searchQuery.isBlank() && ui.radioCountry == null -> "Most listened-to around the world"
-        ui.searchQuery.isBlank() -> "Most listened-to in $where"
-        ui.radioCountry == null -> "Stations for “${ui.searchQuery.trim()}”"
-        else -> "Stations for “${ui.searchQuery.trim()}” in $where"
+        ui.searchQuery.isBlank() && ui.radioCountry == null -> t("Most listened-to around the world")
+        ui.searchQuery.isBlank() -> t("Most listened-to in {0}", where)
+        ui.radioCountry == null -> t("Stations for “{0}”", ui.searchQuery.trim())
+        else -> t("Stations for “{0}” in {1}", ui.searchQuery.trim(), where)
     }
 }
 
@@ -218,17 +219,17 @@ internal fun RadioResults(ui: AppUiState, state: AppState, playing: Track?) {
     when {
         ui.searchLoading && ui.radioStations.isEmpty() ->
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp))
-        ui.errorMessage != null && ui.radioStations.isEmpty() -> EmptyNote("Radio is out of reach", ui.errorMessage.orEmpty())
+        ui.errorMessage != null && ui.radioStations.isEmpty() -> EmptyNote(t("Radio is out of reach"), ui.errorMessage.orEmpty())
         ui.radioStations.isEmpty() -> EmptyNote(
-            "No stations found",
-            "Try another name, a kind of music such as “jazz”, or Everywhere.",
+            t("No stations found"),
+            t("Try another name, a kind of music such as “jazz”, or Everywhere."),
         )
         else -> LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
             item(key = "radio:heading") {
                 Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 6.dp)) {
                     Text(radioHeading(ui), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     Text(
-                        "From Radio Browser, an open list of the world's stations. Tap one to tune in.",
+                        t("From Radio Browser, an open list of the world's stations. Tap one to tune in."),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -244,7 +245,7 @@ internal fun RadioResults(ui: AppUiState, state: AppState, playing: Track?) {
                     trailing = {
                         if (onAir) {
                             Text(
-                                "ON AIR",
+                                t("ON AIR"),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,

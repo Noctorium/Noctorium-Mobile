@@ -117,9 +117,9 @@ class PhoneSettingsIndexTest {
             assertEquals(SettingIds.THEME, first(words).id, words)
             assertEquals(SettingsPage.THEME, first(words).page, words)
         }
-        // "black" is one letter from the "back" Ambient backdrop's name begins with, and a name, typo and all, comes
-        // before every other word for a setting; so the theme is found by it second, straight after.
-        assertEquals(listOf(SettingIds.AMBIENT_BACKDROP, SettingIds.THEME), searchPhoneSettings("black").take(2).map { it.first.id })
+        // "black" is one letter from the "back" Backup's and Ambient backdrop's names begin with, and a name, typo and
+        // all, comes before every other word for a setting; so the theme is found by it straight after those two.
+        assertEquals(listOf(SettingIds.BACKUP, SettingIds.AMBIENT_BACKDROP, SettingIds.THEME), searchPhoneSettings("black").take(3).map { it.first.id })
         // The ambient backdrop is a glow of a kind too, and is still found by it, after the themes.
         assertTrue(searchPhoneSettings("glow").any { it.first.id == SettingIds.AMBIENT_BACKDROP })
     }

@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -45,11 +46,15 @@ import app.noctorium.domain.Track
 import app.noctorium.history.HistoryEntry
 
 /** The spans the stats count over, as the Stats app's chips have them. */
-internal enum class StatsSpan(val label: String, val days: Int?, val range: StatsRange) {
+internal enum class StatsSpan(label: String, val days: Int?, val range: StatsRange) {
     WEEK("7 days", 7, StatsRange.WEEK),
     MONTH("30 days", 30, StatsRange.MONTH),
     YEAR("Year", 365, StatsRange.YEAR),
     ALL("All time", null, StatsRange.ALL),
+    ;
+
+    private val labelInEnglish = label
+    val label: String get() = t(labelInEnglish)
 }
 
 /** What the history adds up to over one span. */
@@ -87,7 +92,7 @@ internal fun listeningStats(entries: List<HistoryEntry>, span: StatsSpan, now: L
 /** Hours and minutes, or minutes alone under an hour. */
 internal fun listenedTime(ms: Long): String {
     val minutes = ms / 60_000
-    return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
+    return if (minutes < 60) t("{0} min", minutes) else t("{0} h {1} min", minutes / 60, minutes % 60)
 }
 
 /**
@@ -122,8 +127,8 @@ internal fun StatsScreen(
 
     ScreenScaffold {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(close) { Icon(Glyph.ARROW_BACK.image, "Back") }
-            Text("Stats", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            IconButton(close) { Icon(Glyph.ARROW_BACK.image, t("Back")) }
+            Text(t("Stats"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
         LazyColumn(contentPadding = chromePadding(24.dp)) {
             item {
@@ -141,33 +146,33 @@ internal fun StatsScreen(
                 return@LazyColumn
             }
             if (signedIn && !asked) {
-                item { StatsNote("Loading your stats…") }
+                item { StatsNote(t("Loading your stats…")) }
                 return@LazyColumn
             }
             item {
                 StatsNote(
-                    if (signedIn) "Your account's stats could not be reached, so this is what was played on this phone."
-                    else "This is what was played on this phone. Sign in to your Noctorium account for your streaks, the day-by-day chart and every device's listens.",
+                    if (signedIn) t("Your account's stats could not be reached, so this is what was played on this phone.")
+                    else t("This is what was played on this phone. Sign in to your Noctorium account for your streaks, the day-by-day chart and every device's listens."),
                 )
             }
             if (!settings.preferences.keepHistory) {
-                item { StatsNote("The history is switched off, so nothing new is being counted. It is in Settings, under History.") }
+                item { StatsNote(t("The history is switched off, so nothing new is being counted. It is in Settings, under History.")) }
             }
             if (stats.listens == 0) {
-                item { StatsNote("Nothing played on this phone in this span yet. Play something and it adds up here.") }
+                item { StatsNote(t("Nothing played on this phone in this span yet. Play something and it adds up here.")) }
                 return@LazyColumn
             }
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatTile("Listens", stats.listens.toString(), Modifier.weight(1f))
-                    StatTile("Listened", listenedTime(stats.listenedMs), Modifier.weight(1f))
+                    StatTile(t("Listens"), stats.listens.toString(), Modifier.weight(1f))
+                    StatTile(t("Listened"), listenedTime(stats.listenedMs), Modifier.weight(1f))
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatTile("Songs", stats.songs.toString(), Modifier.weight(1f))
-                    StatTile("Artists", stats.artists.toString(), Modifier.weight(1f))
+                    StatTile(t("Songs"), stats.songs.toString(), Modifier.weight(1f))
+                    StatTile(t("Artists"), stats.artists.toString(), Modifier.weight(1f))
                 }
             }
-            item { StatsHeading("Top songs") }
+            item { StatsHeading(t("Top songs")) }
             stats.topSongs.forEachIndexed { i, (track, count) ->
                 item(key = "song:${track.queueKey}") {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -182,12 +187,12 @@ internal fun StatsScreen(
                     }
                 }
             }
-            item { StatsHeading("Top artists") }
+            item { StatsHeading(t("Top artists")) }
             val most = stats.topArtists.firstOrNull()?.second ?: 1
             stats.topArtists.forEachIndexed { i, (artist, count) ->
                 item(key = "artist:$artist") { StatBar("${i + 1}. $artist", plays(count), count.toFloat() / most) }
             }
-            item { StatsHeading("By service") }
+            item { StatsHeading(t("By service")) }
             stats.services.forEach { (provider, count) ->
                 item(key = "service:$provider") {
                     StatBar(provider.displayName, "${count * 100 / stats.listens}%", count.toFloat() / stats.listens, provider.badgeColour())
@@ -197,13 +202,13 @@ internal fun StatsScreen(
     }
 }
 
-private fun plays(count: Int) = if (count == 1) "1 play" else "$count plays"
+private fun plays(count: Int) = if (count == 1) t("1 play") else t("{0} plays", count)
 
-private fun days(count: Int) = if (count == 1) "1 day" else "$count days"
+private fun days(count: Int) = if (count == 1) t("1 day") else t("{0} days", count)
 
-private val WEEKDAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+private val WEEKDAYS get() = listOf(t("Mon"), t("Tue"), t("Wed"), t("Thu"), t("Fri"), t("Sat"), t("Sun"))
 
-private val PLAYED_AT = java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm")
+private val PLAYED_AT get() = app.noctorium.language.dateFormat("d MMM, HH:mm")
 
 /** The colour a service is drawn in, from the code the account records it by. */
 @Composable
@@ -214,35 +219,35 @@ private fun serviceColour(code: String): Color =
 private fun LazyListScope.accountItems(full: AccountStats) {
     item {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile("Listens", full.streams.toString(), Modifier.weight(1f))
-            StatTile("Listened", listenedTime(full.msPlayed), Modifier.weight(1f))
+            StatTile(t("Listens"), full.streams.toString(), Modifier.weight(1f))
+            StatTile(t("Listened"), listenedTime(full.msPlayed), Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile("Songs", full.uniqueTracks.toString(), Modifier.weight(1f))
-            StatTile("Artists", full.artists.toString(), Modifier.weight(1f))
+            StatTile(t("Songs"), full.uniqueTracks.toString(), Modifier.weight(1f))
+            StatTile(t("Artists"), full.artists.toString(), Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile("Current streak", days(full.streak.current), Modifier.weight(1f))
-            StatTile("Longest streak", days(full.streak.longest), Modifier.weight(1f))
+            StatTile(t("Current streak"), days(full.streak.current), Modifier.weight(1f))
+            StatTile(t("Longest streak"), days(full.streak.longest), Modifier.weight(1f))
         }
     }
     if (full.streams == 0) {
-        item { StatsNote("Nothing played in this span yet. Play something on any device signed in to your account and it adds up here.") }
+        item { StatsNote(t("Nothing played in this span yet. Play something on any device signed in to your account and it adds up here.")) }
         return
     }
     item {
-        StatsHeading(if (full.timeline.bucket == "month") "Month by month" else "Day by day")
+        StatsHeading(if (full.timeline.bucket == "month") t("Month by month") else t("Day by day"))
         StatBars(full.timeline.points.map { it.minutes }, full.timeline.points.map { "" }, height = 110.dp)
     }
     item {
-        StatsHeading("Hour of the day")
+        StatsHeading(t("Hour of the day"))
         StatBars(full.hourly.map { it.minutes }, full.hourly.map { if (it.hour % 6 == 0) "${it.hour}" else "" })
     }
     item {
-        StatsHeading("Day of the week")
+        StatsHeading(t("Day of the week"))
         StatBars(full.weekdays.map { it.minutes }, full.weekdays.map { WEEKDAYS.getOrElse(it.day - 1) { "" } })
     }
-    item { StatsHeading("Top songs") }
+    item { StatsHeading(t("Top songs")) }
     full.topTracks.forEachIndexed { i, song ->
         item(key = "account-song:$i") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -255,12 +260,12 @@ private fun LazyListScope.accountItems(full: AccountStats) {
             }
         }
     }
-    item { StatsHeading("Top artists") }
+    item { StatsHeading(t("Top artists")) }
     val most = full.topArtists.firstOrNull()?.streams ?: 1
     full.topArtists.forEachIndexed { i, artist ->
         item(key = "account-artist:$i") { StatBar("${i + 1}. ${artist.artist}", plays(artist.streams), artist.streams.toFloat() / most) }
     }
-    item { StatsHeading("By service") }
+    item { StatsHeading(t("By service")) }
     full.byProvider.groupBy { AccountStats.providerName(it.provider) }.entries
         .map { (name, shares) -> Triple(name, shares.first().provider, shares.sumOf { it.streams }) }
         .sortedByDescending { it.third }
@@ -269,7 +274,7 @@ private fun LazyListScope.accountItems(full: AccountStats) {
                 StatBar(name, "${count * 100 / full.streams}%", count.toFloat() / full.streams, serviceColour(code))
             }
         }
-    if (full.recent.isNotEmpty()) item { StatsHeading("Recently played") }
+    if (full.recent.isNotEmpty()) item { StatsHeading(t("Recently played")) }
     full.recent.forEachIndexed { i, play ->
         item(key = "account-recent:$i") {
             val at = runCatching { java.time.Instant.parse(play.playedAt).atZone(java.time.ZoneId.systemDefault()).format(PLAYED_AT) }.getOrDefault("")

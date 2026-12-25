@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import app.noctorium.settings.HomeLayout
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -53,8 +54,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -164,7 +167,14 @@ internal fun HomeScreen(state: AppState) {
     val sections = ui.homeSections.withoutHidden(hidden)
     val recent = if (HomePart.RECENT in hidden) emptyList() else ui.recentTracks
     val servicesHidden = serviceRowsAllHidden(hidden)
-    val everythingHidden = servicesHidden && HomePart.PINNED in hidden && HomePart.RECENT in hidden
+    val everythingHidden = servicesHidden && HomePart.PINNED in hidden && HomePart.RECENT in hidden && HomePart.FRIENDS in hidden
+    // Asked for only while Home is on the screen, and never with the row put away.
+    val friends by state.friendsPlaying.collectAsStateWithLifecycle()
+    val showFriends = HomePart.FRIENDS !in hidden
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(showFriends, owner) {
+        if (showFriends) owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { state.followFriends() }
+    }
 
     // Stats, from the picture's menu, in Home's place until back or its own arrow.
     var statsOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -180,10 +190,10 @@ internal fun HomeScreen(state: AppState) {
         // title rather than losing the row.
         // The profile picture top-left, opening the account; the Settings button top-right when it lives on Home.
         val actions: @Composable () -> Unit = {
-            if (yearInReviewSeason()) SkinnedTextButton({ yearOpen = true }) { Text("Your year") }
-            IconButton({ state.refreshHome() }) { Icon(Glyph.REFRESH.image, "Reload") }
+            if (yearInReviewSeason()) SkinnedTextButton({ yearOpen = true }) { Text(t("Your year")) }
+            IconButton({ state.refreshHome() }) { Icon(Glyph.REFRESH.image, t("Reload")) }
             if (preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME) {
-                IconButton({ state.navigate(Destination.SETTINGS) }) { Icon(Glyph.SETTINGS.image, "Settings") }
+                IconButton({ state.navigate(Destination.SETTINGS) }) { Icon(Glyph.SETTINGS.image, t("Settings")) }
             }
         }
         // The picture opens a small menu: the account, or the stats.
@@ -193,22 +203,22 @@ internal fun HomeScreen(state: AppState) {
                 AccountPicture(state, 36.dp) { menu = true }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Account") },
+                        text = { Text(t("Account")) },
                         leadingIcon = { Icon(Glyph.ACCOUNT_CIRCLE.image, null) },
                         onClick = { menu = false; state.navigate(Destination.ACCOUNT) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Listen together") },
+                        text = { Text(t("Listen together")) },
                         leadingIcon = { Icon(Glyph.DEVICES.image, null) },
                         onClick = { menu = false; state.navigate(Destination.TOGETHER) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Stats") },
+                        text = { Text(t("Stats")) },
                         leadingIcon = { Icon(Glyph.INSIGHTS.image, null) },
                         onClick = { menu = false; statsOpen = true },
                     )
                     DropdownMenuItem(
-                        text = { Text("Year in review") },
+                        text = { Text(t("Year in review")) },
                         leadingIcon = { Icon(Glyph.INSIGHTS.image, null) },
                         onClick = { menu = false; yearOpen = true },
                     )
@@ -216,14 +226,14 @@ internal fun HomeScreen(state: AppState) {
             }
         }
         if (HomePart.GREETING in hidden) {
-            ScreenTitle("Home", action = actions, leading = picture)
+            ScreenTitle(t("Home"), action = actions, leading = picture)
         } else {
             // Your name, small enough that the subtitle fits under it without the bar turning chunky; signed
             // out, the greeting stands in for it.
             val user = state.account.collectAsStateWithLifecycle().value.user
             ScreenTitle(
                 user?.displayName ?: greeting(),
-                subtitle = "What is on, and what you were listening to",
+                subtitle = t("What is on, and what you were listening to"),
                 action = actions,
                 leading = picture,
                 titleSize = 20.sp,
@@ -279,9 +289,9 @@ internal fun HomeScreen(state: AppState) {
                     }
                 }
                 val said = when {
-                    radio.starting -> "Starting ${radio.name}…"
+                    radio.starting -> t("Starting {0}…", radio.name)
                     radio.problem != null -> radio.problem
-                    radio.name != null -> "Playing ${radio.name}"
+                    radio.name != null -> t("Playing {0}", radio.name)
                     else -> null
                 }
                 said?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp)) }
@@ -308,10 +318,13 @@ internal fun HomeScreen(state: AppState) {
                 }
             }
             if (pinned.isNotEmpty()) {
-                item { TrackCarousel("Pinned", "Kept here by you", pinned, state, preferences) }
+                item { TrackCarousel(t("Pinned"), t("Kept here by you"), pinned, state, preferences) }
             }
             if (recent.isNotEmpty()) {
-                item { TrackCarousel("Jump back in", "Where you left off", recent, state, preferences) }
+                item { TrackCarousel(t("Jump back in"), t("Where you left off"), recent, state, preferences) }
+            }
+            if (showFriends && friends.isNotEmpty() && ui.providerFilter == ProviderFilter.ALL) {
+                item { FriendsRow(friends, state) }
             }
 
             // No spinner for rows that would be taken away the moment they arrived.
@@ -336,16 +349,15 @@ internal fun HomeScreen(state: AppState) {
             if (everythingHidden) {
                 item {
                     EmptyNote(
-                        "Home is all put away",
-                        "Every part of it is switched off. Bring back the ones you want under Settings, " +
-                            "Customization, Home.",
+                        t("Home is all put away"),
+                        t("Every part of it is switched off. Bring back the ones you want under Settings, Customization, Home."),
                     )
                 }
             } else if (!ui.homeLoading && sections.isEmpty() && recent.isEmpty()) {
                 item {
                     EmptyNote(
-                        "Nothing here yet",
-                        "Search for something, or connect an account under Settings to see your own music.",
+                        t("Nothing here yet"),
+                        t("Search for something, or connect an account under Settings to see your own music."),
                     )
                 }
             }
@@ -418,7 +430,7 @@ private fun TrackCarousel(
 
 /** A row's name over it, the way every shelf on Home and in Search begins. */
 @Composable
-private fun ShelfHeading(title: String, subtitle: String?) {
+internal fun ShelfHeading(title: String, subtitle: String?) {
     Column(Modifier.padding(horizontal = 20.dp)) {
         Text(title, fontWeight = FontWeight.Bold, fontSize = 17.sp)
         subtitle?.let {
@@ -453,14 +465,14 @@ private fun NewPlaylistDialog(
     var choice by remember { mutableStateOf<PlaylistChoice>(PlaylistChoice.Noctorium) }
     SkinnedAlertDialog(
         onDismissRequest = dismiss,
-        title = "New playlist",
+        title = t("New playlist"),
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(t("Name")) },
                 )
                 Spacer(Modifier.height(12.dp))
                 androidx.compose.foundation.layout.FlowRow(
@@ -479,8 +491,8 @@ private fun NewPlaylistDialog(
                 Text(
                     when (val chosen = choice) {
                         PlaylistChoice.Noctorium -> noctoriumNote
-                        PlaylistChoice.Local -> "Stays on this phone only, any service."
-                        is PlaylistChoice.OnService -> "Made on ${chosen.service.displayName}, and private until you say otherwise."
+                        PlaylistChoice.Local -> t("Stays on this phone only, any service.")
+                        is PlaylistChoice.OnService -> t("Made on {0}, and private until you say otherwise.", chosen.service.displayName)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
@@ -491,9 +503,9 @@ private fun NewPlaylistDialog(
             SkinnedTextButton(
                 enabled = name.isNotBlank(),
                 onClick = { create(name.trim(), choice) },
-            ) { Text("Create") }
+            ) { Text(t("Create")) }
         },
-        dismissButton = { SkinnedTextButton(dismiss) { Text("Cancel") } },
+        dismissButton = { SkinnedTextButton(dismiss) { Text(t("Cancel")) } },
     )
 }
 
@@ -501,9 +513,9 @@ private fun NewPlaylistDialog(
 internal sealed interface PlaylistChoice {
     val label: String
 
-    data object Noctorium : PlaylistChoice { override val label = "Noctorium playlist" }
-    data object Local : PlaylistChoice { override val label = "Local playlist" }
-    data class OnService(val service: ProviderType) : PlaylistChoice { override val label = "On ${service.displayName}" }
+    data object Noctorium : PlaylistChoice { override val label get() = t("Noctorium playlist") }
+    data object Local : PlaylistChoice { override val label get() = t("Local playlist") }
+    data class OnService(val service: ProviderType) : PlaylistChoice { override val label get() = t("On {0}", service.displayName) }
 }
 
 /** The accounts a playlist can actually be made on, in the order the rest of the application names them. */
@@ -726,7 +738,7 @@ private fun HomeSearchBar(state: AppState, close: () -> Unit) {
                 IconButton({
                     keyboard?.hide()
                     close()
-                }) { Icon(Glyph.CLOSE.image, "Close search") }
+                }) { Icon(Glyph.CLOSE.image, t("Close search")) }
             },
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
@@ -773,7 +785,7 @@ private fun HomeSearchBar(state: AppState, close: () -> Unit) {
             androidx.compose.material3.TextButton({
                 keyboard?.hide()
                 state.navigate(Destination.SEARCH)
-            }) { Text("All results") }
+            }) { Text(t("All results")) }
         }
     }
 }
@@ -794,7 +806,7 @@ internal fun SearchModePill(mode: SearchMode, choose: (SearchMode) -> Unit) {
             Icon(Glyph.SEARCH.image, null, Modifier.size(14.dp), tint = accent)
             Spacer(Modifier.width(4.dp))
             Text(mode.displayName, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = accent)
-            Icon(Glyph.EXPAND_MORE.image, "Which services", Modifier.size(16.dp), tint = accent)
+            Icon(Glyph.EXPAND_MORE.image, t("Which services"), Modifier.size(16.dp), tint = accent)
         }
         DropdownMenu(open, { open = false }) {
             SearchMode.entries.forEach { option ->
@@ -825,10 +837,10 @@ private fun ProviderFilter.label(): String = displayName
 private const val ROUND_BADGE_INSET = .12f
 
 private fun greeting(): String = when (java.time.LocalTime.now().hour) {
-    in 5..11 -> "Good morning"
-    in 12..17 -> "Good afternoon"
-    in 18..22 -> "Good evening"
-    else -> "Still up"
+    in 5..11 -> t("Good morning")
+    in 12..17 -> t("Good afternoon")
+    in 18..22 -> t("Good evening")
+    else -> t("Still up")
 }
 
 // --- Search ---
@@ -844,7 +856,7 @@ internal fun SearchScreen(state: AppState) {
         // Music or Radio, small, beside the heading and above the box: what the page searches, with the box
         // left to be a box.
         ScreenTitle(
-            "Search",
+            t("Search"),
             close = { state.navigate(Destination.HOME) },
             beside = { SearchKindPill(ui.searchKind, state::setSearchKind, kinds = state.searchKinds()) },
         )
@@ -919,18 +931,18 @@ internal fun SearchScreen(state: AppState) {
         val signInFirst = searchSignInHint(ui.searchMode, settings.spotify.connected, settings.tidal.readsCatalogue)
         when {
             ui.searchQuery.isBlank() -> EmptyNote(
-                "Find something",
-                signInFirst ?: "Most services answer a search without an account, so this works straight away.",
+                t("Find something"),
+                signInFirst ?: t("Most services answer a search without an account, so this works straight away."),
             )
             // A link is played, not searched for: say so rather than "Nothing found" under the song it started.
             results.isEmpty() && releases.isEmpty() && !ui.searchLoading && app.noctorium.domain.hasMusicLink(ui.searchQuery) -> EmptyNote(
-                "A music link",
-                ui.errorMessage ?: "Press Search on the keyboard to play it, if it is not playing already.",
+                t("A music link"),
+                ui.errorMessage ?: t("Press Search on the keyboard to play it, if it is not playing already."),
             )
             results.isEmpty() && releases.isEmpty() && !ui.searchLoading -> EmptyNote(
-                "Nothing found",
+                t("Nothing found"),
                 // Why, when a service said: a search a service refused is not one where nothing matched.
-                ui.errorMessage ?: signInFirst ?: "Nothing matched \"${ui.searchQuery}\".",
+                ui.errorMessage ?: signInFirst ?: t("Nothing matched \"{0}\".", ui.searchQuery),
             )
             // A Playlists search: one row each, with whose it is and where from.
             ui.searchKind == SearchKind.PLAYLISTS -> LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
@@ -949,7 +961,7 @@ internal fun SearchScreen(state: AppState) {
                 if (releases.isNotEmpty()) {
                     item(key = "search:releases") {
                         PlaylistCarousel(
-                            if (releases.all { it.isArtistPage() }) "Artists" else "Albums and artists",
+                            if (releases.all { it.isArtistPage() }) t("Artists") else t("Albums and artists"),
                             servicesNamed(releases.map { it.provider }),
                             releases,
                             state,
@@ -958,7 +970,7 @@ internal fun SearchScreen(state: AppState) {
                     }
                     if (results.isNotEmpty()) {
                         item(key = "search:songs") {
-                            Box(Modifier.padding(top = 18.dp, bottom = 4.dp)) { ShelfHeading("Songs", null) }
+                            Box(Modifier.padding(top = 18.dp, bottom = 4.dp)) { ShelfHeading(t("Songs"), null) }
                         }
                     }
                 }
@@ -1023,7 +1035,7 @@ private fun LibraryList(
     var naming by remember { mutableStateOf(false) }
     var smart by remember { mutableStateOf(false) }
     if (smart) {
-        SmartPlaylistDialog("New smart playlist", "", app.noctorium.playlists.SmartRules(), readyMade = true) { name, rules ->
+        SmartPlaylistDialog(t("New smart playlist"), "", app.noctorium.playlists.SmartRules(), readyMade = true) { name, rules ->
             smart = false
             if (name != null && rules != null) state.createSmartPlaylist(name, rules)?.let(state::openLocalPlaylist)
         }
@@ -1046,15 +1058,15 @@ private fun LibraryList(
     }
 
     ScreenScaffold {
-        ScreenTitle("Library", "Your playlists, and what is kept on this phone", close = { state.navigate(Destination.HOME) }) {
+        ScreenTitle(t("Library"), t("Your playlists, and what is kept on this phone"), close = { state.navigate(Destination.HOME) }) {
             // Only where there is an account to make one on. A button that can only explain why it does
             // not work is worse than no button.
             // Always: a Noctorium or local playlist needs no account, as only a service's playlist once did.
             run {
-                IconButton({ naming = true }) { Icon(Glyph.ADD.image, "New playlist") }
-                IconButton({ smart = true }) { Icon(Glyph.TUNE.image, "New smart playlist") }
+                IconButton({ naming = true }) { Icon(Glyph.ADD.image, t("New playlist")) }
+                IconButton({ smart = true }) { Icon(Glyph.TUNE.image, t("New smart playlist")) }
             }
-            IconButton({ state.refreshLibrary(force = true) }) { Icon(Glyph.REFRESH.image, "Reload") }
+            IconButton({ state.refreshLibrary(force = true) }) { Icon(Glyph.REFRESH.image, t("Reload")) }
         }
 
         LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
@@ -1078,15 +1090,15 @@ private fun LibraryList(
             }
 
             if (library.localPlaylists.isNotEmpty()) {
-                item { SectionHeading("Made in Noctorium") }
+                item { SectionHeading(t("Made in Noctorium")) }
                 items(library.localPlaylists, key = { it.id }) { playlist ->
                     PlaylistRow(
                         title = playlist.title,
                         // A Noctorium playlist may have been made on another device, so "made here" is not said of one.
-                        detail = if (playlist.smart != null) "Smart playlist" + (if (playlist.synced) " · Noctorium playlist" else "")
+                        detail = if (playlist.smart != null) t("Smart playlist{0}", (if (playlist.synced) t(" · Noctorium playlist") else ""))
                         else pluralTracks(playlist.trackCount) + " · " +
-                            if (playlist.synced && playlist.importedFrom == null) "Noctorium playlist"
-                            else (if (playlist.synced) "Noctorium playlist · " else "") + localPlaylistOrigin(playlist),
+                            if (playlist.synced && playlist.importedFrom == null) t("Noctorium playlist")
+                            else (if (playlist.synced) t("Noctorium playlist · ") else "") + localPlaylistOrigin(playlist),
                         artworkUrl = null,
                         pinned = playlist.libraryKey in pinned,
                         pin = { state.togglePin(playlist.libraryKey) },
@@ -1102,10 +1114,9 @@ private fun LibraryList(
                 }
                 library.playlists.isEmpty() && library.localPlaylists.isEmpty() -> item {
                     EmptyNote(
-                        "No playlists yet",
+                        t("No playlists yet"),
                         library.errorMessage
-                            ?: "Make one with + above -- a Noctorium playlist is on every device you use Noctorium on. Or connect " +
-                                "YouTube Music, SoundCloud, Spotify, Apple Music or Tidal under Settings to see yours from there.",
+                            ?: t("Make one with + above -- a Noctorium playlist is on every device you use Noctorium on. Or connect YouTube Music, SoundCloud, Spotify, Apple Music or Tidal under Settings to see yours from there."),
                     )
                 }
                 // Only playlists of this phone's own: nothing from an account to list under them.
@@ -1123,7 +1134,7 @@ private fun LibraryList(
                             )
                         }
                     }
-                    item { SectionHeading("From your accounts") }
+                    item { SectionHeading(t("From your accounts")) }
                     items(library.playlists.filterNot { it.isLikedCollection() }, key = { it.playlistKey }) { playlist ->
                         PlaylistRow(
                             title = playlist.title,
@@ -1187,7 +1198,7 @@ private fun PlaylistRow(
         if (pin != null) IconButton(pin) {
             Icon(
                 if (pinned) Glyph.PUSH_PIN.image else Glyph.PUSH_PIN_OUTLINE.image,
-                if (pinned) "Unpin" else "Pin to the top",
+                if (pinned) t("Unpin") else t("Pin to the top"),
                 tint = if (pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -1214,11 +1225,11 @@ private fun PlaylistScreen(playlist: Playlist, loading: Boolean, error: String?,
                     IconButton({ state.downloadAll(playlist.tracks) }, enabled = missing > 0) {
                         Icon(
                             if (missing > 0) Glyph.DOWNLOAD.image else Glyph.DOWNLOAD_DONE.image,
-                            if (missing > 0) "Download $missing" else "All downloaded",
+                            if (missing > 0) t("Download {0}", missing) else t("All downloaded"),
                         )
                     }
                 }
-                IconButton({ state.playPlaylist(playlist) }) { Icon(Glyph.PLAY_ARROW.image, "Play this playlist") }
+                IconButton({ state.playPlaylist(playlist) }) { Icon(Glyph.PLAY_ARROW.image, t("Play this playlist")) }
             }
         }
         // A window's title bar under the Windows skins, closed by its cross; the row it always was otherwise.
@@ -1229,7 +1240,7 @@ private fun PlaylistScreen(playlist: Playlist, loading: Boolean, error: String?,
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(state::closePlaylist) { Icon(Glyph.ARROW_BACK.image, "Back to the library") }
+                IconButton(state::closePlaylist) { Icon(Glyph.ARROW_BACK.image, t("Back to the library")) }
                 Column(Modifier.weight(1f)) {
                     Text(playlist.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -1270,7 +1281,7 @@ private fun PlaylistScreen(playlist: Playlist, loading: Boolean, error: String?,
                 contentAlignment = Alignment.Center,
             ) { CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) }
 
-            playlist.tracks.isEmpty() -> EmptyNote("Nothing in here", "This playlist came back empty.")
+            playlist.tracks.isEmpty() -> EmptyNote(t("Nothing in here"), t("This playlist came back empty."))
 
             else -> LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
                 // The account's own YouTube playlists can be put in order from here, as on YouTube Music.
@@ -1287,13 +1298,13 @@ private fun PlaylistScreen(playlist: Playlist, loading: Boolean, error: String?,
                                 {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         IconButton({ state.moveInYouTubePlaylist(index, index - 1) }, enabled = index > 0, modifier = Modifier.size(36.dp)) {
-                                            Icon(Glyph.KEYBOARD_ARROW_UP.image, "Move up")
+                                            Icon(Glyph.KEYBOARD_ARROW_UP.image, t("Move up"))
                                         }
                                         IconButton(
                                             { state.moveInYouTubePlaylist(index, index + 1) },
                                             enabled = index < playlist.tracks.lastIndex,
                                             modifier = Modifier.size(36.dp),
-                                        ) { Icon(Glyph.KEYBOARD_ARROW_DOWN.image, "Move down") }
+                                        ) { Icon(Glyph.KEYBOARD_ARROW_DOWN.image, t("Move down")) }
                                         TrackMenuButton(track, state)
                                     }
                                 }
@@ -1319,16 +1330,16 @@ private fun DownloadsCard(downloads: app.noctorium.downloads.DownloadsState, sta
                 Icon(Glyph.DOWNLOAD_DONE.image, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Available offline", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text(t("Available offline"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     Text(
                         pluralTracks(downloads.entries.size) +
-                            if (downloads.active.isNotEmpty()) " · ${downloads.active.size} on the way" else "",
+                            if (downloads.active.isNotEmpty()) t(" · {0} on the way", downloads.active.size) else "",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
                     )
                 }
                 if (downloads.entries.isNotEmpty()) {
-                    IconButton({ state.playDownloads() }) { Icon(Glyph.PLAY_ARROW.image, "Play downloads") }
+                    IconButton({ state.playDownloads() }) { Icon(Glyph.PLAY_ARROW.image, t("Play downloads")) }
                 }
             }
             downloads.active.forEach { job ->
@@ -1337,7 +1348,7 @@ private fun DownloadsCard(downloads: app.noctorium.downloads.DownloadsState, sta
                 Spacer(Modifier.height(4.dp))
                 if (job.stage == DownloadStage.FAILED) {
                     Text(
-                        job.detail ?: "Could not download this one.",
+                        job.detail ?: t("Could not download this one."),
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 11.sp,
                     )
@@ -1414,25 +1425,25 @@ internal fun TrackMenuButton(
     val items: @Composable () -> Unit = {
             first { open = false }
             if (!sheet) DropdownMenuItem(
-                text = { Text("Play next") },
+                text = { Text(t("Play next")) },
                 leadingIcon = { Icon(Glyph.PLAYLIST_PLAY.image, null) },
                 onClick = { state.playNext(track); open = false },
             )
             DropdownMenuItem(
-                text = { Text("Add to queue") },
+                text = { Text(t("Add to queue")) },
                 leadingIcon = { Icon(Glyph.QUEUE_MUSIC.image, null) },
                 onClick = { state.addToQueue(track); open = false },
             )
             if (track.provider != app.noctorium.domain.ProviderType.RADIO) {
                 DropdownMenuItem(
-                    text = { Text("Start radio") },
+                    text = { Text(t("Start radio")) },
                     leadingIcon = { Icon(Glyph.RADIO.image, null) },
                     onClick = { state.startRadio(track); open = false },
                 )
                 // In a radio, a thumbs down: skipped, and kept out of it.
                 if (state.radio.collectAsStateWithLifecycle().value.name != null && state.queue.state.value.tracks.any { it.queueKey == track.queueKey }) {
                     DropdownMenuItem(
-                        text = { Text("Not for this radio") },
+                        text = { Text(t("Not for this radio")) },
                         leadingIcon = { Icon(Glyph.REMOVE_CIRCLE_OUTLINE.image, null) },
                         onClick = { state.notForThisRadio(track); open = false },
                     )
@@ -1445,14 +1456,14 @@ internal fun TrackMenuButton(
                 if (artists.size > 1) {
                     artists.forEach { artist ->
                         DropdownMenuItem(
-                            text = { Text("Go to ${artist.name}", maxLines = 1) },
+                            text = { Text(t("Go to {0}", artist.name), maxLines = 1) },
                             leadingIcon = { Icon(Glyph.ACCOUNT_CIRCLE.image, null) },
                             onClick = { state.openArtist(artist, track); open = false },
                         )
                     }
                 } else {
                     DropdownMenuItem(
-                        text = { Text("Go to ${artists.firstOrNull()?.name ?: track.artistLine}", maxLines = 1) },
+                        text = { Text(t("Go to {0}", artists.firstOrNull()?.name ?: track.artistLine), maxLines = 1) },
                         leadingIcon = { Icon(Glyph.ACCOUNT_CIRCLE.image, null) },
                         onClick = { state.openArtistOf(track); open = false },
                     )
@@ -1462,36 +1473,36 @@ internal fun TrackMenuButton(
             if (likes.supports(track) && !sheet) {
                 val liked = likes.isLiked(track)
                 DropdownMenuItem(
-                    text = { Text(if (liked) "Remove from likes" else "Like on ${track.provider.displayName}") },
+                    text = { Text(if (liked) t("Remove from likes") else t("Like on {0}", track.provider.displayName)) },
                     leadingIcon = { Icon(if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, null) },
                     onClick = { state.toggleLike(track); open = false },
                 )
             }
             when {
                 job != null && job.stage != DownloadStage.FAILED -> DropdownMenuItem(
-                    text = { Text("Downloading… ${(job.progress * 100).roundToInt()}%") },
+                    text = { Text(t("Downloading… {0}%", (job.progress * 100).roundToInt())) },
                     leadingIcon = { Icon(Glyph.DOWNLOADING.image, null) },
                     onClick = { state.cancelDownload(onDisk.queueKey); open = false },
                 )
                 job != null -> DropdownMenuItem(
-                    text = { Text("Download failed — try again") },
+                    text = { Text(t("Download failed — try again")) },
                     leadingIcon = { Icon(Glyph.ERROR_OUTLINE.image, null, tint = MaterialTheme.colorScheme.error) },
                     onClick = { state.cancelDownload(onDisk.queueKey); state.downloadTrack(track); open = false },
                 )
                 kept -> DropdownMenuItem(
-                    text = { Text("Remove download") },
+                    text = { Text(t("Remove download")) },
                     leadingIcon = { Icon(Glyph.DOWNLOAD_DONE.image, null, tint = MaterialTheme.colorScheme.primary) },
                     onClick = { state.deleteDownload(onDisk.queueKey); open = false },
                 )
                 keepable -> DropdownMenuItem(
-                    text = { Text("Download for offline") },
+                    text = { Text(t("Download for offline")) },
                     leadingIcon = { Icon(Glyph.DOWNLOAD.image, null) },
                     onClick = { state.downloadTrack(track); open = false },
                 )
             }
             if (keepable) {
                 DropdownMenuItem(
-                    text = { Text("Save a copy…") },
+                    text = { Text(t("Save a copy…")) },
                     leadingIcon = { Icon(Glyph.SAVE_ALT.image, null) },
                     onClick = { state.exportTrack(track); open = false },
                 )
@@ -1513,29 +1524,29 @@ internal fun TrackMenuButton(
             // line that decides whether anybody reaches it leaves no trace at all.
             if (canAddToPlaylist && !sheet) {
                 DropdownMenuItem(
-                    text = { Text("Add to playlist…") },
+                    text = { Text(t("Add to playlist…")) },
                     leadingIcon = { Icon(Glyph.PLAYLIST_ADD.image, null) },
                     onClick = { open = false; addOpen = true },
                 )
             }
             HorizontalDivider()
             DropdownMenuItem(
-                text = { Text(if (pinned) "Unpin from Home" else "Pin to Home") },
+                text = { Text(if (pinned) t("Unpin from Home") else t("Pin to Home")) },
                 leadingIcon = { Icon(if (pinned) Glyph.PUSH_PIN.image else Glyph.PUSH_PIN_OUTLINE.image, null) },
                 onClick = { state.togglePin(track); open = false },
             )
             DropdownMenuItem(
-                text = { Text("Edit details…") },
+                text = { Text(t("Edit details…")) },
                 leadingIcon = { Icon(Glyph.EDIT.image, null) },
                 onClick = { open = false; editOpen = true },
             )
             if (!sheet) DropdownMenuItem(
-                text = { Text("Copy link") },
+                text = { Text(t("Copy link")) },
                 leadingIcon = { Icon(Glyph.LINK.image, null) },
                 onClick = { state.copyTrackLink(track); open = false },
             )
             DropdownMenuItem(
-                text = { Text("Share card") },
+                text = { Text(t("Share card")) },
                 leadingIcon = { Icon(Glyph.SHARE.image, null) },
                 onClick = { open = false; scope.launch(kotlinx.coroutines.Dispatchers.Main) { shareCard(context, state, track) } },
             )
@@ -1544,7 +1555,7 @@ internal fun TrackMenuButton(
 
     Box {
         IconButton({ open = true }) {
-            Icon(Glyph.MORE_VERT.image, "Track actions", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Glyph.MORE_VERT.image, t("Track actions"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!sheet) {
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) { items() }
@@ -1598,21 +1609,21 @@ private fun TrackMenuSheet(
                     IconButton({ state.toggleLike(track) }, enabled = !likes.isBusy(track)) {
                         Icon(
                             if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image,
-                            if (liked) "Remove from likes" else "Like",
+                            if (liked) t("Remove from likes") else t("Like"),
                             tint = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
-                IconButton(close) { Icon(Glyph.CLOSE.image, "Close") }
+                IconButton(close) { Icon(Glyph.CLOSE.image, t("Close")) }
             }
             HorizontalDivider(Modifier.padding(top = 12.dp))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                SheetTile(Glyph.PLAYLIST_PLAY, "Play next", Modifier.weight(1f)) { state.playNext(track); close() }
-                if (addToPlaylist != null) SheetTile(Glyph.PLAYLIST_ADD, "Save to playlist", Modifier.weight(1f), addToPlaylist)
-                SheetTile(Glyph.LINK, "Copy link", Modifier.weight(1f)) { state.copyTrackLink(track); close() }
+                SheetTile(Glyph.PLAYLIST_PLAY, t("Play next"), Modifier.weight(1f)) { state.playNext(track); close() }
+                if (addToPlaylist != null) SheetTile(Glyph.PLAYLIST_ADD, t("Save to playlist"), Modifier.weight(1f), addToPlaylist)
+                SheetTile(Glyph.LINK, t("Copy link"), Modifier.weight(1f)) { state.copyTrackLink(track); close() }
             }
             items()
         }
@@ -1676,11 +1687,11 @@ internal fun AddToPlaylistDialog(track: Track, state: AppState, dismiss: () -> U
 
     SkinnedAlertDialog(
         onDismissRequest = dismiss,
-        title = "Add to playlist",
+        title = t("Add to playlist"),
         text = {
             if (writable.isEmpty() && own.isEmpty()) {
                 Text(
-                    "No playlists of your own yet. Make one and this track goes into it.",
+                    t("No playlists of your own yet. Make one and this track goes into it."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                 )
@@ -1720,8 +1731,8 @@ internal fun AddToPlaylistDialog(track: Track, state: AppState, dismiss: () -> U
                 }
             }
         },
-        confirmButton = { SkinnedTextButton({ naming = true }) { Text("New playlist…") } },
-        dismissButton = { SkinnedTextButton(dismiss) { Text("Cancel") } },
+        confirmButton = { SkinnedTextButton({ naming = true }) { Text(t("New playlist…")) } },
+        dismissButton = { SkinnedTextButton(dismiss) { Text(t("Cancel")) } },
     )
 }
 
@@ -1738,17 +1749,16 @@ internal fun EditTrackDialog(track: Track, existing: TrackEdit?, state: AppState
     var artist by remember { mutableStateOf(track.artistLine) }
     SkinnedAlertDialog(
         onDismissRequest = dismiss,
-        title = "Edit details",
+        title = t("Edit details"),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Changes what this track is called here, in the queue, in lyrics searches and in what is " +
-                        "scrobbled. Only on this phone; the service is not told.",
+                    t("Changes what this track is called here, in the queue, in lyrics searches and in what is scrobbled. Only on this phone; the service is not told."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                 )
-                OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(artist, { artist = it }, label = { Text("Artist") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(title, { title = it }, label = { Text(t("Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(artist, { artist = it }, label = { Text(t("Artist")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
@@ -1759,14 +1769,14 @@ internal fun EditTrackDialog(track: Track, existing: TrackEdit?, state: AppState
                     artist.takeIf { it.trim() != track.artistLine.trim() || existing?.artist != null },
                 )
                 dismiss()
-            }) { Text("Save") }
+            }) { Text(t("Save")) }
         },
         dismissButton = {
             Row {
                 if (existing != null) {
-                    SkinnedTextButton({ state.clearTrackEdit(track); dismiss() }) { Text("Use the service's") }
+                    SkinnedTextButton({ state.clearTrackEdit(track); dismiss() }) { Text(t("Use the service's")) }
                 }
-                SkinnedTextButton(dismiss) { Text("Cancel") }
+                SkinnedTextButton(dismiss) { Text(t("Cancel")) }
             }
         },
     )

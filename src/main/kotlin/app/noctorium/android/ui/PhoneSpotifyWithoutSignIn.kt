@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -92,11 +93,10 @@ internal fun SpotifyPublicPlaylistsCard(settings: SettingsState, state: AppState
     }
 
     SettingsCardShell(anchor = SettingIds.SPOTIFY_PUBLIC_PLAYLISTS) {
-        CardHeading(Glyph.PUBLIC.image, "Public playlists by link", tint = ProviderType.SPOTIFY.badgeColour())
+        CardHeading(Glyph.PUBLIC.image, t("Public playlists by link"), tint = ProviderType.SPOTIFY.badgeColour())
         Spacer(Modifier.height(6.dp))
         Text(
-            "No account is needed, and no Premium. Each playlist followed is read again whenever the library is, " +
-                "so it stays as it is on Spotify.",
+            t("No account is needed, and no Premium. Each playlist followed is read again whenever the library is, so it stays as it is on Spotify."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
         )
@@ -106,21 +106,21 @@ internal fun SpotifyPublicPlaylistsCard(settings: SettingsState, state: AppState
         OutlinedTextField(
             link,
             { link = it.take(500) },
-            label = { Text("Link to a public playlist") },
+            label = { Text(t("Link to a public playlist")) },
             placeholder = { Text("open.spotify.com/playlist/…", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             singleLine = true,
-            supportingText = { Text("In Spotify: Share, then Copy link to playlist.") },
+            supportingText = { Text(t("In Spotify: Share, then Copy link to playlist.")) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { add() }),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        SkinnedButton({ add() }, enabled = canAdd) { Text("Add") }
-        if (spotify.addingPublicPlaylist) Waiting("Reading the playlist from Spotify's public page…")
+        SkinnedButton({ add() }, enabled = canAdd) { Text(t("Add")) }
+        if (spotify.addingPublicPlaylist) Waiting(t("Reading the playlist from Spotify's public page…"))
         spotify.publicMessage?.let { Note(it) }
         if (spotify.publicPlaylists.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            Text("Followed", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(t("Followed"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             spotify.publicPlaylists.forEach { playlist ->
                 PublicPlaylistRow(
                     playlist,
@@ -142,7 +142,7 @@ internal fun SpotifyPublicPlaylistsCard(settings: SettingsState, state: AppState
 private fun PublicPlaylistRow(playlist: SpotifyPublicPlaylistState, open: () -> Unit, remove: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = "Open in the library", onClick = open).padding(vertical = 2.dp),
+            Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = t("Open in the library"), onClick = open).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Glyph.QUEUE_MUSIC.image, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -165,7 +165,7 @@ private fun PublicPlaylistRow(playlist: SpotifyPublicPlaylistState, open: () -> 
             }
         }
         Spacer(Modifier.width(4.dp))
-        SkinnedTextButton(remove) { Text("Remove") }
+        SkinnedTextButton(remove) { Text(t("Remove")) }
     }
 }
 
@@ -184,24 +184,23 @@ internal fun SpotifyImportCard(settings: SettingsState, state: AppState) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { chosen: Uri? ->
         val uri = chosen ?: return@rememberLauncherForActivityResult
         state.importSpotifyData(importFileName(resolver.displayName(uri), uri.lastPathSegment)) {
-            resolver.openInputStream(uri) ?: throw FileNotFoundException("Android could not open it")
+            resolver.openInputStream(uri) ?: throw FileNotFoundException(t("Android could not open it"))
         }
     }
 
     SettingsCardShell(anchor = SettingIds.SPOTIFY_IMPORT) {
-        CardHeading(Glyph.SAVE_ALT.image, "Import your Spotify data", tint = ProviderType.SPOTIFY.badgeColour())
+        CardHeading(Glyph.SAVE_ALT.image, t("Import your Spotify data"), tint = ProviderType.SPOTIFY.badgeColour())
         Spacer(Modifier.height(6.dp))
         Text(
-            "Every playlist you made on Spotify, and your Liked Songs, as playlists of Noctorium's own, with no sign-in. " +
-                SPOTIFY_DATA_EXPORT_HOW,
+            t("Every playlist you made on Spotify, and your Liked Songs, as playlists of Noctorium's own, with no sign-in. {0}", SPOTIFY_DATA_EXPORT_HOW),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
         )
         Spacer(Modifier.height(8.dp))
         LimitsNotice(SPOTIFY_DATA_EXPORT_LIMITS)
         Spacer(Modifier.height(10.dp))
-        SkinnedButton({ picker.launch(SPOTIFY_EXPORT_TYPES) }, enabled = !import.importing) { Text("Choose file") }
-        if (import.importing) Waiting(import.progress ?: "Importing…")
+        SkinnedButton({ picker.launch(SPOTIFY_EXPORT_TYPES) }, enabled = !import.importing) { Text(t("Choose file")) }
+        if (import.importing) Waiting(import.progress ?: t("Importing…"))
         import.message?.takeIf { !import.importing }?.let { said ->
             Spacer(Modifier.height(10.dp))
             Row {

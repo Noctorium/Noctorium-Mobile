@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,15 +40,15 @@ internal fun UpdateCard(settings: SettingsState, state: AppState) {
     val file = available?.file
 
     SettingsCardShell {
-        CardHeading(Glyph.SYSTEM_UPDATE_ALT.image, "Updates")
+        CardHeading(Glyph.SYSTEM_UPDATE_ALT.image, t("Updates"))
         Text(
             when {
                 // The same version offered again: this is another device's build, and this brings the device's own.
                 available != null && available.version.toString() == updates.currentVersion ->
-                    "${available.file?.name ?: "Another build"} is the Noctorium made for this device. Installing it keeps everything you have."
-                available != null -> "Noctorium ${available.version} is out. You have ${updates.currentVersion}."
-                updates.currentVersion.isBlank() -> "This build does not say which version it is."
-                else -> "You have ${updates.currentVersion}, which is the newest."
+                    t("{0} is the Noctorium made for this device. Installing it keeps everything you have.", available.file?.name ?: t("Another build"))
+                available != null -> t("Noctorium {0} is out. You have {1}.", available.version, updates.currentVersion)
+                updates.currentVersion.isBlank() -> t("This build does not say which version it is.")
+                else -> t("You have {0}, which is the newest.", updates.currentVersion)
             },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
@@ -66,7 +67,7 @@ internal fun UpdateCard(settings: SettingsState, state: AppState) {
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator({ fraction }, Modifier.fillMaxWidth())
             Text(
-                "Downloading… ${(fraction * 100).toInt()}%",
+                t("Downloading… {0}%", (fraction * 100).toInt()),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -76,14 +77,14 @@ internal fun UpdateCard(settings: SettingsState, state: AppState) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (available != null && file != null && available.sha256 != null) {
                 SkinnedButton({ state.installUpdate() }, enabled = !updates.busy) {
-                    Text(if (updates.downloading != null) "Downloading…" else "Update", fontSize = 13.sp)
+                    Text(if (updates.downloading != null) t("Downloading…") else t("Update"), fontSize = 13.sp)
                 }
             }
             if (available != null) {
-                SkinnedTextButton({ state.openReleasePage() }) { Text("What's new", fontSize = 13.sp) }
+                SkinnedTextButton({ state.openReleasePage() }) { Text(t("What's new"), fontSize = 13.sp) }
             }
             SkinnedTextButton({ state.checkForUpdates() }, enabled = !updates.busy) {
-                Text(if (updates.checking) "Checking…" else "Check now", fontSize = 13.sp)
+                Text(if (updates.checking) t("Checking…") else t("Check now"), fontSize = 13.sp)
             }
         }
 
@@ -93,9 +94,9 @@ internal fun UpdateCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.CHECK_UPDATES) { Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Look for updates automatically", fontSize = 13.sp)
+                Text(t("Look for updates automatically"), fontSize = 13.sp)
                 Text(
-                    "When you open Noctorium, and every six hours. Nothing downloads without asking.",
+                    t("When you open Noctorium, and every six hours. Nothing downloads without asking."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                 )
@@ -105,8 +106,7 @@ internal fun UpdateCard(settings: SettingsState, state: AppState) {
 
         if (available != null) {
             Text(
-                "Android will ask before it installs anything, and the first time it will ask you to " +
-                    "allow Noctorium to install apps at all.",
+                t("Android will ask before it installs anything, and the first time it will ask you to allow Noctorium to install apps at all."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -115,7 +115,7 @@ internal fun UpdateCard(settings: SettingsState, state: AppState) {
 }
 
 private fun megabytes(bytes: Long): String =
-    if (bytes <= 0) "size unknown" else "%.0f MB".format(bytes / 1_048_576.0)
+    if (bytes <= 0) t("size unknown") else "%.0f MB".format(bytes / 1_048_576.0)
 
 /**
  * The one time updating interrupts: the launch check found something and nobody has been told.
@@ -142,25 +142,22 @@ internal fun UpdatePrompt(state: AppState) {
         // can read the track list through is a modal competing with what it is covering.
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 1f),
         icon = { Icon(Glyph.SYSTEM_UPDATE_ALT.image, null) },
-        title = "Noctorium ${offer.version} is out",
+        title = t("Noctorium {0} is out", offer.version),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     if (updates.currentVersion.isBlank()) {
-                        "Do you want to update?"
+                        t("Do you want to update?")
                     } else {
-                        "You have ${updates.currentVersion}. Do you want to update?"
+                        t("You have {0}. Do you want to update?", updates.currentVersion)
                     },
                     fontSize = 14.sp,
                 )
                 Text(
                     if (itself) {
-                        "Noctorium downloads it" +
-                            (offer.file?.bytes?.takeIf { it > 0 }?.let { " (${megabytes(it)})" } ?: "") +
-                            " and hands it to Android's installer, which asks again before anything " +
-                            "is replaced."
+                        t("Noctorium downloads it{0} and hands it to Android's installer, which asks again before anything is replaced.", (offer.file?.bytes?.takeIf { it > 0 }?.let { " (${megabytes(it)})" } ?: ""))
                     } else {
-                        "There is no file here this phone can install, so this opens the release page."
+                        t("There is no file here this phone can install, so this opens the release page.")
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
@@ -168,8 +165,8 @@ internal fun UpdatePrompt(state: AppState) {
             }
         },
         confirmButton = {
-            SkinnedButton(state::acceptUpdate) { Text(if (itself) "Update" else "Open the release page") }
+            SkinnedButton(state::acceptUpdate) { Text(if (itself) t("Update") else t("Open the release page")) }
         },
-        dismissButton = { SkinnedTextButton(state::dismissUpdate) { Text("Not now") } },
+        dismissButton = { SkinnedTextButton(state::dismissUpdate) { Text(t("Not now")) } },
     )
 }

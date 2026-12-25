@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -20,7 +21,7 @@ import java.nio.file.Path
 class AndroidBridge(private val context: Context) : SystemBridge {
 
     override fun openUrl(url: String) {
-        require(url.startsWith("https://")) { "Only secure links can be opened" }
+        require(url.startsWith("https://")) { t("Only secure links can be opened") }
         context.startActivity(
             Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
@@ -46,7 +47,7 @@ class AndroidBridge(private val context: Context) : SystemBridge {
                 .setType("audio/*")
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(Intent.createChooser(share, "Send this track").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent.createChooser(share, t("Send this track")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 

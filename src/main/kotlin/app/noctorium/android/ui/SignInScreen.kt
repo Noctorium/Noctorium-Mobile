@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -145,19 +146,19 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(close) { Icon(Glyph.CLOSE.image, "Cancel") }
+                IconButton(close) { Icon(Glyph.CLOSE.image, t("Cancel")) }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Sign in to ${provider.displayName}",
+                        t("Sign in to {0}", provider.displayName),
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp,
                     )
                     Text(
                         when {
 
-                            checking -> "Checking with Apple…"
-                            byItself -> "Noctorium carries on by itself once you are in."
-                            else -> "Press Done when you are signed in."
+                            checking -> t("Checking with Apple…")
+                            byItself -> t("Noctorium carries on by itself once you are in.")
+                            else -> t("Press Done when you are signed in.")
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
@@ -170,8 +171,7 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                         problem = null
                         if (byItself) {
                             if (!handOver(again = true)) {
-                                problem = "Apple has not signed this page in yet. Finish signing in, and Noctorium " +
-                                    "carries on by itself."
+                                problem = t("Apple has not signed this page in yet. Finish signing in, and Noctorium carries on by itself.")
                             }
                             return@SkinnedButton
                         }
@@ -179,8 +179,7 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                         scope.launch {
                             val saved = WebViewSignIn.saveSession(provider)
                             if (saved == null) {
-                                problem = "You are not signed in yet — the page gave back no session. " +
-                                    "Finish signing in, then press Done."
+                                problem = t("You are not signed in yet — the page gave back no session. Finish signing in, then press Done.")
                                 saving = false
                                 return@launch
                             }
@@ -209,7 +208,7 @@ internal fun SignInScreen(provider: ProviderType, state: AppState, close: () -> 
                     if (busy) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     } else {
-                        Text("Done")
+                        Text(t("Done"))
                     }
                 }
             }

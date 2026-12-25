@@ -1,5 +1,7 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.Language
+import app.noctorium.language.t
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Switch
@@ -94,7 +96,7 @@ import app.noctorium.settings.TimeDisplay
 internal fun HomeLookCard(settings: SettingsState, state: AppState) {
     val hidden = settings.preferences.hiddenHomeParts
     SettingsCardShell {
-        CardHeading(Glyph.HOME.image, "Home")
+        CardHeading(Glyph.HOME.image, t("Home"))
         Spacer(Modifier.height(6.dp))
         SettingAnchor(SettingIds.HOME_PARTS) {
             HomePart.entries.forEach { part ->
@@ -117,10 +119,9 @@ internal fun HomeLookCard(settings: SettingsState, state: AppState) {
 internal fun PlayerButtonsCard(settings: SettingsState, state: AppState) {
     val hidden = settings.preferences.phone.hiddenPlayerButtons
     SettingsCardShell {
-        CardHeading(Glyph.TUNE.image, "Player buttons")
+        CardHeading(Glyph.TUNE.image, t("Player buttons"))
         Text(
-            "Play, pause, next and previous always stay. A hidden sleep timer or Connect button still " +
-                "appears while it is in use.",
+            t("Play, pause, next and previous always stay. A hidden sleep timer or Connect button still appears while it is in use."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
@@ -138,16 +139,16 @@ internal fun PlayerButtonsCard(settings: SettingsState, state: AppState) {
 
 /** Where on the phone's player each button sits, so switching it off is not a guess at what goes. */
 private fun playerButtonWhere(button: PlayerButton): String = when (button) {
-    PlayerButton.SHUFFLE -> "On the full screen, and on the Slim and Toolbar player bars."
-    PlayerButton.REPEAT -> "On the full screen, and on the Slim and Toolbar player bars."
-    PlayerButton.LIKE -> "The heart under the track on the full screen, and on the Toolbar 2 player bar."
-    PlayerButton.LYRICS -> "The Aa at the top of the full screen."
-    PlayerButton.SLEEP_TIMER -> "The moon at the top of the full screen."
-    PlayerButton.DEVICES -> "Noctorium Connect, at the top of the full screen."
-    PlayerButton.VOLUME -> "Volume, mute and the boost, beside the heart on the full screen."
-    PlayerButton.SPEED -> "The dial under the seek bar on the full screen. It stays while the speed is not normal."
-    PlayerButton.QUEUE -> "Beside the Aa at the top of the full screen; it opens the queue over the song. On Toolbar 2, the Queue tab."
-    PlayerButton.STOP -> "Back to the start of the song, beside play on the full screen and on Toolbar 2. Off until asked for; the Toolbar player bar always has it."
+    PlayerButton.SHUFFLE -> t("On the full screen, and on the Slim and Toolbar player bars.")
+    PlayerButton.REPEAT -> t("On the full screen, and on the Slim and Toolbar player bars.")
+    PlayerButton.LIKE -> t("The heart under the track on the full screen, and on the Toolbar 2 player bar.")
+    PlayerButton.LYRICS -> t("The Aa at the top of the full screen.")
+    PlayerButton.SLEEP_TIMER -> t("The moon at the top of the full screen.")
+    PlayerButton.DEVICES -> t("Noctorium Connect, at the top of the full screen.")
+    PlayerButton.VOLUME -> t("Volume, mute and the boost, beside the heart on the full screen.")
+    PlayerButton.SPEED -> t("The dial under the seek bar on the full screen. It stays while the speed is not normal.")
+    PlayerButton.QUEUE -> t("Beside the Aa at the top of the full screen; it opens the queue over the song. On Toolbar 2, the Queue tab.")
+    PlayerButton.STOP -> t("Back to the start of the song, beside play on the full screen and on Toolbar 2. Off until asked for; the Toolbar player bar always has it.")
 }
 
 /** What Noctorium calls you, on the home screen's greeting. */
@@ -156,17 +157,17 @@ internal fun ProfileNameCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     var name by remember(preferences.profileName) { mutableStateOf(preferences.profileName) }
     SettingsCardShell {
-        CardHeading(Glyph.ACCOUNT_CIRCLE.image, "Your name")
+        CardHeading(Glyph.ACCOUNT_CIRCLE.image, t("Your name"))
         Spacer(Modifier.height(10.dp))
         SettingAnchor(SettingIds.YOUR_NAME) {
             OutlinedTextField(
                 name,
                 { name = it.take(60) },
-                label = { Text("Your name") },
+                label = { Text(t("Your name")) },
                 singleLine = true,
                 trailingIcon = {
                     if (name != preferences.profileName) {
-                        SkinnedTextButton({ state.setProfileName(name) }) { Text("Save") }
+                        SkinnedTextButton({ state.setProfileName(name) }) { Text(t("Save")) }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -180,9 +181,9 @@ internal fun ProfileNameCard(settings: SettingsState, state: AppState) {
 internal fun ThemeCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.PALETTE.image, "Theme")
+        CardHeading(Glyph.PALETTE.image, t("Theme"))
         Text(
-            "Noctorium's own, and the palettes you may know from your editor. The desktop and the phone share it.",
+            t("Noctorium's own, and the palettes you may know from your editor. The desktop and the phone share it."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
@@ -191,7 +192,7 @@ internal fun ThemeCard(settings: SettingsState, state: AppState) {
             // The themes, by family: "Mocha" on its own means nothing and "Catppuccin Mocha" does. Each chip
             // carries the theme's page with its accent on it, and a Glow theme's light, so the choice can be made by eye.
             offeredThemes.groupBy { it.family }.forEach { (family, presets) ->
-                ChoiceRow("Theme · $family") {
+                ChoiceRow(t("Theme · {0}", family)) {
                     presets.forEach { preset ->
                         val colours = preset.colours ?: preferences.customTheme
                         SkinnedFilterChip(
@@ -244,11 +245,11 @@ private const val SWATCH_GLOW = 2.5f
 internal fun ColourCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.COLOR_LENS.image, "Colour and surfaces")
+        CardHeading(Glyph.COLOR_LENS.image, t("Colour and surfaces"))
         Spacer(Modifier.height(10.dp))
 
         SettingAnchor(SettingIds.ACCENT) {
-            ChoiceRow("Accent") {
+            ChoiceRow(t("Accent")) {
                 AccentPreset.entries.forEach { accent ->
                     val swatch = accent.argb
                         ?: preferences.themeColours().accent.takeIf { accent == AccentPreset.THEME }
@@ -278,7 +279,7 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.SURFACES) {
             // The buttons and the page apart, so glass buttons can float over a solid page or solid ones over the wash.
-            ChoiceRow("Button surfaces") {
+            ChoiceRow(t("Button surfaces")) {
                 SurfaceStyle.entries.forEach { style ->
                     SkinnedFilterChip(
                         selected = preferences.surfaceStyle == style,
@@ -288,14 +289,14 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
                 }
             }
             Text(
-                if (preferences.surfaceStyle.isGlass) "The player, the tabs and the search box float as glass, bending what scrolls beneath them."
-                else "The player, the tabs and the search box in the theme's own colours.",
+                if (preferences.surfaceStyle.isGlass) t("The player, the tabs and the search box float as glass, bending what scrolls beneath them.")
+                else t("The player, the tabs and the search box in the theme's own colours."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 10.dp),
             )
             val background = preferences.backgroundSurface ?: preferences.surfaceStyle
-            ChoiceRow("Background surfaces") {
+            ChoiceRow(t("Background surfaces")) {
                 SurfaceStyle.entries.forEach { style ->
                     SkinnedFilterChip(
                         selected = background == style,
@@ -305,8 +306,8 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
                 }
             }
             Text(
-                if (background.isGlass) "The page takes the colour of the cover playing, blurred, for the glass to bend."
-                else "The page in the theme's own colour.",
+                if (background.isGlass) t("The page takes the colour of the cover playing, blurred, for the glass to bend.")
+                else t("The page in the theme's own colour."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 10.dp),
@@ -316,9 +317,9 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Material 3 Expressive", fontSize = 13.sp)
+                    Text(t("Material 3 Expressive"), fontSize = 13.sp)
                     Text(
-                        "Big rounded shapes, and from Android 12 the colours of your wallpaper in place of the theme's.",
+                        t("Big rounded shapes, and from Android 12 the colours of your wallpaper in place of the theme's."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp,
                     )
                 }
@@ -328,7 +329,7 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.CORNERS) {
-            ChoiceRow("Corners") {
+            ChoiceRow(t("Corners")) {
                 CornerStyle.entries.forEach { corner ->
                     SkinnedFilterChip(
                         selected = preferences.cornerStyle == corner,
@@ -341,8 +342,7 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
         // Said rather than left to be found out: under a Windows theme the two choices above wait for another one.
         if (LocalSkin.current != ThemeSkin.STANDARD) {
             Text(
-                "The Windows themes draw their own corners, bars and taskbar, so the glass and the corners come " +
-                    "back with any other theme.",
+                t("The Windows themes draw their own corners, bars and taskbar, so the glass and the corners come back with any other theme."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -354,11 +354,29 @@ internal fun ColourCard(settings: SettingsState, state: AppState) {
 internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.TEXT_FIELDS.image, "Text and layout")
+        CardHeading(Glyph.TEXT_FIELDS.image, t("Text and layout"))
         Spacer(Modifier.height(10.dp))
 
+        SettingAnchor(SettingIds.LANGUAGE) {
+            ChoiceRow(t("Language")) {
+                Language.entries.forEach { language ->
+                    SkinnedFilterChip(
+                        selected = preferences.language == language,
+                        onClick = { state.setLanguage(language) },
+                        label = { Text(if (language == Language.SYSTEM) t("System") else language.displayName, fontSize = 11.sp) },
+                    )
+                }
+            }
+            Text(
+                t("What Noctorium is written in. System follows this phone."),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
+        }
+
         SettingAnchor(SettingIds.TEXT_SIZE) {
-            ChoiceRow("Text size") {
+            ChoiceRow(t("Text size")) {
                 TextSize.entries.forEach { size ->
                     SkinnedFilterChip(
                         selected = preferences.textSize == size,
@@ -368,7 +386,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
                 }
             }
             Text(
-                "Everything at once, on top of the phone's own text size.",
+                t("Everything at once, on top of the phone's own text size."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 10.dp),
@@ -377,7 +395,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.TYPEFACE) {
             // Each chip is set in its own typeface, so the choice is made by looking rather than by name.
-            ChoiceRow("Typeface") {
+            ChoiceRow(t("Typeface")) {
                 FontChoice.entries.forEach { font ->
                     SkinnedFilterChip(
                         selected = preferences.font == font,
@@ -396,7 +414,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.HOME_LAYOUT) {
-            ChoiceRow("Home layout") {
+            ChoiceRow(t("Home layout")) {
                 app.noctorium.settings.HomeLayout.entries.forEach { layout ->
                     SkinnedFilterChip(
                         selected = preferences.homeLayout == layout,
@@ -414,7 +432,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.CARD_SIZE) {
-            ChoiceRow("Card size") {
+            ChoiceRow(t("Card size")) {
                 CardSize.entries.forEach { size ->
                     SkinnedFilterChip(
                         selected = preferences.cardSize == size,
@@ -426,7 +444,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.SERVICE_BADGES) {
-            ChoiceRow("Service badges") {
+            ChoiceRow(t("Service badges")) {
                 BadgePolicy.entries.forEach { policy ->
                     SkinnedFilterChip(
                         selected = preferences.badgePolicy == policy,
@@ -438,7 +456,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.OPENS_ON) {
-            ChoiceRow("Opens on") {
+            ChoiceRow(t("Opens on")) {
                 StartPage.entries.forEach { page ->
                     SkinnedFilterChip(
                         selected = preferences.startPage == page,
@@ -450,7 +468,7 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.SETTINGS_BUTTON) {
-            ChoiceRow("Settings button") {
+            ChoiceRow(t("Settings button")) {
                 SettingsButton.entries.forEach { placement ->
                     SkinnedFilterChip(
                         selected = preferences.settingsButton == placement,
@@ -463,8 +481,8 @@ internal fun TextAndLayoutCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.ANIMATIONS) {
             Toggle(
-                "Animations",
-                "Screens ease in, pages slide, and a new track's name rises into place. Off makes every change instant.",
+                t("Animations"),
+                t("Screens ease in, pages slide, and a new track's name rises into place. Off makes every change instant."),
                 preferences.animations,
                 onChange = state::setAnimations,
             )
@@ -477,14 +495,14 @@ internal fun PlayerBarCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     val playback by state.playback.collectAsStateWithLifecycle()
     SettingsCardShell {
-        CardHeading(Glyph.SMART_DISPLAY.image, "Player bar")
+        CardHeading(Glyph.SMART_DISPLAY.image, t("Player bar"))
         Spacer(Modifier.height(10.dp))
 
         SettingAnchor(SettingIds.SEEK_BAR) {
             // Each drawn as it will be, the Bars from the song that is playing, so the choice is made by eye.
-            Text("Seek bar", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(t("Seek bar"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "On the now playing screen, and as the thin line along the player bar.",
+                t("On the now playing screen, and as the thin line along the player bar."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 6.dp),
@@ -499,7 +517,7 @@ internal fun PlayerBarCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.PLAYER_BAR_POSITION) {
-            ChoiceRow("Where it sits") {
+            ChoiceRow(t("Where it sits")) {
                 PlayerBarPosition.entries.forEach { position ->
                     SkinnedFilterChip(
                         selected = preferences.playerBarPosition == position,
@@ -511,7 +529,7 @@ internal fun PlayerBarCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.PLAYER_BAR_LAYOUT) {
-            Text("Layout", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
+            Text(t("Layout"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
             PlayerBarPicker(preferences.phone.playerBarStyle) { layout -> state.updatePhone { copy(playerBarStyle = layout) } }
             Text(
                 preferences.phone.playerBarStyle.description,
@@ -525,11 +543,11 @@ internal fun PlayerBarCard(settings: SettingsState, state: AppState) {
         val taskbar = LocalSkin.current != ThemeSkin.STANDARD || preferences.phone.playerBarStyle == PhonePlayerBarStyle.TASKBAR
         SettingAnchor(SettingIds.TASKBAR_CLOCK) {
             Toggle(
-                "Show the clock",
+                t("Show the clock"),
                 if (taskbar) {
-                    "The time in the taskbar's tray, as Windows showed it. Off gives its room to the buttons beside it."
+                    t("The time in the taskbar's tray, as Windows showed it. Off gives its room to the buttons beside it.")
                 } else {
-                    "The time in a taskbar's tray: on the Taskbar player bar, and under the Windows themes."
+                    t("The time in a taskbar's tray: on the Taskbar player bar, and under the Windows themes.")
                 },
                 preferences.taskbarClock,
                 enabled = taskbar,
@@ -539,7 +557,7 @@ internal fun PlayerBarCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.TIME_DISPLAY) {
-            ChoiceRow("Time shows") {
+            ChoiceRow(t("Time shows")) {
                 TimeDisplay.entries.forEach { display ->
                     SkinnedFilterChip(
                         selected = preferences.timeDisplay == display,
@@ -563,11 +581,11 @@ private const val PREVIEW_SEED = "noctorium"
 internal fun NowPlayingLookCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.ALBUM.image, "Now playing")
+        CardHeading(Glyph.ALBUM.image, t("Now playing"))
         Spacer(Modifier.height(10.dp))
 
         SettingAnchor(SettingIds.NOW_PLAYING_LAYOUT) {
-            Text("Layout", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
+            Text(t("Layout"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
             NowPlayingPicker(preferences.phone.nowPlayingLayout) { layout -> state.updatePhone { copy(nowPlayingLayout = layout) } }
             Text(
                 preferences.phone.nowPlayingLayout.description,
@@ -578,7 +596,7 @@ internal fun NowPlayingLookCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.TRACK_MENU) {
-            ChoiceRow("Song menu") {
+            ChoiceRow(t("Song menu")) {
                 app.noctorium.settings.TrackMenuStyle.entries.forEach { style ->
                     SkinnedFilterChip(
                         selected = preferences.phone.trackMenuStyle == style,
@@ -596,7 +614,7 @@ internal fun NowPlayingLookCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.COVER_SHAPE) {
-            ChoiceRow("Cover shape") {
+            ChoiceRow(t("Cover shape")) {
                 ArtworkShape.entries.forEach { shape ->
                     SkinnedFilterChip(
                         selected = preferences.phone.artworkShape == shape,
@@ -609,13 +627,12 @@ internal fun NowPlayingLookCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.AMBIENT_BACKDROP) {
             Toggle(
-                "Ambient backdrop",
+                t("Ambient backdrop"),
                 // A Glow theme's light is its backdrop, so there the switch counts only where the desktop asked for the cover.
                 if (preferences.themeGlow == null) {
-                    "Tints the now playing screen with the artwork behind it."
+                    t("Tints the now playing screen with the artwork behind it.")
                 } else {
-                    "On a Glow theme its own light is the backdrop, and the artwork is behind it only when the " +
-                        "desktop's backdrop is the blurred cover."
+                    t("On a Glow theme its own light is the backdrop, and the artwork is behind it only when the desktop's backdrop is the blurred cover.")
                 },
                 preferences.ambientBackdrop,
                 onChange = state::setAmbientBackdrop,
@@ -646,7 +663,7 @@ internal fun LastFmCard(settings: SettingsState, state: AppState) = Audioscrobbl
     AudioscrobblerSite.LAST_FM,
     settings.scrobbling.lastFm,
     anchor = SettingIds.LAST_FM,
-    about = "Counts what you listen to, wherever you listen. You sign in on Last.fm's own page.",
+    about = t("Counts what you listen to, wherever you listen. You sign in on Last.fm's own page."),
     connect = state::beginLastFmLogin,
     finish = state::finishLastFmLogin,
     disconnect = state::disconnectLastFm,
@@ -658,7 +675,7 @@ internal fun LibreFmCard(settings: SettingsState, state: AppState) = Audioscrobb
     AudioscrobblerSite.LIBRE_FM,
     settings.scrobbling.libreFm,
     anchor = SettingIds.LIBRE_FM,
-    about = "The free scrobbling service. You sign in on its own page, as with Last.fm.",
+    about = t("The free scrobbling service. You sign in on its own page, as with Last.fm."),
     connect = state::beginLibreFmLogin,
     finish = state::finishLibreFmLogin,
     disconnect = state::disconnectLibreFm,
@@ -694,25 +711,25 @@ private fun AudioscrobblerCard(
         )
         when (service.status) {
             ScrobbleConnectionStatus.CONNECTED -> {
-                Text(service.username?.let { "Connected as $it" } ?: "Connected.", fontSize = 13.sp)
+                Text(service.username?.let { t("Connected as {0}", it) } ?: t("Connected."), fontSize = 13.sp)
                 Spacer(Modifier.height(8.dp))
-                SkinnedOutlinedButton(disconnect) { Text("Disconnect") }
+                SkinnedOutlinedButton(disconnect) { Text(t("Disconnect")) }
             }
             ScrobbleConnectionStatus.AWAITING_APPROVAL -> ScrobblerWaiting(site, service, finish, cancel = disconnect, state)
             ScrobbleConnectionStatus.CONNECTING -> Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text(service.message ?: "Starting ${site.displayName} sign-in…", fontSize = 12.sp)
+                Text(service.message ?: t("Starting {0} sign-in…", site.displayName), fontSize = 12.sp)
             }
             ScrobbleConnectionStatus.ERROR -> {
-                Text(service.message ?: "Something went wrong.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                Text(service.message ?: t("Something went wrong."), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
-                SkinnedButton(connect) { Text("Connect again") }
+                SkinnedButton(connect) { Text(t("Connect again")) }
             }
             ScrobbleConnectionStatus.DISCONNECTED -> {
-                Text(service.message ?: "Not connected.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text(service.message ?: t("Not connected."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
-                SkinnedButton(connect) { Text("Connect") }
+                SkinnedButton(connect) { Text(t("Sign in")) }
             }
         }
     }
@@ -735,7 +752,7 @@ private fun ScrobblerWaiting(
     cancel: () -> Unit,
     state: AppState,
 ) {
-    Text(service.message ?: "Allow Noctorium on ${site.displayName}'s page, and it connects by itself.", fontSize = 12.sp)
+    Text(service.message ?: t("Allow Noctorium on {0}'s page, and it connects by itself.", site.displayName), fontSize = 12.sp)
     service.approvalUrl?.let { page ->
         Spacer(Modifier.height(6.dp))
         SelectionContainer {
@@ -750,21 +767,21 @@ private fun ScrobblerWaiting(
     }
     Spacer(Modifier.height(10.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SkinnedButton(finish) { Text("Finish sign-in") }
+        SkinnedButton(finish) { Text(t("Finish sign-in")) }
         service.approvalUrl?.let { page ->
             SkinnedOutlinedButton({ state.copyScrobblerSignInLink(site) }) {
                 Icon(Glyph.CONTENT_COPY.image, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Copy link")
+                Text(t("Copy link"))
             }
             SkinnedOutlinedButton({ state.openExternalUrl(page) }) {
                 Icon(Glyph.OPEN_IN_NEW.image, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Open again")
+                Text(t("Open again"))
             }
         }
         // Centred on its row: under the Windows themes a text button is the smaller push button of a dialog's Cancel.
-        SkinnedTextButton(cancel, Modifier.align(Alignment.CenterVertically)) { Text("Cancel") }
+        SkinnedTextButton(cancel, Modifier.align(Alignment.CenterVertically)) { Text(t("Cancel")) }
     }
 }
 
@@ -777,25 +794,25 @@ internal fun ListenBrainzCard(settings: SettingsState, state: AppState) {
         CardHeading(Glyph.HISTORY.image, "ListenBrainz")
         Spacer(Modifier.height(6.dp))
         Text(
-            scrobbling.listenBrainz.username?.let { "Connected as $it" } ?: "Not connected.",
+            scrobbling.listenBrainz.username?.let { t("Connected as {0}", it) } ?: t("Not connected."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         if (scrobbling.listenBrainz.status == ScrobbleConnectionStatus.CONNECTED) {
             Spacer(Modifier.height(8.dp))
-            SkinnedOutlinedButton(state::disconnectListenBrainz) { Text("Disconnect") }
+            SkinnedOutlinedButton(state::disconnectListenBrainz) { Text(t("Disconnect")) }
         } else {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 token,
                 { token = it.trim() },
-                label = { Text("User token") },
+                label = { Text(t("User token")) },
                 singleLine = true,
-                supportingText = { Text("From listenbrainz.org, under Settings.") },
+                supportingText = { Text(t("From listenbrainz.org, under Settings.")) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
-            SkinnedButton({ state.connectListenBrainz(token) }, enabled = token.isNotBlank()) { Text("Connect") }
+            SkinnedButton({ state.connectListenBrainz(token) }, enabled = token.isNotBlank()) { Text(t("Sign in")) }
         }
     }
 }
@@ -810,11 +827,10 @@ internal fun LyricsCard(settings: SettingsState, state: AppState) {
     val preferred = settings.preferences.lyricsProvider
 
     SettingsCardShell(anchor = SettingIds.LYRICS_SOURCE) {
-        CardHeading(Glyph.LYRICS.image, "Open lyrics on")
+        CardHeading(Glyph.LYRICS.image, t("Open lyrics on"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Eight sources are asked at once. Choose one to read first whenever it has the song, or let the " +
-                "best answer win. Tapping a source above the lyrics changes this too.",
+            t("Eight sources are asked at once. Choose one to read first whenever it has the song, or let the best answer win. Tapping a source above the lyrics changes this too."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
@@ -823,7 +839,7 @@ internal fun LyricsCard(settings: SettingsState, state: AppState) {
             SkinnedFilterChip(
                 selected = preferred == null,
                 onClick = state::clearPreferredLyricsProvider,
-                label = { Text("The best answer", fontSize = 11.sp) },
+                label = { Text(t("The best answer"), fontSize = 11.sp) },
             )
             LyricsProviderId.entries.forEach { provider ->
                 SkinnedFilterChip(
@@ -846,7 +862,7 @@ internal fun LyricsLookCard(settings: SettingsState, state: AppState) {
     val look = settings.preferences.lyrics
 
     SettingsCardShell {
-        CardHeading(Glyph.FORMAT_SIZE.image, "How lyrics look")
+        CardHeading(Glyph.FORMAT_SIZE.image, t("How lyrics look"))
         Spacer(Modifier.height(10.dp))
         Surface(
             color = MaterialTheme.colorScheme.background.copy(alpha = .6f),
@@ -854,14 +870,14 @@ internal fun LyricsLookCard(settings: SettingsState, state: AppState) {
             modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
         ) {
             Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-                LyricLine("A line already sung", active = false, synced = true, look = look)
-                LyricLine("The line being sung", active = true, synced = true, look = look)
-                LyricLine("A line still to come", active = false, synced = true, look = look)
+                LyricLine(t("A line already sung"), active = false, synced = true, look = look)
+                LyricLine(t("The line being sung"), active = true, synced = true, look = look)
+                LyricLine(t("A line still to come"), active = false, synced = true, look = look)
             }
         }
 
         SettingAnchor(SettingIds.LYRICS_SIZE) {
-            ChoiceRow("Size") {
+            ChoiceRow(t("Size")) {
                 LyricsSize.entries.forEach { size ->
                     SkinnedFilterChip(
                         selected = look.size == size,
@@ -872,7 +888,7 @@ internal fun LyricsLookCard(settings: SettingsState, state: AppState) {
             }
         }
         SettingAnchor(SettingIds.LYRICS_ALIGNMENT) {
-            ChoiceRow("Lined up") {
+            ChoiceRow(t("Lined up")) {
                 LyricsAlignment.entries.forEach { alignment ->
                     SkinnedFilterChip(
                         selected = look.alignment == alignment,
@@ -884,32 +900,32 @@ internal fun LyricsLookCard(settings: SettingsState, state: AppState) {
         }
         SettingAnchor(SettingIds.LYRICS_DIM) {
             Toggle(
-                "Dim the other lines",
-                "So the eye finds the one being sung. Off sets every line at full strength, with that one in the accent.",
+                t("Dim the other lines"),
+                t("So the eye finds the one being sung. Off sets every line at full strength, with that one in the accent."),
                 look.dimOtherLines,
             ) { dim -> state.updateLyricsLook { copy(dimOtherLines = dim) } }
         }
         SettingAnchor(SettingIds.LYRICS_FONT) {
-            ChoiceRow("Typeface") {
+            ChoiceRow(t("Typeface")) {
                 (listOf<FontChoice?>(null) + FontChoice.entries).forEach { font ->
-                    SkinnedFilterChip(selected = look.font == font, onClick = { state.updateLyricsLook { copy(font = font) } }, label = { Text(font?.displayName ?: "As everywhere", fontSize = 11.sp) })
+                    SkinnedFilterChip(selected = look.font == font, onClick = { state.updateLyricsLook { copy(font = font) } }, label = { Text(font?.displayName ?: t("As everywhere"), fontSize = 11.sp) })
                 }
             }
         }
         SettingAnchor(SettingIds.LYRICS_SPACING) {
-            ChoiceRow("Line spacing") {
+            ChoiceRow(t("Line spacing")) {
                 LyricsSpacing.entries.forEach { spacing ->
                     SkinnedFilterChip(selected = look.spacing == spacing, onClick = { state.updateLyricsLook { copy(spacing = spacing) } }, label = { Text(spacing.displayName, fontSize = 11.sp) })
                 }
             }
         }
         SettingAnchor(SettingIds.LYRICS_HIGHLIGHT) {
-            ChoiceRow("The line being sung") {
+            ChoiceRow(t("The line being sung")) {
                 LyricsHighlight.entries.forEach { highlight ->
                     SkinnedFilterChip(selected = look.highlight == highlight, onClick = { state.updateLyricsLook { copy(highlight = highlight) } }, label = { Text(highlight.displayName, fontSize = 11.sp) })
                 }
             }
-            Toggle("Light round it", "A soft light round the line being sung.", look.glow) { on -> state.updateLyricsLook { copy(glow = on) } }
+            Toggle(t("Light round it"), t("A soft light round the line being sung."), look.glow) { on -> state.updateLyricsLook { copy(glow = on) } }
         }
     }
 }
@@ -936,30 +952,29 @@ private fun CustomThemeEditor(current: ThemeColours, apply: (ThemeColours) -> Un
     val readable = complete && contrastRatio(parsed[3]!!, parsed[0]!!) >= 4.5
 
     Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Your colours", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(t("Your colours"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HexField("Background", background, Modifier.weight(1f)) { background = it }
-            HexField("Panel", panel, Modifier.weight(1f)) { panel = it }
+            HexField(t("Background"), background, Modifier.weight(1f)) { background = it }
+            HexField(t("Panel"), panel, Modifier.weight(1f)) { panel = it }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HexField("Card", card, Modifier.weight(1f)) { card = it }
-            HexField("Text", text, Modifier.weight(1f)) { text = it }
+            HexField(t("Card"), card, Modifier.weight(1f)) { card = it }
+            HexField(t("Text"), text, Modifier.weight(1f)) { text = it }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HexField("Muted text", subtext, Modifier.weight(1f)) { subtext = it }
-            HexField("Accent", accent, Modifier.weight(1f)) { accent = it }
+            HexField(t("Muted text"), subtext, Modifier.weight(1f)) { subtext = it }
+            HexField(t("Accent"), accent, Modifier.weight(1f)) { accent = it }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Light theme", fontSize = 13.sp)
-                Text("Dark writing on a pale page.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text(t("Light theme"), fontSize = 13.sp)
+                Text(t("Dark writing on a pale page."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             SkinnedSwitch(light, { light = it })
         }
         if (complete && !readable) {
             Text(
-                "The text and the background are too close to read comfortably (contrast " +
-                    "${"%.1f".format(contrastRatio(parsed[3]!!, parsed[0]!!))}, where 4.5 is the floor).",
+                t("The text and the background are too close to read comfortably (contrast {0}, where 4.5 is the floor).", "%.1f".format(contrastRatio(parsed[3]!!, parsed[0]!!))),
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 11.sp,
             )
@@ -967,7 +982,7 @@ private fun CustomThemeEditor(current: ThemeColours, apply: (ThemeColours) -> Un
         SkinnedButton(
             onClick = { apply(ThemeColours(parsed[0]!!, parsed[1]!!, parsed[2]!!, parsed[3]!!, parsed[4]!!, parsed[5]!!, light)) },
             enabled = complete,
-        ) { Text("Apply") }
+        ) { Text(t("Apply")) }
     }
 }
 

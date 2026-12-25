@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import app.noctorium.settings.ButtonShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -208,7 +209,7 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
             if (settings.preferences.nowPlayingBackdrop != NowPlayingBackdrop.PLAIN) AmbientBackdrop(track.artworkUrl) else SkinDesktop()
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars))) {
                 SkinWindow(
-                    title = "Now Playing",
+                    title = t("Now Playing"),
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
                     close = close,
                     minimise = close,
@@ -221,15 +222,15 @@ internal fun NowPlayingScreen(state: AppState, openConnect: () -> Unit = {}, clo
                     }
                 }
                 TaskbarStrip {
-                    StartButton(pressed = false, named = true, description = "Home") {
+                    StartButton(pressed = false, named = true, description = t("Home")) {
                         state.navigate(Destination.HOME)
                         close()
                     }
                     Spacer(Modifier.width(6.dp))
-                    TaskbarButton(chosen = true, description = "Now Playing", modifier = Modifier.weight(1f), onClick = close) { ink ->
+                    TaskbarButton(chosen = true, description = t("Now Playing"), modifier = Modifier.weight(1f), onClick = close) { ink ->
                         WindowIcon(16.dp)
                         Spacer(Modifier.width(6.dp))
-                        Text("Now Playing", color = ink, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                        Text(t("Now Playing"), color = ink, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
                     }
                     // The tray holds only the clock here, so it goes with it.
                     if (settings.preferences.taskbarClock) {
@@ -353,7 +354,7 @@ private fun QueueSheetOverNowPlaying(open: Boolean, playback: PlaybackState, sta
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable(onClickLabel = "Back to the song") { shut.value() }
+                            .clickable(onClickLabel = t("Back to the song")) { shut.value() }
                             .then(swipeDownCloses)
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -382,7 +383,7 @@ private fun QueueSheetOverNowPlaying(open: Boolean, playback: PlaybackState, sta
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable(onClickLabel = "Back to the song") { shut.value() }
+                                .clickable(onClickLabel = t("Back to the song")) { shut.value() }
                                 .then(swipeDownCloses)
                                 .padding(top = 12.dp, bottom = 8.dp),
                             contentAlignment = Alignment.Center,
@@ -419,7 +420,7 @@ private fun NowPlayingToolbar(screen: NowPlaying) {
     val hidden = screen.hidden
     Row(Modifier.fillMaxWidth().height(46.dp).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            if (screen.showLyrics) "Lyrics" else screen.track.provider.displayName,
+            if (screen.showLyrics) t("Lyrics") else screen.track.provider.displayName,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
             maxLines = 1,
@@ -444,7 +445,7 @@ private fun NowPlayingToolbar(screen: NowPlaying) {
                     }
                 }
                 else -> if (showsPlayerButton(hidden, PlayerButton.QUEUE)) {
-                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, "Queue") }
+                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, t("Queue")) }
                 }
             }
         }
@@ -552,7 +553,7 @@ private fun UpNextHandle(screen: NowPlaying) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "Open the queue") { open.value() }
+            .clickable(onClickLabel = t("Open the queue")) { open.value() }
             // Room round the bar for a thumb, now the bar is all there is.
             .padding(top = 12.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -615,10 +616,10 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
     val sleepTimer by screen.state.sleepTimer.collectAsStateWithLifecycle()
     val hidden = screen.hidden
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(screen.close) { Icon(Glyph.EXPAND_MORE.image, "Close") }
+        IconButton(screen.close) { Icon(Glyph.EXPAND_MORE.image, t("Close")) }
         Spacer(Modifier.weight(1f))
         Text(
-            if (screen.showLyrics) "Lyrics" else "Now playing",
+            if (screen.showLyrics) t("Lyrics") else t("Now playing"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
         )
@@ -641,7 +642,7 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
                     }
                 }
                 else -> if (queueButton && showsPlayerButton(hidden, PlayerButton.QUEUE)) {
-                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, "Queue") }
+                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, t("Queue")) }
                 }
             }
         }
@@ -651,7 +652,7 @@ internal fun NowPlayingTopBar(screen: NowPlaying, speedOnTop: Boolean = false, q
 /** The visualiser, large over the song, from its button: not for a song in Spotify's app, where nothing can be heard. */
 @Composable
 private fun VisualiserButton(screen: NowPlaying) {
-    if (!screen.onSpotify && !screen.remote && screen.settings.preferences.visualiserPlace == VisualiserPlace.BUTTON) IconButton(screen.openSound) { Icon(Glyph.GRAPHIC_EQ.image, "Visualiser") }
+    if (!screen.onSpotify && !screen.remote && screen.settings.preferences.visualiserPlace == VisualiserPlace.BUTTON) IconButton(screen.openSound) { Icon(Glyph.GRAPHIC_EQ.image, t("Visualiser")) }
 }
 
 /** The visualiser filling the screen, in the style chosen in Settings or Bars where that is off; a tap or back closes it. */
@@ -733,7 +734,7 @@ internal fun TrackHeading(
                 textAlign = when (lined) { Alignment.CenterHorizontally -> TextAlign.Center; Alignment.End -> TextAlign.End; else -> TextAlign.Start },
             )
             Text(
-                track.artistLine.ifBlank { "Unknown artist" },
+                track.artistLine.ifBlank { t("Unknown artist") },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp,
                 maxLines = 1,
@@ -793,7 +794,7 @@ internal fun TransportRow(
             IconButton(state::toggleShuffle, Modifier.litWash(queue.shuffleEnabled)) {
                 Icon(
                     Glyph.SHUFFLE.image,
-                    "Shuffle",
+                    t("Shuffle"),
                     tint = if (queue.shuffleEnabled) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -804,16 +805,16 @@ internal fun TransportRow(
         } else {
             Spacer(Modifier.size(side))
         }
-        IconButton(state::previous) { Icon(Glyph.SKIP_PREVIOUS.image, "Previous", Modifier.size(34.dp * scale)) }
+        IconButton(state::previous) { Icon(Glyph.SKIP_PREVIOUS.image, t("Previous"), Modifier.size(34.dp * scale)) }
         ShapedPlay { PlayPauseButton(screen.playback, state, size = (if (LocalButtonShape.current == ButtonShape.SQUARE) 38.dp else 44.dp) * scale) }
         // Stop, once it has been asked for: beside play, which it is the other half of.
         if (showsPlayerButton(hidden, PlayerButton.STOP, shown = screen.shown)) StopButton(state, size = 30.dp * scale)
-        IconButton(state::next, enabled = queue.hasNext) { Icon(Glyph.SKIP_NEXT.image, "Next", Modifier.size(34.dp * scale)) }
+        IconButton(state::next, enabled = queue.hasNext) { Icon(Glyph.SKIP_NEXT.image, t("Next"), Modifier.size(34.dp * scale)) }
         if (showsPlayerButton(hidden, PlayerButton.REPEAT)) {
             IconButton(state::cycleRepeat, Modifier.litWash(queue.repeatMode != RepeatMode.OFF)) {
                 Icon(
                     if (queue.repeatMode == RepeatMode.ONE) Glyph.REPEAT_ONE.image else Glyph.REPEAT.image,
-                    "Repeat",
+                    t("Repeat"),
                     tint = if (queue.repeatMode == RepeatMode.OFF) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
@@ -856,7 +857,7 @@ internal fun ToolsRow(screen: NowPlaying, speed: Boolean = true, spread: Boolean
                 IconButton({ state.toggleLike(track) }, modifier.popOn(liked, pop = liked), enabled = !likes.isBusy(track)) {
                     Icon(
                         if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image,
-                        if (liked) "Remove from likes" else "Like",
+                        if (liked) t("Remove from likes") else t("Like"),
                         tint = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -867,7 +868,7 @@ internal fun ToolsRow(screen: NowPlaying, speed: Boolean = true, spread: Boolean
             Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
                 TrackMenuButton(track, state)
                 if (showsPlayerButton(hidden, PlayerButton.QUEUE)) {
-                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, "Queue", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    IconButton(screen.openQueue) { Icon(Glyph.QUEUE_MUSIC.image, t("Queue"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
@@ -898,7 +899,7 @@ internal fun OnSpotifyLine(device: String?, modifier: Modifier = Modifier) {
         Icon(Glyph.SPEAKER.image, null, Modifier.size(15.dp), tint = green)
         Spacer(Modifier.width(5.dp))
         Text(
-            listOfNotNull("On Spotify", device).joinToString(" · "),
+            listOfNotNull(t("On Spotify"), device).joinToString(" · "),
             color = green,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
@@ -918,7 +919,7 @@ internal fun ConnectLine(connect: ConnectState, open: () -> Unit, modifier: Modi
     val text = connectStrip(connect) ?: return
     val accent = MaterialTheme.colorScheme.primary
     Row(
-        modifier.clickable(onClickLabel = "Open Connect", onClick = open),
+        modifier.clickable(onClickLabel = t("Open Connect"), onClick = open),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon((connect.target?.kind?.glyph() ?: Glyph.DEVICES).image, null, Modifier.size(15.dp), tint = accent)
@@ -937,7 +938,7 @@ internal fun SpeedButton(speed: Float, state: AppState, modifier: Modifier = Mod
     Box(modifier) {
         IconButton({ open = true }) {
             if (speed == 1f) {
-                Icon(Glyph.SPEED.image, "Speed: normal", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Glyph.SPEED.image, t("Speed: normal"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Text(speedLabel(speed), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -947,7 +948,7 @@ internal fun SpeedButton(speed: Float, state: AppState, modifier: Modifier = Mod
                 DropdownMenuItem(
                     text = { Text(speedLabel(step)) },
                     trailingIcon = {
-                        if (abs(step - speed) < 0.001f) Icon(Glyph.CHECK.image, "Chosen", tint = MaterialTheme.colorScheme.primary)
+                        if (abs(step - speed) < 0.001f) Icon(Glyph.CHECK.image, t("Chosen"), tint = MaterialTheme.colorScheme.primary)
                     },
                     onClick = { state.setPlaybackSpeed(step); open = false },
                 )
@@ -1010,7 +1011,7 @@ internal fun Seekbar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { bar() }
             Text(
-                if (live) "LIVE" else "${formatDuration((fraction * durationMs).toLong())} / ${trailingTimeFor((fraction * durationMs).toLong(), durationMs, display)}",
+                if (live) t("LIVE") else "${formatDuration((fraction * durationMs).toLong())} / ${trailingTimeFor((fraction * durationMs).toLong(), durationMs, display)}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(start = 8.dp),
             )
         }
@@ -1025,7 +1026,7 @@ internal fun Seekbar(
                 fontSize = 11.sp,
             )
             Text(
-                if (live) "LIVE" else trailingTimeFor((fraction * durationMs).toLong(), durationMs, display),
+                if (live) t("LIVE") else trailingTimeFor((fraction * durationMs).toLong(), durationMs, display),
                 color = if (live) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 fontWeight = if (live) FontWeight.Bold else null,

@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -18,4 +19,4 @@ internal fun opensArtist(track: Track?): Boolean =
  */
 internal fun Modifier.opensArtistOf(track: Track?, state: AppState): Modifier =
     if (!opensArtist(track)) this
-    else clickable(role = Role.Button, onClickLabel = "Open the artist") { state.openArtistOf(track!!) }
+    else clickable(role = Role.Button, onClickLabel = t("Open the artist")) { state.openArtistOf(track!!) }

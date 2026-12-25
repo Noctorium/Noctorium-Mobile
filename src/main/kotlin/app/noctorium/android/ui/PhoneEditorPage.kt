@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -123,7 +124,7 @@ import kotlin.math.roundToInt
  * PlayerEditor.kt in Base, and what can be changed about each part is PlayerEditorOptions.kt there.
  */
 
-internal enum class PlayerEditorKind(val title: String) { BAR("Customize player bar"), NOW_PLAYING("Customize Now playing") }
+internal enum class PlayerEditorKind(title: String) { BAR("Customize player bar"), NOW_PLAYING("Customize Now playing") ; private val titleInEnglish = title; val title: String get() = t(titleInEnglish) }
 
 /** Opens an editor page, from the cards on the Player bar and Now playing pages; set by Settings. */
 internal val LocalOpenEditor = staticCompositionLocalOf<(PlayerEditorKind) -> Unit> { {} }
@@ -133,7 +134,7 @@ internal val LocalOpenEditor = staticCompositionLocalOf<(PlayerEditorKind) -> Un
 internal fun PlayerBarEditorCard(settings: SettingsState, state: AppState) {
     val bar = settings.preferences.customPlayerBar
     EditorEntryCard(
-        "Your own player bar", "Build the bar part by part: what is on it, where, how big and in which colour.",
+        t("Your own player bar"), t("Build the bar part by part: what is on it, where, how big and in which colour."),
         bar.on, { on -> state.editPlayerBar { copy(on = on) } }, PlayerEditorKind.BAR,
     )
 }
@@ -143,7 +144,7 @@ internal fun PlayerBarEditorCard(settings: SettingsState, state: AppState) {
 internal fun NowPlayingEditorCard(settings: SettingsState, state: AppState) {
     val layout = settings.preferences.customNowPlaying
     EditorEntryCard(
-        "Your own Now playing", "Build Now playing block by block, top to bottom, with its own background.",
+        t("Your own Now playing"), t("Build Now playing block by block, top to bottom, with its own background."),
         layout.on, { on -> state.editNowPlaying { copy(on = on) } }, PlayerEditorKind.NOW_PLAYING,
     )
 }
@@ -239,14 +240,14 @@ private fun BarEditor(state: AppState, back: () -> Unit) {
             else face()
         }
     }) {
-        EditorOnSwitch("Use my own player bar", bar.on) { on -> session.edit(null, switch = true) { it.copy(on = on) } }
+        EditorOnSwitch(t("Use my own player bar"), bar.on) { on -> session.edit(null, switch = true) { it.copy(on = on) } }
         Presets(CustomPlayerBar.PRESETS.filter { it.shownOn(phone = true) }) { preset -> session.edit(null) { preset.value }; picked = null }
-        SectionTitle("Parts", "Hold a part and drag it from the tray onto the bar -- the seek bar too -- or between places and rows. Tap one to change it.")
+        SectionTitle(t("Parts"), t("Hold a part and drag it from the tray onto the bar -- the seek bar too -- or between places and rows. Tap one to change it."))
         DragBoard(
-            lanes = listOf(BoardLane(TRAY, "Not shown -- drag onto the bar", bar.hidden.filter { it.value.element.availableOn(phone = true) }.map { (i, it) -> BoardChip(i, it.element.displayName, barGlyph(it.element)) })) +
+            lanes = listOf(BoardLane(TRAY, t("Not shown -- drag onto the bar"), bar.hidden.filter { it.value.element.availableOn(phone = true) }.map { (i, it) -> BoardChip(i, it.element.displayName, barGlyph(it.element)) })) +
                 (0 until bar.boardLines).flatMap { line ->
                     BarZone.entries.map { zone ->
-                        BoardLane("${zone.name}:$line", if (line == 0) zone.displayName else "${zone.displayName}, row ${line + 1}", bar.placed(zone, line).map { (i, it) -> BoardChip(i, it.element.displayName, barGlyph(it.element)) }, vertical = true, group = line)
+                        BoardLane("${zone.name}:$line", if (line == 0) zone.displayName else t("{0}, row {1}", zone.displayName, line + 1), bar.placed(zone, line).map { (i, it) -> BoardChip(i, it.element.displayName, barGlyph(it.element)) }, vertical = true, group = line)
                     }
                 },
             picked = picked,
@@ -254,20 +255,20 @@ private fun BarEditor(state: AppState, back: () -> Unit) {
             drop = ::drop,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-            SkinnedTextButton({ session.edit(null) { it.add(BarElement.SPACER, BarZone.START) } }) { Text("+ Space", fontSize = 12.sp) }
-            SkinnedTextButton({ session.edit(null) { it.add(BarElement.DIVIDER, BarZone.START) } }) { Text("+ Divider", fontSize = 12.sp) }
+            SkinnedTextButton({ session.edit(null) { it.add(BarElement.SPACER, BarZone.START) } }) { Text(t("+ Space"), fontSize = 12.sp) }
+            SkinnedTextButton({ session.edit(null) { it.add(BarElement.DIVIDER, BarZone.START) } }) { Text(t("+ Divider"), fontSize = 12.sp) }
         }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         if (item != null && picked != null) {
             val index = picked!!
             Inspector(item.element.displayName, item, barPartOptions(item.element), { key, f -> session.edit("$index:$key") { it.with(index, f) } }, done = { picked = null }) {
-                SkinnedTextButton({ session.edit(null) { it.hide(index) }; picked = null }) { Text(if (item.element.repeatable) "Take out" else "Put away", fontSize = 12.sp) }
+                SkinnedTextButton({ session.edit(null) { it.hide(index) }; picked = null }) { Text(if (item.element.repeatable) t("Take out") else t("Put away"), fontSize = 12.sp) }
             }
         } else {
-            Inspector("The whole bar", bar, playerBarOptions(), { key, f -> session.edit(key, change = f) })
+            Inspector(t("The whole bar"), bar, playerBarOptions(), { key, f -> session.edit(key, change = f) })
         }
         val style = settings.preferences.phone.playerBarStyle
-        SkinnedTextButton({ session.edit(null) { CustomPlayerBar.of(style) }; picked = null }, Modifier.padding(top = 10.dp)) { Text("Start again from the bar I use now (${style.displayName})", fontSize = 12.sp) }
+        SkinnedTextButton({ session.edit(null) { CustomPlayerBar.of(style) }; picked = null }, Modifier.padding(top = 10.dp)) { Text(t("Start again from the bar I use now ({0})", style.displayName), fontSize = 12.sp) }
     }
 }
 
@@ -286,33 +287,33 @@ private fun NowPlayingEditor(state: AppState, back: () -> Unit) {
     }
 
     EditorScaffold(PlayerEditorKind.NOW_PLAYING.title, session, back, preview = { NowPlayingPreview(state, settings, layout, picked) { picked = it } }, previewBeside = true) {
-        EditorOnSwitch("Use my own Now playing", layout.on) { on -> session.edit(null, switch = true) { it.copy(on = on) } }
+        EditorOnSwitch(t("Use my own Now playing"), layout.on) { on -> session.edit(null, switch = true) { it.copy(on = on) } }
         Presets(CustomNowPlaying.PRESETS.filter { it.shownOn(phone = true) }) { preset -> session.edit(null) { preset.value }; picked = null }
-        SectionTitle("Blocks", "Laid out like the screen: hold a block and drag it into the top, a column or the foot. Tap one to change it. On a phone held upright the places stack, top to bottom.")
+        SectionTitle(t("Blocks"), t("Laid out like the screen: hold a block and drag it into the top, a column or the foot. Tap one to change it. On a phone held upright the places stack, top to bottom."))
         fun lane(zone: NowPlayingZone, title: String, group: Int? = null) =
             BoardLane(zone.name, title, layout.placed(zone).map { (i, it) -> BoardChip(i, it.block.displayName, blockGlyph(it.block)) }, vertical = true, group = group)
         DragBoard(
             lanes = listOf(
-                BoardLane(TRAY, "Not shown -- drag onto the screen", layout.hidden.filter { it.value.block.availableOn(phone = true) }.map { (i, it) -> BoardChip(i, it.block.displayName, blockGlyph(it.block)) }),
-                lane(NowPlayingZone.TOP, "Across the top"),
-                lane(NowPlayingZone.LEFT, "Left", 0), lane(NowPlayingZone.MIDDLE, "Middle", 0), lane(NowPlayingZone.RIGHT, "Right", 0),
-                lane(NowPlayingZone.BOTTOM, "Across the foot"),
+                BoardLane(TRAY, t("Not shown -- drag onto the screen"), layout.hidden.filter { it.value.block.availableOn(phone = true) }.map { (i, it) -> BoardChip(i, it.block.displayName, blockGlyph(it.block)) }),
+                lane(NowPlayingZone.TOP, t("Across the top")),
+                lane(NowPlayingZone.LEFT, t("Left"), 0), lane(NowPlayingZone.MIDDLE, t("Middle"), 0), lane(NowPlayingZone.RIGHT, t("Right"), 0),
+                lane(NowPlayingZone.BOTTOM, t("Across the foot")),
             ),
             picked = picked,
             pick = { picked = it },
             drop = ::drop,
         )
-        SkinnedTextButton({ session.edit(null) { it.add(NowPlayingBlock.SPACER) } }, Modifier.padding(vertical = 6.dp)) { Text("+ Space", fontSize = 12.sp) }
+        SkinnedTextButton({ session.edit(null) { it.add(NowPlayingBlock.SPACER) } }, Modifier.padding(vertical = 6.dp)) { Text(t("+ Space"), fontSize = 12.sp) }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         if (item != null && picked != null) {
             val index = picked!!
             Inspector(item.block.displayName, item, nowPlayingBlockOptions(item.block), { key, f -> session.edit("$index:$key") { it.with(index, f) } }, done = { picked = null }) {
-                SkinnedTextButton({ session.edit(null) { it.hide(index) }; picked = null }) { Text(if (item.block.repeatable) "Take out" else "Put away", fontSize = 12.sp) }
+                SkinnedTextButton({ session.edit(null) { it.hide(index) }; picked = null }) { Text(if (item.block.repeatable) t("Take out") else t("Put away"), fontSize = 12.sp) }
             }
         } else {
-            Inspector("The whole screen", layout, nowPlayingOptions(desktop = false), { key, f -> session.edit(key, change = f) })
+            Inspector(t("The whole screen"), layout, nowPlayingOptions(desktop = false), { key, f -> session.edit(key, change = f) })
         }
-        SkinnedTextButton({ session.edit(null) { CustomNowPlaying(on = true).normalised() }; picked = null }, Modifier.padding(top = 10.dp)) { Text("Start again from Like today", fontSize = 12.sp) }
+        SkinnedTextButton({ session.edit(null) { CustomNowPlaying(on = true).normalised() }; picked = null }, Modifier.padding(top = 10.dp)) { Text(t("Start again from Like today"), fontSize = 12.sp) }
     }
 }
 
@@ -332,10 +333,10 @@ private fun <T> EditorScaffold(
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(back) { Icon(Glyph.ARROW_BACK.image, "Back") }
+                IconButton(back) { Icon(Glyph.ARROW_BACK.image, t("Back")) }
                 Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                IconButton(session::undo, enabled = session.history.canUndo) { Icon(Glyph.UNDO.image, "Undo") }
-                IconButton(session::redo, enabled = session.history.canRedo) { Icon(Glyph.REDO.image, "Redo") }
+                IconButton(session::undo, enabled = session.history.canUndo) { Icon(Glyph.UNDO.image, t("Undo")) }
+                IconButton(session::redo, enabled = session.history.canRedo) { Icon(Glyph.REDO.image, t("Redo")) }
             }
             // On a screen wider than tall Now playing's preview goes beside the options; on a short one (a phone on its
             // side) the bar's, with no height to keep it in sight, scrolls away, the real bar below showing each change.
@@ -369,7 +370,7 @@ private fun EditorOnSwitch(title: String, on: Boolean, turn: (Boolean) -> Unit) 
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text(if (on) "In use. Changing anything here keeps it in use." else "Off: changing anything here turns it on.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text(if (on) t("In use. Changing anything here keeps it in use.") else t("Off: changing anything here turns it on."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         Switch(on, turn)
     }
@@ -383,7 +384,7 @@ private fun SectionTitle(title: String, about: String) {
 
 @Composable
 private fun <T> Presets(presets: List<EditorPreset<T>>, use: (EditorPreset<T>) -> Unit) {
-    SectionTitle("Start from", "A ready-made one to change from.")
+    SectionTitle(t("Start from"), t("A ready-made one to change from."))
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         presets.forEach { preset ->
             Surface(
@@ -605,7 +606,7 @@ private fun DragBoard(lanes: List<BoardLane>, picked: Int?, pick: (Int) -> Unit,
 private fun Offset.round() = IntOffset(x.roundToInt(), y.roundToInt())
 
 @Composable
-private fun EmptyLane() = Text("Drop parts here", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(8.dp))
+private fun EmptyLane() = Text(t("Drop parts here"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(8.dp))
 
 @Composable
 private fun Chip(chip: BoardChip, picked: Boolean, faded: Boolean, modifier: Modifier = Modifier) {
@@ -637,9 +638,9 @@ private fun <T> Inspector(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         actions()
-        done?.let { SkinnedTextButton(it) { Text("Done", fontSize = 12.sp) } }
+        done?.let { SkinnedTextButton(it) { Text(t("Done"), fontSize = 12.sp) } }
     }
-    if (options.none { it.shownFor(value) }) Text("Nothing to change about this one but where it goes.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+    if (options.none { it.shownFor(value) }) Text(t("Nothing to change about this one but where it goes."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
     options.filter { it.shownFor(value) }.forEach { option ->
         Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             when (option) {
@@ -700,7 +701,7 @@ private fun ColourChoice(current: Long, pick: (Long) -> Unit) {
                     .clickable { pick(argb) },
             )
         }
-        SkinnedFilterChip(selected = any, onClick = { any = !any }, label = { Text("Any colour", fontSize = 11.sp) })
+        SkinnedFilterChip(selected = any, onClick = { any = !any }, label = { Text(t("Any colour"), fontSize = 11.sp) })
     }
     if (any) AccentPicker(current, pick)
 }

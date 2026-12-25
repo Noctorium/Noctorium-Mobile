@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.noctorium.android.whenInWords
 import app.noctorium.bandcamp.BandcampGenre
 import app.noctorium.core.AppState
 import app.noctorium.core.Destination
@@ -73,7 +75,7 @@ import app.noctorium.settings.ThemeSkin
  * "Solarized Dark" rather than "Solarized Solarized Dark".
  */
 internal fun themeName(theme: ThemePreset): String = when {
-    theme == ThemePreset.CUSTOM -> "Your own colours"
+    theme == ThemePreset.CUSTOM -> t("Your own colours")
     theme.displayName == theme.family || ' ' in theme.displayName -> theme.displayName
     else -> "${theme.family} ${theme.displayName}"
 }
@@ -156,7 +158,7 @@ private fun SettingsHome(
         modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
         contentPadding = chromePadding(28.dp),
     ) {
-        item { ScreenTitle("Settings", "Accounts, services and how Noctorium behaves", close = { state.navigate(Destination.HOME) }) }
+        item { ScreenTitle(t("Settings"), t("Accounts, services and how Noctorium behaves"), close = { state.navigate(Destination.HOME) }) }
         item(key = "search") { SettingsSearchField(query, search) }
         if (query.isNotBlank()) {
             if (found.isEmpty()) item(key = "nothing") { NoSettingsFound(query) }
@@ -182,64 +184,71 @@ private fun SettingsHome(
         item {
             SettingsTile(
                 SettingsPage.ACCOUNT.glyph.image,
-                account.user?.displayName ?: "Noctorium account",
+                account.user?.displayName ?: t("Noctorium account"),
                 if (account.signedIn) {
-                    "${account.stats.streams} streamed · ${account.stats.uniqueTracks} different"
+                    t("{0} streamed · {1} different", account.stats.streams, account.stats.uniqueTracks)
                 } else {
-                    "Sign in to count what you listen to"
+                    t("Sign in to count what you listen to")
                 },
                 active = account.signedIn,
             ) { open(SettingsPage.ACCOUNT, null) }
         }
         item {
-            SettingsTile(SettingsPage.PROFILE.glyph.image, preferences.profileName, "Your local profile and history") {
+            SettingsTile(SettingsPage.PROFILE.glyph.image, preferences.profileName, t("Your local profile and history")) {
                 open(SettingsPage.PROFILE, null)
             }
         }
         item {
             val sync by state.playlistSyncState.collectAsStateWithLifecycle()
-            SettingsTile(SettingsPage.NOCTORIUM_PLAYLISTS.glyph.image, "Noctorium playlists", noctoriumPlaylistsSubtitle(sync)) {
+            SettingsTile(SettingsPage.NOCTORIUM_PLAYLISTS.glyph.image, t("Noctorium playlists"), noctoriumPlaylistsSubtitle(sync)) {
                 open(SettingsPage.NOCTORIUM_PLAYLISTS, null)
             }
+        }
+        item {
+            SettingsTile(
+                SettingsPage.BACKUP.glyph.image, t("Backup and sync"),
+                if (preferences.settingsSync) t("The same settings on every device") else t("Your settings in a file, or on every device"),
+                active = preferences.settingsSync,
+            ) { open(SettingsPage.BACKUP, null) }
         }
 
         item { SectionLabel(SettingsSection.LOOK.title) }
         item {
-            SettingsTile(SettingsPage.THEME.glyph.image, "Theme and colour", "${themeName(preferences.theme)} · ${preferences.accent.displayName} accent") {
+            SettingsTile(SettingsPage.THEME.glyph.image, t("Theme and colour"), t("{0} · {1} accent", themeName(preferences.theme), preferences.accent.displayName)) {
                 open(SettingsPage.THEME, null)
             }
         }
         item {
             SettingsTile(
                 SettingsPage.TEXT_AND_LAYOUT.glyph.image,
-                "Text and layout",
-                "${preferences.textSize.displayName} text · ${preferences.font.displayName} typeface",
+                t("Text and layout"),
+                t("{0} text · {1} typeface", preferences.textSize.displayName, preferences.font.displayName),
             ) { open(SettingsPage.TEXT_AND_LAYOUT, null) }
         }
         item {
             val hidden = preferences.hiddenHomeParts.size
             SettingsTile(
                 SettingsPage.HOME_LOOK.glyph.image,
-                "Home",
-                if (hidden == 0) "Everything Home has" else "$hidden ${if (hidden == 1) "part" else "parts"} put away",
+                t("Home"),
+                if (hidden == 0) t("Everything Home has") else t("{0} put away", app.noctorium.domain.counted(hidden, "part")),
             ) { open(SettingsPage.HOME_LOOK, null) }
         }
         item {
             SettingsTile(
                 SettingsPage.PLAYER_BAR.glyph.image,
-                "Player bar",
-                "${preferences.phone.playerBarStyle.displayName} bar · ${preferences.progressBarStyle.displayName} seek bar",
+                t("Player bar"),
+                t("{0} bar · {1} seek bar", preferences.phone.playerBarStyle.displayName, preferences.progressBarStyle.displayName),
             ) { open(SettingsPage.PLAYER_BAR, null) }
         }
         item {
             SettingsTile(
                 SettingsPage.NOW_PLAYING.glyph.image,
-                "Now playing",
-                "${preferences.phone.nowPlayingLayout.displayName} layout · ${preferences.visualiser.displayName} visualiser",
+                t("Now playing"),
+                t("{0} layout · {1} visualiser", preferences.phone.nowPlayingLayout.displayName, preferences.visualiser.displayName),
             ) { open(SettingsPage.NOW_PLAYING, null) }
         }
         item {
-            SettingsTile(SettingsPage.ICONS.glyph.image, "Icons", "${shownIconSet(preferences.iconSet).displayName} icons") {
+            SettingsTile(SettingsPage.ICONS.glyph.image, t("Icons"), t("{0} icons", shownIconSet(preferences.iconSet).displayName)) {
                 open(SettingsPage.ICONS, null)
             }
         }
@@ -247,8 +256,8 @@ private fun SettingsHome(
             val tabs = visibleTabs(preferences.phone.hiddenDestinations, preferences.settingsButton == app.noctorium.settings.SettingsButton.HOME).size
             SettingsTile(
                 SettingsPage.TABS.glyph.image,
-                "Tabs",
-                "$tabs tabs" + if (preferences.phone.navigationLabels) ", named" else ", icons only",
+                t("Tabs"),
+                t("{0} tabs", tabs) + if (preferences.phone.navigationLabels) t(", named") else t(", icons only"),
             ) { open(SettingsPage.TABS, null) }
         }
 
@@ -256,7 +265,7 @@ private fun SettingsHome(
         item {
             SettingsTile(
                 SettingsPage.PLAYBACK.glyph.image,
-                "Playback",
+                t("Playback"),
                 playbackSummary(preferences.copy(autoplay = false)).replaceFirstChar { it.uppercase() },
             ) { open(SettingsPage.PLAYBACK, null) }
         }
@@ -264,23 +273,23 @@ private fun SettingsHome(
             // The page was only ever reached through the settings search: here it is with the rest.
             SettingsTile(
                 SettingsPage.ENGINE.glyph.image,
-                "Engine and song cache",
-                (if (preferences.noctoriumEngine) "Noctorium engine" else "Original engine") +
-                    (if (preferences.noctoriumPlayer) " · Noctorium player" else "") +
-                    if (preferences.songCache) " · keeping songs as they play" else " · song cache off",
+                t("Engine and song cache"),
+                (if (preferences.noctoriumEngine) t("Noctorium engine") else t("Original engine")) +
+                    (if (preferences.noctoriumPlayer) t(" · Noctorium player") else "") +
+                    if (preferences.songCache) t(" · keeping songs as they play") else t(" · song cache off"),
             ) { open(SettingsPage.ENGINE, null) }
         }
         item {
             SettingsTile(
                 SettingsPage.AUTOPLAY.glyph.image,
-                "Autoplay and the queue",
-                if (preferences.autoplay) "Autoplay on · ${preferences.autoplayFrom.displayName}" else "Autoplay off",
+                t("Autoplay and the queue"),
+                if (preferences.autoplay) t("Autoplay on · {0}", preferences.autoplayFrom.displayName) else t("Autoplay off"),
             ) { open(SettingsPage.AUTOPLAY, null) }
         }
         item {
             SettingsTile(
                 SettingsPage.SOUND.glyph.image,
-                "Sound",
+                t("Sound"),
                 soundSummary(preferences.equalizer, LocalEqualizerAvailable.current, preferences.volumeBoostPercent),
                 active = preferences.equalizer.enabled && LocalEqualizerAvailable.current,
             ) { open(SettingsPage.SOUND, null) }
@@ -288,15 +297,15 @@ private fun SettingsHome(
         item {
             SettingsTile(
                 SettingsPage.LYRICS.glyph.image,
-                "Lyrics",
-                preferences.lyricsProvider?.let { "Opens on ${it.displayName}, when it has the song" }
-                    ?: "The best answer from eight sources",
+                t("Lyrics"),
+                preferences.lyricsProvider?.let { t("Opens on {0}, when it has the song", it.displayName) }
+                    ?: t("The best answer from eight sources"),
             ) { open(SettingsPage.LYRICS, null) }
         }
         item {
             SettingsTile(
                 SettingsPage.SCROBBLING.glyph.image,
-                "Scrobbling",
+                t("Scrobbling"),
                 scrobblingSummary(settings.scrobbling),
                 active = scrobblingAnywhere(settings.scrobbling),
             ) { open(SettingsPage.SCROBBLING, null) }
@@ -366,7 +375,7 @@ private fun SettingsHome(
             ) { open(SettingsPage.TIDAL, null) }
         }
         item {
-            SettingsTile(SettingsPage.SEARCH.glyph.image, "Search", hybridSummary(preferences.hybridSearch)) {
+            SettingsTile(SettingsPage.SEARCH.glyph.image, t("Search"), hybridSummary(preferences.hybridSearch)) {
                 open(SettingsPage.SEARCH, null)
             }
         }
@@ -379,11 +388,11 @@ private fun SettingsHome(
             val unrestricted = rememberBackgroundUnrestricted()
             SettingsTile(
                 if (unrestricted) Glyph.PHONE_ANDROID.image else Glyph.BATTERY_ALERT.image,
-                "On this phone",
+                t("On this phone"),
                 when {
-                    !unrestricted -> "The music may stop when the phone locks. Tap to fix it."
-                    preferences.phone.keepAlive -> "Kept alive · screen, downloads, data and haptics"
-                    else -> "Screen, downloads, data and haptics"
+                    !unrestricted -> t("The music may stop when the phone locks. Tap to fix it.")
+                    preferences.phone.keepAlive -> t("Kept alive · screen, downloads, data and haptics")
+                    else -> t("Screen, downloads, data and haptics")
                 },
                 tint = if (unrestricted) null else MaterialTheme.colorScheme.error,
             ) {
@@ -395,11 +404,11 @@ private fun SettingsHome(
                 SettingsPage.CONNECT.glyph.image,
                 "Noctorium Connect",
                 when {
-                    !preferences.connect.enabled -> "Off: your other devices cannot see this phone"
-                    !connect.available -> "Sign in to your Noctorium account to use it"
-                    connect.devices.isEmpty() -> "Appears as \"${connect.thisDevice}\""
-                    connect.devices.size == 1 -> "Appears as \"${connect.thisDevice}\" · 1 other device"
-                    else -> "Appears as \"${connect.thisDevice}\" · ${connect.devices.size} other devices"
+                    !preferences.connect.enabled -> t("Off: your other devices cannot see this phone")
+                    !connect.available -> t("Sign in to your Noctorium account to use it")
+                    connect.devices.isEmpty() -> t("Appears as \"{0}\"", connect.thisDevice)
+                    connect.devices.size == 1 -> t("Appears as \"{0}\" · 1 other device", connect.thisDevice)
+                    else -> t("Appears as \"{0}\" · {1} other devices", connect.thisDevice, connect.devices.size)
                 },
                 active = connect.available && preferences.connect.enabled,
             ) { open(SettingsPage.CONNECT, null) }
@@ -407,8 +416,8 @@ private fun SettingsHome(
         item {
             SettingsTile(
                 SettingsPage.SAVING.glyph.image,
-                "Saving music",
-                preferences.exportFolder.ifBlank { state.exportFolder()?.toString() ?: "Your Music folder" },
+                t("Saving music"),
+                preferences.exportFolder.ifBlank { state.exportFolder()?.toString() ?: t("Your Music folder") },
             ) { open(SettingsPage.SAVING, null) }
         }
 
@@ -417,22 +426,22 @@ private fun SettingsHome(
             val available = updates.available
             SettingsTile(
                 SettingsPage.UPDATES.glyph.image,
-                "Updates",
+                t("Updates"),
                 when {
-                    available != null -> "Noctorium ${available.version} is available"
-                    updates.currentVersion.isNotBlank() -> "You have ${updates.currentVersion}"
-                    else -> "Check for a newer Noctorium"
+                    available != null -> t("Noctorium {0} is available", available.version)
+                    updates.currentVersion.isNotBlank() -> t("You have {0}", updates.currentVersion)
+                    else -> t("Check for a newer Noctorium")
                 },
                 active = available != null,
             ) { open(SettingsPage.UPDATES, null) }
         }
         item {
-            SettingsTile(SettingsPage.EXPERIMENTAL.glyph.image, "Experimental", "Codes, for things that are not settings yet") {
+            SettingsTile(SettingsPage.EXPERIMENTAL.glyph.image, t("Experimental"), t("Codes, for things that are not settings yet")) {
                 open(SettingsPage.EXPERIMENTAL, null)
             }
         }
         item {
-            SettingsTile(SettingsPage.DIAGNOSTICS.glyph.image, "Diagnostics", "Check what this phone can reach and play") {
+            SettingsTile(SettingsPage.DIAGNOSTICS.glyph.image, t("Diagnostics"), t("Check what this phone can reach and play")) {
                 open(SettingsPage.DIAGNOSTICS, null)
             }
         }
@@ -442,7 +451,7 @@ private fun SettingsHome(
 /** What the Sound tile says: the booster when it is on, then the equaliser, in the few words a tile has room for. */
 internal fun soundSummary(equalizer: app.noctorium.settings.EqualizerSettings, available: Boolean, boostPercent: Int): String =
     listOfNotNull(
-        "Boost ${app.noctorium.playback.VolumeBoost.percentLabel(boostPercent)}".takeIf { app.noctorium.playback.VolumeBoost.isOn(boostPercent) },
+        t("Boost {0}", app.noctorium.playback.VolumeBoost.percentLabel(boostPercent)).takeIf { app.noctorium.playback.VolumeBoost.isOn(boostPercent) },
         equalizerSummary(equalizer, available),
     ).joinToString(" · ")
 
@@ -488,7 +497,7 @@ internal fun SettingsPageScreen(
                 if (LocalSkin.current != ThemeSkin.STANDARD) {
                     // A page of Settings is a window of its own under the Windows skins, closed by its cross.
                     SkinTitleBar(page.title, Modifier.padding(bottom = 6.dp)) {
-                        CaptionButton(Caption.CLOSE, "Back to Settings", back)
+                        CaptionButton(Caption.CLOSE, t("Back to Settings"), back)
                     }
                     return@item
                 }
@@ -496,7 +505,7 @@ internal fun SettingsPageScreen(
                     Modifier.fillMaxWidth().padding(start = 6.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(back) { Icon(Glyph.ARROW_BACK.image, "Back to Settings") }
+                    IconButton(back) { Icon(Glyph.ARROW_BACK.image, t("Back to Settings")) }
                     Spacer(Modifier.width(2.dp))
                     Text(page.title, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 }
@@ -520,6 +529,7 @@ private fun pageCards(
     SettingsPage.ACCOUNT -> listOf("account" to { NoctoriumAccountCard(state) })
     // The history's songs follow these cards, a line each: see historyLines.
     SettingsPage.NOCTORIUM_PLAYLISTS -> listOf("noctorium-playlists" to { NoctoriumPlaylistsCard(settings, state) })
+    SettingsPage.BACKUP -> listOf("settings-sync" to { SettingsSyncCard(settings, state) }, "backup" to { BackupCard(state) })
     SettingsPage.PROFILE -> listOf(
         "name" to { ProfileNameCard(settings, state) },
         "history" to { HistoryCard(settings, state) },
@@ -571,6 +581,7 @@ private fun pageCards(
     )
     SettingsPage.LYRICS -> listOf(
         "lyrics-source" to { LyricsCard(settings, state) },
+        "lyrics-in-latin" to { LatinLettersCard(settings, state) },
         "lyrics-close-match" to { CloseMatchCard(settings, state) },
         "lyrics-look" to { LyricsLookCard(settings, state) },
     )
@@ -632,7 +643,7 @@ private fun LazyListScope.settingsMessage(settings: app.noctorium.settings.Setti
         SettingsCardShell {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(message, Modifier.weight(1f), fontSize = 12.sp)
-                SkinnedTextButton(state::clearSettingsMessage) { Text("OK") }
+                SkinnedTextButton(state::clearSettingsMessage) { Text(t("OK")) }
             }
         }
     }
@@ -688,7 +699,7 @@ private fun SettingsTile(
             }
             if (active) {
                 Spacer(Modifier.width(8.dp))
-                Icon(Glyph.CHECK_CIRCLE.image, "Connected", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                Icon(Glyph.CHECK_CIRCLE.image, t("Connected"), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
             }
             Spacer(Modifier.width(4.dp))
             Icon(Glyph.CHEVRON_RIGHT.image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -707,11 +718,11 @@ private fun serviceSummary(
     val connected = if (isSoundCloud) likes.soundCloudReady else likes.youTubeReady
     val channel = settings.preferences.youtubeChannelName.takeIf { !isSoundCloud && it.isNotBlank() }
     return when {
-        connected && channel != null -> "Signed in as $channel"
-        connected -> "Signed in"
-        !isSoundCloud && settings.youtubeAccount.status == app.noctorium.settings.AccountConnectionStatus.ERROR -> "Signed out"
-        source.isConfigured -> "Session saved, not checked yet"
-        else -> "Not connected on this phone"
+        connected && channel != null -> t("Signed in as {0}", channel)
+        connected -> t("Signed in")
+        !isSoundCloud && settings.youtubeAccount.status == app.noctorium.settings.AccountConnectionStatus.ERROR -> t("Signed out")
+        source.isConfigured -> t("Session saved, not checked yet")
+        else -> t("Not connected on this phone")
     }
 }
 
@@ -719,17 +730,17 @@ private fun serviceSummary(
 internal fun NoctoriumAccountCard(state: AppState) {
     val account by state.account.collectAsStateWithLifecycle()
     SettingsCardShell(anchor = SettingIds.ACCOUNT) {
-        CardHeading(Glyph.INSIGHTS.image, "Noctorium account")
+        CardHeading(Glyph.INSIGHTS.image, t("Noctorium account"))
         Spacer(Modifier.height(6.dp))
         if (account.signedIn) {
             Text(account.user?.displayName.orEmpty(), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             Text(
-                "${account.stats.streams} streamed · ${account.stats.uniqueTracks} different",
+                t("{0} streamed · {1} different", account.stats.streams, account.stats.uniqueTracks),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
             )
             Spacer(Modifier.height(8.dp))
-            SkinnedOutlinedButton(state::signOutOfNoctorium) { Text("Sign out") }
+            SkinnedOutlinedButton(state::signOutOfNoctorium) { Text(t("Sign out")) }
         } else if (account.verification != null) {
             NoctoriumVerification(state, account.verification!!, account.busy)
         } else {
@@ -797,7 +808,7 @@ private fun NoctoriumVerification(state: AppState, asked: app.noctorium.account.
     }
 
     Text(
-        if (asked.strict) "Strict mode is on: this sign-in needs both codes." else "Two-step verification: enter a code to finish signing in.",
+        if (asked.strict) t("Strict mode is on: this sign-in needs both codes.") else t("Two-step verification: enter a code to finish signing in."),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 12.sp,
     )
@@ -805,7 +816,7 @@ private fun NoctoriumVerification(state: AppState, asked: app.noctorium.account.
     if (!asked.strict && asked.methods.size > 1 && !backup) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             asked.methods.forEach { way ->
-                val label = if (way == "totp") "Authenticator" else "Telegram"
+                val label = if (way == "totp") t("Authenticator") else "Telegram"
                 if (chosen == way) SkinnedButton({ chosen = way }) { Text(label) } else SkinnedOutlinedButton({ chosen = way }) { Text(label) }
             }
         }
@@ -815,7 +826,7 @@ private fun NoctoriumVerification(state: AppState, asked: app.noctorium.account.
         OutlinedTextField(
             codes[way].orEmpty(),
             { codes[way] = it },
-            label = { Text(when (way) { "totp" -> "Code from your authenticator app"; "telegram" -> "Code Telegram sent you"; else -> "Backup code" }) },
+            label = { Text(when (way) { "totp" -> t("Code from your authenticator app"); "telegram" -> t("Code Telegram sent you"); else -> t("Backup code") }) },
             singleLine = true,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 keyboardType = if (way == "backup") androidx.compose.ui.text.input.KeyboardType.Ascii else androidx.compose.ui.text.input.KeyboardType.Number,
@@ -823,7 +834,7 @@ private fun NoctoriumVerification(state: AppState, asked: app.noctorium.account.
             modifier = Modifier.fillMaxWidth(),
         )
         if (way == "telegram") {
-            androidx.compose.material3.TextButton(state::sendNoctoriumTelegramCode) { Text("Send me a code on Telegram") }
+            androidx.compose.material3.TextButton(state::sendNoctoriumTelegramCode) { Text(t("Send me a code on Telegram")) }
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -834,11 +845,11 @@ private fun NoctoriumVerification(state: AppState, asked: app.noctorium.account.
                 codes.clear()
             },
             enabled = !busy && wanted.all { !codes[it].isNullOrBlank() },
-        ) { Text("Continue") }
-        SkinnedOutlinedButton(state::cancelNoctoriumVerification) { Text("Cancel") }
+        ) { Text(t("Continue")) }
+        SkinnedOutlinedButton(state::cancelNoctoriumVerification) { Text(t("Cancel")) }
     }
     androidx.compose.material3.TextButton({ backup = !backup; codes.clear() }) {
-        Text(if (backup) "Use my app or Telegram" else "Use a backup code")
+        Text(if (backup) t("Use my app or Telegram") else t("Use a backup code"))
     }
 }
 
@@ -849,7 +860,7 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
     var password by remember { mutableStateOf("") }
 
     Text(
-        "Signing in counts what you listen to, on this phone and on the desktop together.",
+        t("Signing in counts what you listen to, on this phone and on the desktop together."),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 12.sp,
     )
@@ -857,7 +868,7 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
     OutlinedTextField(
         email,
         { email = it.trim() },
-        label = { Text("Email") },
+        label = { Text(t("Email")) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -865,7 +876,7 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
     OutlinedTextField(
         password,
         { password = it },
-        label = { Text("Password") },
+        label = { Text(t("Password")) },
         singleLine = true,
         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth(),
@@ -875,25 +886,25 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
         SkinnedButton(
             { state.logInToNoctorium(email, password) },
             enabled = !busy && email.isNotBlank() && password.isNotBlank(),
-        ) { Text("Sign in") }
+        ) { Text(t("Sign in")) }
         SkinnedOutlinedButton(
             { state.signUpToNoctorium(email, password, email.substringBefore('@')) },
             enabled = !busy && email.isNotBlank() && password.isNotBlank(),
-        ) { Text("Create account") }
+        ) { Text(t("Create account")) }
     }
     Spacer(Modifier.height(12.dp))
     val waiting = account.deviceSignIn
     if (waiting == null) {
         SkinnedOutlinedButton(state::startDeviceSignIn, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Sign in with Discord or Telegram")
+            Text(t("Sign in with Discord or Telegram"))
         }
     } else {
-        Text("Allow this device in the browser. Check it shows this code:", fontSize = 12.sp)
+        Text(t("Allow this device in the browser. Check it shows this code:"), fontSize = 12.sp)
         Text(waiting.code, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-        Text("Waiting for you to allow it… or open ${waiting.url.substringBefore('?')} on another device and type the code.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Text(t("Waiting for you to allow it… or open {0} on another device and type the code.", waiting.url.substringBefore('?')), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.material3.TextButton(state::openDeviceSignInPage) { Text("Open in browser") }
-            androidx.compose.material3.TextButton(state::cancelDeviceSignIn) { Text("Cancel") }
+            androidx.compose.material3.TextButton(state::openDeviceSignInPage) { Text(t("Open in browser")) }
+            androidx.compose.material3.TextButton(state::cancelDeviceSignIn) { Text(t("Cancel")) }
         }
     }
 }
@@ -925,11 +936,11 @@ private fun ServiceCard(
         Spacer(Modifier.height(6.dp))
         Text(
             when {
-                connected -> "Signed in. Your playlists and likes are in the library."
+                connected -> t("Signed in. Your playlists and likes are in the library.")
                 // Said once, below, in red, with what to do; this line must not contradict it.
-                !isSoundCloud && settings.youtubeAccount.status == app.noctorium.settings.AccountConnectionStatus.ERROR -> "Signed out."
-                source.isConfigured -> "A session is saved. It has not been checked on this device."
-                else -> "Not connected on this phone."
+                !isSoundCloud && settings.youtubeAccount.status == app.noctorium.settings.AccountConnectionStatus.ERROR -> t("Signed out.")
+                source.isConfigured -> t("A session is saved. It has not been checked on this device.")
+                else -> t("Not connected on this phone.")
             },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
@@ -941,17 +952,16 @@ private fun ServiceCard(
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SkinnedButton({ signIn(provider) }) {
-                Text(if (source.isConfigured) "Sign in again" else "Sign in")
+                Text(if (source.isConfigured) t("Sign in again") else t("Sign in"))
             }
             if (source.isConfigured) {
-                SkinnedOutlinedButton({ state.disconnectAccount(provider) }) { Text("Disconnect") }
+                SkinnedOutlinedButton({ state.disconnectAccount(provider) }) { Text(t("Disconnect")) }
             }
         }
         if (!isSoundCloud) PhoneYouTubeExtras(settings, likes, state)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Your password goes to the service's own page inside Noctorium, never to a form of ours, " +
-                "and only the session is kept.",
+            t("Your password goes to the service's own page inside Noctorium, never to a form of ours, and only the session is kept."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
@@ -964,13 +974,13 @@ private fun SoundCloudProfileField(saved: String, state: AppState) = SettingAnch
     OutlinedTextField(
         name,
         { name = it.take(80) },
-        label = { Text("Your SoundCloud profile name") },
+        label = { Text(t("Your SoundCloud profile name")) },
         placeholder = { Text("your-name") },
         singleLine = true,
-        supportingText = { Text("SoundCloud finds your own playlists by profile name.") },
+        supportingText = { Text(t("SoundCloud finds your own playlists by profile name.")) },
         trailingIcon = {
             if (name != saved) {
-                SkinnedTextButton({ state.setSoundCloudUsername(name) }) { Text("Save") }
+                SkinnedTextButton({ state.setSoundCloudUsername(name) }) { Text(t("Save")) }
             }
         },
         modifier = Modifier.fillMaxWidth(),
@@ -979,7 +989,7 @@ private fun SoundCloudProfileField(saved: String, state: AppState) = SettingAnch
     // above is an unanswerable question until something answers it. The session can: SoundCloud's own
     // API names the account it belongs to. The desktop has had this button all along.
     if (saved.isBlank()) {
-        SkinnedTextButton({ state.detectSoundCloudProfile() }) { Text("Find it from my account") }
+        SkinnedTextButton({ state.detectSoundCloudProfile() }) { Text(t("Find it from my account")) }
     }
 }
 
@@ -1004,23 +1014,20 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
     var ownAppOpen by remember(spotify.configured) { mutableStateOf(spotify.ownApp || !spotify.configured) }
     // Not while a Client ID is typed and not yet in use: that sign-in would go through the app being left.
     val canConnect = !spotify.connecting && clientId == settings.preferences.spotifyClientId
-    val who = spotify.accountName.takeIf(String::isNotBlank)?.let { " as $it" }.orEmpty()
+    val who = spotify.accountName.takeIf(String::isNotBlank)?.let { t(" as {0}", it) }.orEmpty()
 
     SettingsCardShell(anchor = SettingIds.SPOTIFY_SIGN_IN) {
         CardHeading(Glyph.LIBRARY_MUSIC.image, "Spotify", tint = green)
         Spacer(Modifier.height(6.dp))
         Text(
             when {
-                spotify.connected && spotify.canPlay -> "Signed in with Premium$who."
+                spotify.connected && spotify.canPlay -> t("Signed in with Premium{0}.", who)
                 // Not "your playlists are here" while the line below says Spotify will not hand them over.
-                spotify.connected && spotify.message != null -> "Signed in$who."
-                spotify.connected -> "Signed in$who. Your playlists, liked songs and search are here."
+                spotify.connected && spotify.message != null -> t("Signed in{0}.", who)
+                spotify.connected -> t("Signed in{0}. Your playlists, liked songs and search are here.", who)
                 // Not "any account": Spotify refuses the sign-in's reads unless the app's owner has Premium, so the
                 // two ways in that need no sign-in are named here rather than left for the bottom of the page.
-                else -> "Signing in brings your playlists, liked songs and search here, with hearts that save to " +
-                    "Liked Songs and two rows on Home. Its songs play matched to the same recordings on YouTube " +
-                    "Music. No sign-in is needed to follow public playlists by their links, or to import your " +
-                    "playlists and Liked Songs from Spotify's data download: both are further down."
+                else -> t("Signing in brings your playlists, liked songs and search here, with hearts that save to Liked Songs and two rows on Home. Its songs play matched to the same recordings on YouTube Music. No sign-in is needed to follow public playlists by their links, or to import your playlists and Liked Songs from Spotify's data download: both are further down.")
             },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
@@ -1028,12 +1035,9 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
         Spacer(Modifier.height(6.dp))
         Text(
             if (spotify.canPlay) {
-                "Spotify songs can play in your own Spotify app, which has to be open somewhere: this phone, a " +
-                    "computer or a speaker. Noctorium never decodes Spotify's audio; it only tells Spotify what to play."
+                t("Spotify songs can play in your own Spotify app, which has to be open somewhere: this phone, a computer or a speaker. Noctorium never decodes Spotify's audio; it only tells Spotify what to play.")
             } else {
-                "With Premium, Spotify songs can play in your own Spotify app instead: on this phone, a computer " +
-                    "or a speaker, wherever the Spotify app is open. Noctorium never decodes Spotify's audio; it " +
-                    "only tells Spotify what to play."
+                t("With Premium, Spotify songs can play in your own Spotify app instead: on this phone, a computer or a speaker, wherever the Spotify app is open. Noctorium never decodes Spotify's audio; it only tells Spotify what to play.")
             },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
@@ -1043,17 +1047,17 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 !spotify.connected -> {
-                    SkinnedButton({ state.connectSpotify() }, enabled = canConnect) { Text("Connect Spotify") }
-                    SkinnedOutlinedButton(state::connectSpotifyPremium, enabled = canConnect) { Text("Connect Spotify Premium") }
+                    SkinnedButton({ state.connectSpotify() }, enabled = canConnect) { Text(t("Connect Spotify")) }
+                    SkinnedOutlinedButton(state::connectSpotifyPremium, enabled = canConnect) { Text(t("Connect Spotify Premium")) }
                 }
                 spotify.canPlay -> {
-                    SkinnedOutlinedButton(state::connectSpotifyPremium, enabled = canConnect) { Text("Reconnect") }
-                    SkinnedOutlinedButton(state::disconnectSpotify) { Text("Disconnect") }
+                    SkinnedOutlinedButton(state::connectSpotifyPremium, enabled = canConnect) { Text(t("Reconnect")) }
+                    SkinnedOutlinedButton(state::disconnectSpotify) { Text(t("Disconnect")) }
                 }
                 else -> {
-                    SkinnedButton(state::connectSpotifyPremium, enabled = canConnect) { Text("Connect Spotify Premium") }
-                    SkinnedOutlinedButton({ state.connectSpotify() }, enabled = canConnect) { Text("Reconnect") }
-                    SkinnedOutlinedButton(state::disconnectSpotify) { Text("Disconnect") }
+                    SkinnedButton(state::connectSpotifyPremium, enabled = canConnect) { Text(t("Connect Spotify Premium")) }
+                    SkinnedOutlinedButton({ state.connectSpotify() }, enabled = canConnect) { Text(t("Reconnect")) }
+                    SkinnedOutlinedButton(state::disconnectSpotify) { Text(t("Disconnect")) }
                 }
             }
         }
@@ -1071,23 +1075,21 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Use your own Spotify app", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(t("Use your own Spotify app"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 // Said folded as well as open: it is the reason a Spotify app answers nothing at all.
                 Text(
-                    (if (spotify.ownApp) "In use." else if (spotify.configured) "Optional." else "Needed to sign in.") +
-                        " In development mode, the Spotify app's owner needs Premium.",
+                    (if (spotify.ownApp) t("In use.") else if (spotify.configured) t("Optional.") else t("Needed to sign in.")) +
+                        t(" In development mode, the Spotify app's owner needs Premium."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                 )
             }
-            Icon(if (ownAppOpen) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (ownAppOpen) "Fold away" else "Show")
+            Icon(if (ownAppOpen) Glyph.EXPAND_LESS.image else Glyph.EXPAND_MORE.image, if (ownAppOpen) t("Fold away") else t("Show"))
         }
         if (ownAppOpen) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "Create an app in Spotify's dashboard, add this address to its Redirect URIs, then paste its " +
-                    "Client ID below and connect again. A new app starts in development mode, so its owner -- you -- " +
-                    "needs Premium, or Spotify answers nothing.",
+                t("Create an app in Spotify's dashboard, add this address to its Redirect URIs, then paste its Client ID below and connect again. A new app starts in development mode, so its owner -- you -- needs Premium, or Spotify answers nothing."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -1099,13 +1101,13 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(state::copySpotifyRedirectUri, Modifier.size(30.dp)) {
-                    Icon(Glyph.CONTENT_COPY.image, "Copy the redirect address", Modifier.size(15.dp))
+                    Icon(Glyph.CONTENT_COPY.image, t("Copy the redirect address"), Modifier.size(15.dp))
                 }
             }
             SkinnedOutlinedButton(state::openSpotifyDashboard) {
                 Icon(Glyph.OPEN_IN_NEW.image, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Spotify dashboard")
+                Text(t("Spotify dashboard"))
             }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
@@ -1120,9 +1122,9 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
                 SkinnedButton(
                     { state.setSpotifyClientId(clientId) },
                     enabled = clientId.isNotBlank() && clientId != settings.preferences.spotifyClientId,
-                ) { Icon(Glyph.SAVE.image, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Use this app") }
+                ) { Icon(Glyph.SAVE.image, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(t("Use this app")) }
                 if (spotify.ownApp) {
-                    SkinnedOutlinedButton({ clientId = ""; state.setSpotifyClientId("") }) { Text("Remove") }
+                    SkinnedOutlinedButton({ clientId = ""; state.setSpotifyClientId("") }) { Text(t("Remove")) }
                 }
             }
         }
@@ -1139,15 +1141,14 @@ internal fun SpotifyCards(settings: app.noctorium.settings.SettingsState, state:
 @Composable
 private fun SpotifyPlaybackCard(spotify: app.noctorium.settings.SpotifyConnectionState, state: AppState) {
     SettingsCardShell(anchor = SettingIds.SPOTIFY_PLAYBACK) {
-        CardHeading(Glyph.SPEAKER.image, "Playing on Spotify", tint = ProviderType.SPOTIFY.badgeColour())
+        CardHeading(Glyph.SPEAKER.image, t("Playing on Spotify"), tint = ProviderType.SPOTIFY.badgeColour())
         Spacer(Modifier.height(6.dp))
         Toggle(
-            "Play Spotify songs on Spotify",
+            t("Play Spotify songs on Spotify"),
             if (spotify.canPlay) {
-                "In your Spotify app, which has to be open on this phone, a computer or a speaker. Off, they " +
-                    "play matched on YouTube Music."
+                t("In your Spotify app, which has to be open on this phone, a computer or a speaker. Off, they play matched on YouTube Music.")
             } else {
-                "Needs the Premium sign-in above. Until then, Spotify songs play matched on YouTube Music."
+                t("Needs the Premium sign-in above. Until then, Spotify songs play matched on YouTube Music.")
             },
             spotify.playsOnSpotify,
             enabled = spotify.canPlay && !spotify.connecting,
@@ -1161,17 +1162,17 @@ private fun SpotifyPlaybackCard(spotify: app.noctorium.settings.SpotifyConnectio
 private fun SpotifyDevices(spotify: app.noctorium.settings.SpotifyConnectionState, state: AppState) {
     Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Play on", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(t("Play on"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         SkinnedTextButton(state::refreshSpotifyDevices) {
             Icon(Glyph.REFRESH.image, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Refresh")
+            Text(t("Refresh"))
         }
     }
     SpotifyDeviceRow(
         Glyph.DEVICES.image,
-        "Any active device",
-        "Wherever Spotify is playing, or played last",
+        t("Any active device"),
+        t("Wherever Spotify is playing, or played last"),
         selected = spotify.device.isBlank(),
         enabled = true,
     ) { state.chooseSpotifyDevice("") }
@@ -1185,9 +1186,9 @@ private fun SpotifyDevices(spotify: app.noctorium.settings.SpotifyConnectionStat
         ) { state.chooseSpotifyDevice(device.id) }
     }
     val note = when {
-        spotify.devices.isEmpty() -> "Open Spotify on a phone, a computer or a speaker, then Refresh."
+        spotify.devices.isEmpty() -> t("Open Spotify on a phone, a computer or a speaker, then Refresh.")
         spotify.device.isNotBlank() && spotify.devices.none { it.id == spotify.device } ->
-            "The device chosen before is not open now, so Spotify plays wherever it is active."
+            t("The device chosen before is not open now, so Spotify plays wherever it is active.")
         else -> null
     }
     note?.let {
@@ -1247,11 +1248,9 @@ private fun spotifyDeviceIcon(type: String): Glyph = when (type.lowercase()) {
 internal fun HybridSearchCard(settings: app.noctorium.settings.SettingsState, state: AppState) {
     val included = settings.preferences.hybridSearch
     SettingsCardShell(anchor = SettingIds.HYBRID_SEARCH) {
-        CardHeading(Glyph.SEARCH.image, "Hybrid search")
+        CardHeading(Glyph.SEARCH.image, t("Hybrid search"))
         Text(
-            "The services the Hybrid chip on Search asks at once. Spotify answers only while its songs play on " +
-                "Spotify, and Tidal once it is set up. Apple Music, Deezer " +
-                "and Tidal are left out to begin with: their songs play matched on YouTube Music, which already answers.",
+            t("The services the Hybrid chip on Search asks at once. Spotify answers only while its songs play on Spotify, and Tidal once it is set up. Apple Music, Deezer and Tidal are left out to begin with: their songs play matched on YouTube Music, which already answers."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
@@ -1267,7 +1266,7 @@ internal fun HybridSearchCard(settings: app.noctorium.settings.SettingsState, st
             }
         }
         Text(
-            "At least one always stays.",
+            t("At least one always stays."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp),
@@ -1281,10 +1280,9 @@ internal fun LinksInSearchCard(settings: app.noctorium.settings.SettingsState, s
     SettingsCardShell(anchor = SettingIds.LINKS_IN_SEARCH) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                CardHeading(Glyph.SEARCH.image, "Play links pasted into Search")
+                CardHeading(Glyph.SEARCH.image, t("Play links pasted into Search"))
                 Text(
-                    "A YouTube, YouTube Music, SoundCloud, Spotify or other music link pasted into the search box plays at " +
-                        "once, with no need for the Link page. Off: a link is searched for like anything else.",
+                    t("A YouTube, YouTube Music, SoundCloud, Spotify or other music link pasted into the search box plays at once, with no need for the Link page. Off: a link is searched for like anything else."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(top = 4.dp),
@@ -1325,9 +1323,7 @@ private fun BandcampCard(settings: app.noctorium.settings.SettingsState, state: 
         CardHeading(Glyph.ALBUM.image, "Bandcamp", tint = ProviderType.BANDCAMP.badgeColour())
         Spacer(Modifier.height(6.dp))
         Text(
-            "No sign-in is needed. Give your Bandcamp name, the end of bandcamp.com/<name>, and your " +
-                "collection and wishlist appear in the library. Searching Bandcamp and its rows on Home " +
-                "work without one.",
+            t("No sign-in is needed. Give your Bandcamp name, the end of bandcamp.com/<name>, and your collection and wishlist appear in the library. Searching Bandcamp and its rows on Home work without one."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
         )
@@ -1335,22 +1331,22 @@ private fun BandcampCard(settings: app.noctorium.settings.SettingsState, state: 
         OutlinedTextField(
             name,
             { name = it.take(120) },
-            label = { Text("Your Bandcamp name") },
+            label = { Text(t("Your Bandcamp name")) },
             placeholder = { Text("your-name") },
             singleLine = true,
-            supportingText = { Text("Or paste the whole address.") },
+            supportingText = { Text(t("Or paste the whole address.")) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { save() }),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SkinnedButton({ save() }, enabled = canSave) { Text("Save") }
+            SkinnedButton({ save() }, enabled = canSave) { Text(t("Save")) }
             if (saved.isNotBlank()) {
                 SkinnedOutlinedButton(
                     { focus.clearFocus(); state.setBandcampUsername("") },
                     enabled = !bandcamp.checking,
-                ) { Text("Remove") }
+                ) { Text(t("Remove")) }
             }
         }
         bandcampStatus(saved, bandcamp)?.let { status ->
@@ -1381,17 +1377,17 @@ private fun BandcampCard(settings: app.noctorium.settings.SettingsState, state: 
 private fun BandcampGenresCard(settings: app.noctorium.settings.SettingsState, state: AppState) {
     val chosen = settings.preferences.bandcampGenres
     SettingsCardShell(anchor = SettingIds.BANDCAMP_GENRES) {
-        CardHeading(Glyph.HOME.image, "Genres on Home")
+        CardHeading(Glyph.HOME.image, t("Genres on Home"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Each genre picked is a row on Home of what sells best on Bandcamp in it.",
+            t("Each genre picked is a row on Home of what sells best on Bandcamp in it."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         if (HomePart.BANDCAMP in settings.preferences.hiddenHomeParts) {
             Spacer(Modifier.height(4.dp))
             Text(
-                "Bandcamp's rows are put away just now. Bring them back under Customization, Home.",
+                t("Bandcamp's rows are put away just now. Bring them back under Customization, Home."),
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 11.sp,
             )
@@ -1413,26 +1409,26 @@ private fun BandcampGenresCard(settings: app.noctorium.settings.SettingsState, s
 private fun SavingCard(settings: app.noctorium.settings.SettingsState, state: AppState) {
     var folder by remember(settings.preferences.exportFolder) { mutableStateOf(settings.preferences.exportFolder) }
     SettingsCardShell(anchor = SettingIds.EXPORT_FOLDER) {
-        CardHeading(Glyph.SAVE.image, "Saving music")
+        CardHeading(Glyph.SAVE.image, t("Saving music"))
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             folder,
             { folder = it },
-            label = { Text("Folder") },
-            placeholder = { Text(state.exportFolder()?.toString() ?: "Your Music folder") },
+            label = { Text(t("Folder")) },
+            placeholder = { Text(state.exportFolder()?.toString() ?: t("Your Music folder")) },
             singleLine = true,
             supportingText = {
                 Text(
                     if (state.canSaveAsMp3()) {
-                        "Saved as MP3."
+                        t("Saved as MP3.")
                     } else {
-                        "Saved as it comes — m4a or opus, which this phone plays anyway."
+                        t("Saved as it comes — m4a or opus, which this phone plays anyway.")
                     },
                 )
             },
             trailingIcon = {
                 if (folder != settings.preferences.exportFolder) {
-                    SkinnedTextButton({ state.setExportFolder(folder) }) { Text("Save") }
+                    SkinnedTextButton({ state.setExportFolder(folder) }) { Text(t("Save")) }
                 }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -1444,10 +1440,10 @@ private fun SavingCard(settings: app.noctorium.settings.SettingsState, state: Ap
 private fun DiagnosticsCard(settings: app.noctorium.settings.SettingsState, state: AppState) {
     SettingsCardShell(anchor = SettingIds.DIAGNOSTICS) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CardHeading(Glyph.HISTORY.image, "Diagnostics")
+            CardHeading(Glyph.HISTORY.image, t("Diagnostics"))
             Spacer(Modifier.weight(1f))
             SkinnedTextButton(state::runDiagnostics, enabled = !settings.diagnosticsRunning) {
-                Text(if (settings.diagnosticsRunning) "Checking…" else "Check")
+                Text(if (settings.diagnosticsRunning) t("Checking…") else t("Check"))
             }
         }
         settings.diagnostics.forEach { result ->
@@ -1455,5 +1451,41 @@ private fun DiagnosticsCard(settings: app.noctorium.settings.SettingsState, stat
             Text(result.name, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Text(result.detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
+        var crashes by remember { mutableStateOf(app.noctorium.diagnostics.CrashLog.all()) }
+        if (crashes.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text(t("Crash reports"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text(t("Errors Noctorium ran into, kept on this phone alone. Report opens a page on GitHub with one filled in, for you to read and send."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            crashes.forEach { report ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(report.title, fontSize = 12.sp)
+                        Text(whenInWords(report.at.toEpochMilli(), System.currentTimeMillis()), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    }
+                    SkinnedTextButton({ state.copyCrash(report) }) { Text(t("Copy")) }
+                    SkinnedTextButton({ state.reportCrash(report) }) { Text(t("Report")) }
+                }
+            }
+            SkinnedTextButton({ app.noctorium.diagnostics.CrashLog.clear(); crashes = emptyList() }) { Text(t("Delete all")) }
+        }
     }
+}
+
+/** Said once, at the start after one that ended over an error. */
+@Composable
+internal fun CrashNotice(state: AppState) {
+    val crash by app.noctorium.diagnostics.CrashLog.notice.collectAsStateWithLifecycle()
+    val report = crash ?: return
+    SkinnedAlertDialog(
+        onDismissRequest = app.noctorium.diagnostics.CrashLog::dismiss,
+        title = app.noctorium.diagnostics.CrashReport.NOTICE_TITLE,
+        text = { Text(app.noctorium.diagnostics.CrashReport.NOTICE) },
+        confirmButton = { SkinnedTextButton({ state.reportCrash(report) }) { Text(t("Report")) } },
+        dismissButton = {
+            Row {
+                SkinnedTextButton({ state.copyCrash(report) }) { Text(t("Copy")) }
+                SkinnedTextButton(app.noctorium.diagnostics.CrashLog::dismiss) { Text(t("Not now")) }
+            }
+        },
+    )
 }

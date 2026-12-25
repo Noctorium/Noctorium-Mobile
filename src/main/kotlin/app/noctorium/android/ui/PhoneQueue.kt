@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +77,7 @@ internal fun QueueScreen(
     var saved by remember(queue.tracks) { mutableStateOf<String?>(null) }
 
     if (naming) {
-        PlaylistNameDialog("Save queue as playlist", "", "Save") { title ->
+        PlaylistNameDialog(t("Save queue as playlist"), "", t("Save")) { title ->
             naming = false
             if (title != null) {
                 state.saveQueueAsPlaylist(title)
@@ -86,11 +87,11 @@ internal fun QueueScreen(
     }
 
     ScreenScaffold {
-        ScreenTitle("Queue", remote?.let { "What is playing on ${it.name}, and what follows" } ?: "What is playing, and what follows", close = close) {
+        ScreenTitle(t("Queue"), remote?.let { t("What is playing on {0}, and what follows", it.name) } ?: t("What is playing, and what follows"), close = close) {
             if (queue.tracks.isNotEmpty() && remote == null) QueueMenu(queue, state) { naming = true }
             // The Windows skins put the close on the title bar; the others need it here.
             if (overNowPlaying && !sheet && LocalSkin.current == ThemeSkin.STANDARD) {
-                IconButton(close) { Icon(Glyph.EXPAND_MORE.image, "Back to the song") }
+                IconButton(close) { Icon(Glyph.EXPAND_MORE.image, t("Back to the song")) }
             }
         }
         saved?.let {
@@ -102,7 +103,7 @@ internal fun QueueScreen(
             )
         }
         if (queue.tracks.isEmpty()) {
-            EmptyNote("Nothing queued", "Play something and it will show up here.")
+            EmptyNote(t("Nothing queued"), t("Play something and it will show up here."))
             return@ScreenScaffold
         }
         val upNext = upNext(queue, settings.preferences.autoplay)
@@ -118,7 +119,7 @@ internal fun QueueScreen(
                     showCover = state.settings.value.preferences.queueCovers,
                     trailing = {
                         IconButton({ state.removeQueueItem(index) }) {
-                            Icon(Glyph.DELETE.image, "Remove from the queue", Modifier.size(18.dp))
+                            Icon(Glyph.DELETE.image, t("Remove from the queue"), Modifier.size(18.dp))
                         }
                     },
                 ) { state.jumpToQueueItem(index) }
@@ -145,30 +146,30 @@ private fun QueueMenu(queue: QueueState, state: AppState, saveAs: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val stopAfter by state.stopAfterCurrent.collectAsStateWithLifecycle()
     Box {
-        IconButton({ open = true }) { Icon(Glyph.MORE_VERT.image, "Queue actions") }
+        IconButton({ open = true }) { Icon(Glyph.MORE_VERT.image, t("Queue actions")) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Shuffle what's next") },
+                text = { Text(t("Shuffle what's next")) },
                 leadingIcon = { Icon(Glyph.SHUFFLE.image, null) },
                 // Two songs at least: one has nowhere to be shuffled to.
                 enabled = queue.upNext.size >= 2,
                 onClick = { state.shuffleUpcoming(); open = false },
             )
             DropdownMenuItem(
-                text = { Text("Clear what's next") },
+                text = { Text(t("Clear what's next")) },
                 leadingIcon = { Icon(Glyph.CLEAR_ALL.image, null) },
                 enabled = queue.upNext.isNotEmpty(),
                 onClick = { state.clearUpcoming(); open = false },
             )
             DropdownMenuItem(
-                text = { Text("Save queue as playlist…") },
+                text = { Text(t("Save queue as playlist…")) },
                 leadingIcon = { Icon(Glyph.PLAYLIST_ADD.image, null) },
                 onClick = { open = false; saveAs() },
             )
             DropdownMenuItem(
-                text = { Text("Stop after this song") },
+                text = { Text(t("Stop after this song")) },
                 leadingIcon = { Icon(Glyph.STOP_AFTER.image, null) },
-                trailingIcon = { if (stopAfter) Icon(Glyph.CHECK.image, "On", tint = MaterialTheme.colorScheme.primary) },
+                trailingIcon = { if (stopAfter) Icon(Glyph.CHECK.image, t("On"), tint = MaterialTheme.colorScheme.primary) },
                 enabled = queue.current != null,
                 onClick = { state.toggleStopAfterCurrent(); open = false },
             )
@@ -176,13 +177,13 @@ private fun QueueMenu(queue: QueueState, state: AppState, saveAs: () -> Unit) {
             // Beside the one that empties it: everything goes but the song playing, which plays on, and autoplay
             // finds its songs after it as it would after any last song.
             DropdownMenuItem(
-                text = { Text("Clear all but this song") },
+                text = { Text(t("Clear all but this song")) },
                 leadingIcon = { Icon(Glyph.CLEAR_ALL_BUT_THIS.image, null) },
                 enabled = canClearAllButCurrent(queue),
                 onClick = { state.clearAllButCurrent(); open = false },
             )
             DropdownMenuItem(
-                text = { Text("Clear the queue") },
+                text = { Text(t("Clear the queue")) },
                 leadingIcon = { Icon(Glyph.DELETE.image, null) },
                 onClick = { state.clearQueue(); open = false },
             )
@@ -215,10 +216,10 @@ private fun AutoplayHeading(heading: String, refreshable: Boolean, autoplay: Boo
         )
         if (refreshable) {
             IconButton(state::refreshSuggestions) {
-                Icon(Glyph.REFRESH.image, "Other songs", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Glyph.REFRESH.image, t("Other songs"), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        SkinnedSwitch(autoplay, onCheckedChange = state::setAutoplay, Modifier.semantics { contentDescription = "Autoplay" })
+        SkinnedSwitch(autoplay, onCheckedChange = state::setAutoplay, Modifier.semantics { contentDescription = t("Autoplay") })
         Spacer(Modifier.width(8.dp))
     }
 }
@@ -243,7 +244,7 @@ private fun SuggestionRow(track: Track, index: Int, state: AppState) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "Play now") { state.playSuggestion(index) }
+            .clickable(onClickLabel = t("Play now")) { state.playSuggestion(index) }
             .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -253,7 +254,7 @@ private fun SuggestionRow(track: Track, index: Int, state: AppState) {
             Text(track.title, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
-                    track.artistLine.ifBlank { "Unknown artist" },
+                    track.artistLine.ifBlank { t("Unknown artist") },
                     track.provider.displayName,
                     track.durationMs?.let(::formatDuration),
                 ).joinToString(" · "),
@@ -264,10 +265,10 @@ private fun SuggestionRow(track: Track, index: Int, state: AppState) {
             )
         }
         IconButton({ state.keepSuggestion(index) }, Modifier.size(40.dp)) {
-            Icon(Glyph.QUEUE_MUSIC.image, "Add to queue", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Glyph.QUEUE_MUSIC.image, t("Add to queue"), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         IconButton({ state.removeSuggestion(index) }, Modifier.size(40.dp)) {
-            Icon(Glyph.CLOSE.image, "Leave out", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Glyph.CLOSE.image, t("Leave out"), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -313,21 +314,20 @@ internal fun upNext(queue: QueueState, autoplay: Boolean): UpNext = when {
 
 /** "Autoplay · Related on SoundCloud": autoplay's part of the queue, named for where its songs come from. */
 internal fun autoplayHeading(queue: QueueState, upNext: UpNext): String = when (upNext) {
-    UpNext.OFF -> "Autoplay is off"
-    UpNext.LINED_UP -> listOfNotNull("Autoplay", queue.suggestionsFrom?.takeIf(String::isNotBlank)).joinToString(" · ")
-    UpNext.ELSEWHERE -> "Autoplay · Spotify"
-    UpNext.REPEATING, UpNext.WAITING -> "Autoplay"
+    UpNext.OFF -> t("Autoplay is off")
+    UpNext.LINED_UP -> listOfNotNull(t("Autoplay"), queue.suggestionsFrom?.takeIf(String::isNotBlank)).joinToString(" · ")
+    UpNext.ELSEWHERE -> t("Autoplay · Spotify")
+    UpNext.REPEATING, UpNext.WAITING -> t("Autoplay")
 }
 
 /** The line under that heading. */
 internal fun autoplayNote(upNext: UpNext): String = when (upNext) {
-    UpNext.OFF -> "When the queue ends, the music stops."
-    UpNext.REPEATING -> "Repeat is on, so the queue never ends for autoplay to follow."
-    UpNext.LINED_UP -> "These play when the queue ends. Tap one to play it now."
+    UpNext.OFF -> t("When the queue ends, the music stops.")
+    UpNext.REPEATING -> t("Repeat is on, so the queue never ends for autoplay to follow.")
+    UpNext.LINED_UP -> t("These play when the queue ends. Tap one to play it now.")
     UpNext.ELSEWHERE ->
-        "When the queue ends, Spotify chooses what comes next, and each song joins the queue as it starts. " +
-            "Next still works: it asks Spotify to move on."
-    UpNext.WAITING -> "As the queue nears its end, autoplay lines up songs like the last one here."
+        t("When the queue ends, Spotify chooses what comes next, and each song joins the queue as it starts. Next still works: it asks Spotify to move on.")
+    UpNext.WAITING -> t("As the queue nears its end, autoplay lines up songs like the last one here.")
 }
 
 /**
@@ -336,10 +336,8 @@ internal fun autoplayNote(upNext: UpNext): String = when (upNext) {
  */
 internal fun autoplayDetail(source: AutoplaySource): String = when (source) {
     AutoplaySource.SAME_SERVICE ->
-        "When the queue ends, songs like the last one follow it from the same service: YouTube Music's radio, " +
-            "SoundCloud's related tracks, more from the artist on Bandcamp or Spotify (or Spotify's own autoplay, " +
-            "while Spotify plays its songs itself)."
-    AutoplaySource.YOUTUBE_MUSIC -> "When the queue ends, YouTube Music's radio carries on from the last song, whatever service it was on."
+        t("When the queue ends, songs like the last one follow it from the same service: YouTube Music's radio, SoundCloud's related tracks, more from the artist on Bandcamp or Spotify (or Spotify's own autoplay, while Spotify plays its songs itself).")
+    AutoplaySource.YOUTUBE_MUSIC -> t("When the queue ends, YouTube Music's radio carries on from the last song, whatever service it was on.")
 }
 
 /**

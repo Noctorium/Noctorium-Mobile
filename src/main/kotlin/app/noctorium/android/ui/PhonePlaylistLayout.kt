@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -95,7 +96,7 @@ private fun InfoBar(screen: NowPlaying) {
         Column(Modifier.weight(1f)) {
             Text(track.title, fontSize = 19.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                track.artistLine.ifBlank { "Unknown artist" },
+                track.artistLine.ifBlank { t("Unknown artist") },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 maxLines = 1,
@@ -126,7 +127,7 @@ internal enum class PlaylistTab { QUEUE, LYRICS }
 /** What a tab says: "Queue · 12 songs · 48:20" for the queue's, and "Lyrics". */
 internal fun playlistTabName(tab: PlaylistTab, queue: QueueState, count: Int): String = when (tab) {
     PlaylistTab.QUEUE -> queueTabName(queue, count)
-    PlaylistTab.LYRICS -> "Lyrics"
+    PlaylistTab.LYRICS -> t("Lyrics")
 }
 
 /**
@@ -221,8 +222,8 @@ internal fun tableColumns(chosen: List<QueueColumn>, rows: List<Track>): List<Qu
 
 /** "Queue · 12 songs · 48:20": what the tab over the table says. */
 internal fun queueTabName(queue: QueueState, count: Int): String = listOfNotNull(
-    "Queue",
-    if (count == 1) "1 song" else "$count songs",
+    t("Queue"),
+    if (count == 1) t("1 song") else t("{0} songs", count),
     queue.durationMs.takeIf { it > 0 }?.let(::formatDuration),
 ).joinToString(" · ")
 
@@ -356,8 +357,8 @@ private fun TableRow(index: Int, track: Track, columns: List<QueueColumn>, curre
                         else -> Modifier
                     },
                 )
-                .clickable(onClickLabel = "Play", onClick = play)
-                .semantics(mergeDescendants = true) { contentDescription = "${index + 1}. ${track.title}" + if (current) ", playing" else "" },
+                .clickable(onClickLabel = t("Play"), onClick = play)
+                .semantics(mergeDescendants = true) { contentDescription = "${index + 1}. ${track.title}" + if (current) t(", playing") else "" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             columns.forEach { column -> Cell(column, Modifier) { CellText(index, track, column, current, addedBy) } }
@@ -372,13 +373,13 @@ private fun CellText(index: Int, track: Track, column: QueueColumn, current: Boo
     val accent = MaterialTheme.colorScheme.primary
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     if (column == QueueColumn.NUMBER && current) {
-        Icon(Glyph.PLAY_ARROW.image, "Playing", Modifier.size(15.dp), tint = accent)
+        Icon(Glyph.PLAY_ARROW.image, t("Playing"), Modifier.size(15.dp), tint = accent)
         return
     }
     val (text, colour, weight) = when (column) {
         QueueColumn.NUMBER -> Triple("${index + 1}", quiet, FontWeight.Normal)
         QueueColumn.TITLE -> Triple(track.title, if (current) accent else MaterialTheme.colorScheme.onSurface, if (current) FontWeight.SemiBold else FontWeight.Normal)
-        QueueColumn.ARTIST -> Triple(listOfNotNull(track.artistLine.ifBlank { "Unknown artist" }, addedBy).joinToString(" · "), quiet, FontWeight.Normal)
+        QueueColumn.ARTIST -> Triple(listOfNotNull(track.artistLine.ifBlank { t("Unknown artist") }, addedBy).joinToString(" · "), quiet, FontWeight.Normal)
         QueueColumn.ALBUM -> Triple(track.album?.title.orEmpty(), quiet, FontWeight.Normal)
         QueueColumn.DURATION -> Triple(track.durationMs?.let(::formatDuration) ?: "", quiet, FontWeight.Normal)
         QueueColumn.SERVICE -> Triple(track.provider.displayName, quiet, FontWeight.Normal)
@@ -443,7 +444,7 @@ private fun StatusBar(screen: NowPlaying) {
         Modifier
             .fillMaxWidth()
             .padding(bottom = if (skin == ThemeSkin.STANDARD) 6.dp else 4.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "Status: $format. $where" },
+            .semantics(mergeDescendants = true) { contentDescription = t("Status: {0}. {1}", format, where) },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

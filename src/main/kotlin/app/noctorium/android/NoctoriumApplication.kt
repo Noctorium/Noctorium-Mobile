@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.app.Application
 import app.noctorium.android.ui.speedToCarryOver
 import coil.ImageLoader
@@ -74,6 +75,9 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
          * else, so it is simply told.
          */
         AppDirectories.useBase(filesDir.toPath().resolve("noctorium"))
+        app.noctorium.update.AppVersion.set(app.noctorium.update.Version.parse(runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()))
+        app.noctorium.diagnostics.CrashLog.install("Noctorium", "Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}", endsWithIt = true)
+        scope.launch(Dispatchers.IO) { tellOfACrashOutsideTheCode(recentExits(this@NoctoriumApplication)) }
 
         // NewPipe requires a downloader before any extraction, and sharing the application's OkHttp client
         // means one connection pool rather than two on a device where opening TLS costs battery.
@@ -89,8 +93,7 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
                 // connection change while the application is running.
                 val wifiOnly = settingsRepository.load().phone.downloadOnWifiOnly
                 if (wifiOnly && isOnMeteredConnection()) {
-                    "Downloads are set to Wi-Fi only, and this is mobile data. " +
-                        "Change it under Settings, on this phone."
+                    t("Downloads are set to Wi-Fi only, and this is mobile data. Change it under Settings, on this phone.")
                 } else {
                     null
                 }
@@ -134,7 +137,7 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
                 listOfNotNull(
                     android.os.Build.MANUFACTURER?.replaceFirstChar(Char::uppercase),
                     android.os.Build.MODEL,
-                ).distinct().joinToString(" ").ifBlank { "Phone" }
+                ).distinct().joinToString(" ").ifBlank { t("Phone") }
             },
             deviceKind = DeviceKind.PHONE,
             // Likes and playlists are both written from the phone's own browser, through one WebView
@@ -149,6 +152,7 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
             // Noctorium playlists in a folder the phone's own file picker chose. See SafPlaylistCloud.
             phonePlaylistFolder = { folder -> SafPlaylistCloud(this, android.net.Uri.parse(folder)) },
         )
+        speakTheLanguage(state)
         state.soundDecoder = SoundDecoder::decode
         (backend as? NewPipeBackend)?.let { pipe ->
             // Private SoundCloud tracks are found through the state's SoundCloud session, which exists only now.

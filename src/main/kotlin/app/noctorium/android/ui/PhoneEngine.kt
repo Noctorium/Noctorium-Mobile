@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -30,16 +31,15 @@ import kotlinx.coroutines.withContext
 internal fun EngineChoiceCard(settings: SettingsState, state: AppState) {
     val noctorium = settings.preferences.noctoriumEngine
     SettingsCardShell {
-        CardHeading(Glyph.BOLT.image, "Engine")
+        CardHeading(Glyph.BOLT.image, t("Engine"))
         Spacer(Modifier.height(10.dp))
         SettingAnchor(SettingIds.NOCTORIUM_ENGINE) {
-            OptionRow("Find songs with") {
-                SkinnedFilterChip(selected = !noctorium, onClick = { state.setNoctoriumEngine(false) }, label = { Text("Original engine", fontSize = 11.sp) })
-                SkinnedFilterChip(selected = noctorium, onClick = { state.setNoctoriumEngine(true) }, label = { Text("Noctorium engine", fontSize = 11.sp) })
+            OptionRow(t("Find songs with")) {
+                SkinnedFilterChip(selected = !noctorium, onClick = { state.setNoctoriumEngine(false) }, label = { Text(t("Original engine"), fontSize = 11.sp) })
+                SkinnedFilterChip(selected = noctorium, onClick = { state.setNoctoriumEngine(true) }, label = { Text(t("Noctorium engine"), fontSize = 11.sp) })
             }
             Text(
-                "The original is NewPipe, as Noctorium has always used, and the default. The Noctorium engine is its own: it finds " +
-                    "YouTube and SoundCloud songs and their audio faster, and what it cannot find, the original still does.",
+                t("The original is NewPipe, as Noctorium has always used, and the default. The Noctorium engine is its own: it finds YouTube and SoundCloud songs and their audio faster, and what it cannot find, the original still does."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -48,14 +48,12 @@ internal fun EngineChoiceCard(settings: SettingsState, state: AppState) {
         val ours = settings.preferences.noctoriumPlayer
         val fallback by state.playerFallback.collectAsStateWithLifecycle()
         SettingAnchor(SettingIds.NOCTORIUM_PLAYER) {
-            OptionRow("Play songs with") {
-                SkinnedFilterChip(selected = !ours, onClick = { state.setNoctoriumPlayer(false) }, label = { Text("Standard player", fontSize = 11.sp) })
-                SkinnedFilterChip(selected = ours, onClick = { state.setNoctoriumPlayer(true) }, label = { Text("Noctorium player", fontSize = 11.sp) })
+            OptionRow(t("Play songs with")) {
+                SkinnedFilterChip(selected = !ours, onClick = { state.setNoctoriumPlayer(false) }, label = { Text(t("Standard player"), fontSize = 11.sp) })
+                SkinnedFilterChip(selected = ours, onClick = { state.setNoctoriumPlayer(true) }, label = { Text(t("Noctorium player"), fontSize = 11.sp) })
             }
             Text(
-                "The standard player is Media3, as Noctorium has always used, and the default. The Noctorium player is its own, new and " +
-                    "growing: no equaliser, volume booster, speed, crossfade, visualiser or song cache yet, and a song it cannot play yet " +
-                    "plays on the standard one. Changes from the next song.",
+                t("The standard player is Media3, as Noctorium has always used, and the default. The Noctorium player is its own, new and growing: no equaliser, volume booster, speed, crossfade, visualiser or song cache yet, and a song it cannot play yet plays on the standard one. Changes from the next song."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -75,23 +73,23 @@ internal fun SongCacheCard(settings: SettingsState, state: AppState) {
         used = withContext(Dispatchers.IO) { state.songCacheBytes() }
     }
     SettingsCardShell {
-        CardHeading(Glyph.SAVE.image, "Song cache")
+        CardHeading(Glyph.SAVE.image, t("Song cache"))
         Spacer(Modifier.height(10.dp))
         SettingAnchor(SettingIds.SONG_CACHE) {
             Toggle(
-                "Keep songs as they play",
-                "Once a song has loaded whole it is kept on the phone, so playing it again starts at once and works with no signal. With either engine. Never radio.",
+                t("Keep songs as they play"),
+                t("Once a song has loaded whole it is kept on the phone, so playing it again starts at once and works with no signal. With either engine. Never radio."),
                 preferences.songCache,
                 onChange = state::setSongCache,
             )
             Toggle(
-                "Load the next song ahead",
-                "While a song plays, the next one in the queue is saved whole, so skipping to it starts at once. Only on Wi-Fi, and only with the song cache on.",
+                t("Load the next song ahead"),
+                t("While a song plays, the next one in the queue is saved whole, so skipping to it starts at once. Only on Wi-Fi, and only with the song cache on."),
                 preferences.loadNextAhead && preferences.songCache,
                 enabled = preferences.songCache,
                 onChange = state::setLoadNextAhead,
             )
-            OptionRow("At most") {
+            OptionRow(t("At most")) {
                 SongCache.SIZES_MB.forEach { mb ->
                     SkinnedFilterChip(
                         selected = preferences.songCacheMb == mb,
@@ -102,7 +100,7 @@ internal fun SongCacheCard(settings: SettingsState, state: AppState) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    used?.let { "Kept now: ${SongCache.describe(it)}. The songs played longest ago make room first." } ?: "Measuring…",
+                    used?.let { t("Kept now: {0}. The songs played longest ago make room first.", SongCache.describe(it)) } ?: t("Measuring…"),
                     Modifier.weight(1f),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
@@ -112,7 +110,7 @@ internal fun SongCacheCard(settings: SettingsState, state: AppState) {
                         withContext(Dispatchers.IO) { state.clearSongCache() }
                         emptied++
                     }
-                }, enabled = (used ?: 0L) > 0L) { Text("Empty") }
+                }, enabled = (used ?: 0L) > 0L) { Text(t("Empty")) }
             }
         }
     }

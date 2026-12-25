@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -75,18 +76,18 @@ internal fun PhoneYouTubeExtras(settings: SettingsState, likes: LikeState, state
                 scanner.launch(
                     ScanOptions()
                         .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                        .setPrompt("Point at the code in Noctorium on your computer")
+                        .setPrompt(t("Point at the code in Noctorium on your computer"))
                         .setBeepEnabled(false)
                         .setOrientationLocked(false),
                 )
             }) {
                 Icon(Glyph.COMPUTER.image, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Send to computer")
+                Text(t("Send to computer"))
             }
         }
-        if (source.isConfigured) SkinnedOutlinedButton(state::checkYouTubeSignIn) { Text("Check now") }
-        SkinnedTextButton({ pasteOpen = true }) { Text("Paste cookies") }
+        if (source.isConfigured) SkinnedOutlinedButton(state::checkYouTubeSignIn) { Text(t("Check now")) }
+        SkinnedTextButton({ pasteOpen = true }) { Text(t("Paste cookies")) }
     }
 
     likes.message?.let { message ->
@@ -97,9 +98,9 @@ internal fun PhoneYouTubeExtras(settings: SettingsState, likes: LikeState, state
     if (!likes.youTubeReady) return
 
     Spacer(Modifier.height(14.dp))
-    Text("Account and channel", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+    Text(t("Account and channel"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
     Text(
-        "Whichever is chosen is the one Noctorium acts as: its likes, its playlists, its history.",
+        t("Whichever is chosen is the one Noctorium acts as: its likes, its playlists, its history."),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 11.sp,
     )
@@ -124,7 +125,7 @@ internal fun PhoneYouTubeExtras(settings: SettingsState, likes: LikeState, state
                         Column(Modifier.weight(1f)) {
                             Text(channel.name, fontSize = 14.sp, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface)
                             Text(
-                                listOfNotNull(channel.handle, if (channel.isDefault) "own channel" else "brand channel").joinToString(" · "),
+                                listOfNotNull(channel.handle, if (channel.isDefault) t("own channel") else t("brand channel")).joinToString(" · "),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
                             )
@@ -138,9 +139,9 @@ internal fun PhoneYouTubeExtras(settings: SettingsState, likes: LikeState, state
     Spacer(Modifier.height(14.dp))
     SettingAnchor(SettingIds.YOUTUBE_HISTORY) { Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Add what I play to my YouTube Music history", fontSize = 13.sp)
+            Text(t("Add what I play to my YouTube Music history"), fontSize = 13.sp)
             Text(
-                "So YouTube Music's own recommendations learn from it too.",
+                t("So YouTube Music's own recommendations learn from it too."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -159,7 +160,7 @@ internal fun PhoneFollowArtistChip(track: Track, state: AppState, modifier: Modi
     SkinnedFilterChip(
         selected = following,
         onClick = state::toggleFollowArtist,
-        label = { Text(if (following) "Following ${known.name}" else "Follow ${known.name}") },
+        label = { Text(if (following) t("Following {0}", known.name) else t("Follow {0}", known.name)) },
         leadingIcon = { Icon(if (following) Glyph.CHECK.image else Glyph.PERSON_ADD.image, null, Modifier.size(18.dp)) },
         modifier = modifier,
     )
@@ -170,12 +171,11 @@ private fun PhonePasteCookiesDialog(state: AppState, close: () -> Unit) {
     var text by remember { mutableStateOf("") }
     SkinnedAlertDialog(
         onDismissRequest = close,
-        title = "Paste cookies",
+        title = t("Paste cookies"),
         text = {
             Column {
                 Text(
-                    "A cookies.txt, a cookie-editor export, or a Cookie header from music.youtube.com while signed in. " +
-                        "They are as good as your password, and stay on this phone.",
+                    t("A cookies.txt, a cookie-editor export, or a Cookie header from music.youtube.com while signed in. They are as good as your password, and stay on this phone."),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -183,7 +183,7 @@ private fun PhonePasteCookiesDialog(state: AppState, close: () -> Unit) {
                 OutlinedTextField(text, { text = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp))
             }
         },
-        confirmButton = { SkinnedButton({ state.importYouTubeCookies(text); close() }, enabled = text.isNotBlank()) { Text("Sign in") } },
-        dismissButton = { SkinnedTextButton(close) { Text("Cancel") } },
+        confirmButton = { SkinnedButton({ state.importYouTubeCookies(text); close() }, enabled = text.isNotBlank()) { Text(t("Sign in")) } },
+        dismissButton = { SkinnedTextButton(close) { Text(t("Cancel")) } },
     )
 }

@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -406,7 +407,7 @@ internal fun SingAlongNowPlaying(screen: NowPlaying) {
             Column(Modifier.weight(1f)) {
                 Text(screen.track.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    screen.track.artistLine.ifBlank { "Unknown artist" },
+                    screen.track.artistLine.ifBlank { t("Unknown artist") },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                     maxLines = 1,
@@ -487,7 +488,7 @@ private fun BigType(screen: NowPlaying, modifier: Modifier) {
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                screen.track.artistLine.ifBlank { "Unknown artist" },
+                screen.track.artistLine.ifBlank { t("Unknown artist") },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,

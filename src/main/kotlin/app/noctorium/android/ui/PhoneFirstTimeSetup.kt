@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -92,7 +93,7 @@ internal fun PhoneFirstTimeSetup(state: AppState, signIn: (ProviderType) -> Unit
                         )
                     }
                 }
-                if (step != SetupStep.DONE) TextButton(state::finishSetup) { Text("Skip setup") }
+                if (step != SetupStep.DONE) TextButton(state::finishSetup) { Text(t("Skip setup")) }
             }
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 28.dp),
@@ -106,8 +107,8 @@ internal fun PhoneFirstTimeSetup(state: AppState, signIn: (ProviderType) -> Unit
                 Spacer(Modifier.height(24.dp))
                 when (step) {
                     SetupStep.WELCOME -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button({ state.setSetupStep(SetupStep.QUICK[1], quick = true) }, Modifier.fillMaxWidth()) { Text("Quick start — about a minute") }
-                        OutlinedButton({ state.setSetupStep(SetupStep.entries[1], quick = false) }, Modifier.fillMaxWidth()) { Text("Set it up my way") }
+                        Button({ state.setSetupStep(SetupStep.QUICK[1], quick = true) }, Modifier.fillMaxWidth()) { Text(t("Quick start — about a minute")) }
+                        OutlinedButton({ state.setSetupStep(SetupStep.entries[1], quick = false) }, Modifier.fillMaxWidth()) { Text(t("Set it up my way")) }
                     }
                     SetupStep.RESTORE -> NoctoriumAccountCard(state)
                     SetupStep.LOOK -> {
@@ -145,14 +146,14 @@ internal fun PhoneFirstTimeSetup(state: AppState, signIn: (ProviderType) -> Unit
                         SoundPreset.entries.forEach { preset ->
                             ChoiceRadioRow(preset.title, preset.about, selected = chosen == preset, enabled = true) { state.applySoundPreset(preset) }
                         }
-                        SwitchRow("Autoplay", "Songs like the last one, when the queue runs out", preferences.autoplay, state::setAutoplay)
+                        SwitchRow(t("Autoplay"), t("Songs like the last one, when the queue runs out"), preferences.autoplay, state::setAutoplay)
                     }
                     SetupStep.SEARCH -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SetupStep.searchModes.forEach { mode ->
                             SkinnedFilterChip(
                                 selected = ui.searchMode == mode,
                                 onClick = { state.setSearchMode(mode) },
-                                label = { Text(if (mode == SearchMode.HYBRID) "Every service at once" else mode.displayName, fontSize = 14.sp) },
+                                label = { Text(if (mode == SearchMode.HYBRID) t("Every service at once") else mode.displayName, fontSize = 14.sp) },
                             )
                         }
                     }
@@ -160,13 +161,13 @@ internal fun PhoneFirstTimeSetup(state: AppState, signIn: (ProviderType) -> Unit
                         val taste = preferences.taste
                         if (!taste.isEmpty) {
                             Text(
-                                "Your mix is made from " + (taste.artists.take(3) + taste.moods.map { it.label.lowercase() }).joinToString(", ") + ".",
+                                t("Your mix is made from {0}.", (taste.artists.take(3) + taste.moods.map { it.label.lowercase() }).joinToString(", ")),
                                 color = scheme.onSurfaceVariant, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                             )
                         }
                         SwitchRow(
-                            "Discover weekly",
-                            "A playlist of songs you haven't heard, new every Monday",
+                            t("Discover weekly"),
+                            t("A playlist of songs you haven't heard, new every Monday"),
                             preferences.discoverWeekly,
                             state::setDiscoverWeekly,
                         )
@@ -174,13 +175,13 @@ internal fun PhoneFirstTimeSetup(state: AppState, signIn: (ProviderType) -> Unit
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                step.previous(quick)?.let { back -> TextButton({ go(back) }) { Text("Back") } }
+                step.previous(quick)?.let { back -> TextButton({ go(back) }) { Text(t("Back")) } }
                 Spacer(Modifier.weight(1f))
                 val next = step.next(quick)
                 when {
                     step == SetupStep.WELCOME -> Unit
-                    next == null -> Button(state::startFirstMix) { Text(if (preferences.taste.isEmpty) "Start listening" else "Play my first mix") }
-                    else -> Button({ go(next) }) { Text("Next") }
+                    next == null -> Button(state::startFirstMix) { Text(if (preferences.taste.isEmpty) t("Start listening") else t("Play my first mix")) }
+                    else -> Button({ go(next) }) { Text(t("Next")) }
                 }
             }
         }
@@ -206,9 +207,9 @@ private fun SwitchRow(title: String, about: String, on: Boolean, change: (Boolea
 private fun LookCodeField(state: AppState) {
     var code by rememberSaveable { mutableStateOf("") }
     var said by remember { mutableStateOf<String?>(null) }
-    OutlinedTextField(code, { code = it; said = null }, Modifier.fillMaxWidth(), label = { Text("Or paste a look code") }, singleLine = true)
+    OutlinedTextField(code, { code = it; said = null }, Modifier.fillMaxWidth(), label = { Text(t("Or paste a look code")) }, singleLine = true)
     if (code.isNotBlank()) {
-        TextButton({ said = if (state.takeThemeCode(code.trim()) != null) "Wearing it." else "That isn't a look code." }) { Text("Wear it") }
+        TextButton({ said = if (state.takeThemeCode(code.trim()) != null) t("Wearing it.") else t("That isn't a look code.") }) { Text(t("Wear it")) }
     }
     said?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp) }
 }
@@ -233,7 +234,7 @@ private fun TastePicker(state: AppState) {
         // Each service answers with its own page for the same artist: one name, one circle.
         found = runCatching { state.searchArtistsQuietly(query) }.getOrDefault(emptyList()).distinctBy { it.title.trim().lowercase() }.take(9)
     }
-    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search for an artist") }, singleLine = true)
+    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(t("Search for an artist")) }, singleLine = true)
     Spacer(Modifier.height(12.dp))
     val shown = found.map { it.title to it.artworkUrl } + taste.artists.filterNot { name -> found.any { it.title.equals(name, ignoreCase = true) } }.map { it to null }
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -256,7 +257,7 @@ private fun TastePicker(state: AppState) {
     if (taste.artists.isNotEmpty()) {
         Spacer(Modifier.height(10.dp))
         val left = SetupStep.ARTISTS_WANTED - taste.artists.size
-        Text(if (left > 0) "${taste.artists.size} chosen — $left more makes a better mix" else "${taste.artists.size} chosen", color = scheme.primary, fontSize = 12.sp)
+        Text(if (left > 0) t("{0} chosen — {1} more makes a better mix", taste.artists.size, left) else t("{0} chosen", taste.artists.size), color = scheme.primary, fontSize = 12.sp)
     }
 }
 
@@ -267,13 +268,13 @@ private fun BringYourMusic(state: AppState, settings: app.noctorium.settings.Set
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         var link by rememberSaveable { mutableStateOf("") }
         val opened by state.linkState.collectAsStateWithLifecycle()
-        OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth(), label = { Text("A playlist link: YouTube, Spotify, SoundCloud…") }, singleLine = true)
+        OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth(), label = { Text(t("A playlist link: YouTube, Spotify, SoundCloud…")) }, singleLine = true)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Button({ state.openLink(link, LinkAction.KEEP); link = "" }, enabled = link.isNotBlank() && opened.status != LinkStatus.OPENING) { Text("Bring it in") }
+            Button({ state.openLink(link, LinkAction.KEEP); link = "" }, enabled = link.isNotBlank() && opened.status != LinkStatus.OPENING) { Text(t("Bring it in")) }
             Spacer(Modifier.width(10.dp))
             if (opened.action == LinkAction.KEEP) {
                 when (opened.status) {
-                    LinkStatus.OPENING -> Text("Reading the playlist…", fontSize = 12.sp, color = scheme.onSurfaceVariant)
+                    LinkStatus.OPENING -> Text(t("Reading the playlist…"), fontSize = 12.sp, color = scheme.onSurfaceVariant)
                     LinkStatus.DONE, LinkStatus.FAILED -> opened.message?.let { Text(it, fontSize = 12.sp, color = if (opened.status == LinkStatus.FAILED) scheme.error else scheme.primary) }
                     LinkStatus.IDLE -> Unit
                 }
@@ -281,8 +282,8 @@ private fun BringYourMusic(state: AppState, settings: app.noctorium.settings.Set
         }
         SpotifyImportCard(settings, state)
         listOf(ProviderType.YOUTUBE_MUSIC, ProviderType.SOUNDCLOUD).forEach { service ->
-            OutlinedButton({ signIn(service) }, Modifier.fillMaxWidth()) { Text("Sign in to ${service.displayName}") }
+            OutlinedButton({ signIn(service) }, Modifier.fillMaxWidth()) { Text(t("Sign in to {0}", service.displayName)) }
         }
-        Text("Spotify, Deezer and the rest are in Settings.", color = scheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(t("Spotify, Deezer and the rest are in Settings."), color = scheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }

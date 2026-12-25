@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -52,9 +53,9 @@ internal fun shownIconSet(set: IconSet): IconSet = if (set == IconSet.FILLED) Ic
 internal fun IconSetCard(settings: SettingsState, state: AppState) {
     val chosen = shownIconSet(settings.preferences.iconSet)
     SettingsCardShell {
-        CardHeading(Glyph.ICONS.image, "Icons")
+        CardHeading(Glyph.ICONS.image, t("Icons"))
         Text(
-            "Every icon in Noctorium, in one style. Standard is the icons it has always had.",
+            t("Every icon in Noctorium, in one style. Standard is the icons it has always had."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
@@ -68,7 +69,7 @@ internal fun IconSetCard(settings: SettingsState, state: AppState) {
         val badges = settings.preferences.serviceBadgeStyle
         SettingAnchor(SettingIds.SERVICE_BADGE_STYLE) {
             Text(
-                "Service badge style",
+                t("Service badge style"),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
@@ -77,7 +78,7 @@ internal fun IconSetCard(settings: SettingsState, state: AppState) {
                 PickerTile(style.displayName, badges == style, { state.setServiceBadgeStyle(style) }, modifier) { BadgeSample(style) }
             }
             Text(
-                badges.description + " On the corner of a cover, saying which service the song is from.",
+                badges.description + t(" On the corner of a cover, saying which service the song is from."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -85,7 +86,7 @@ internal fun IconSetCard(settings: SettingsState, state: AppState) {
         val appIcon = settings.preferences.appIconStyle
         SettingAnchor(SettingIds.APP_ICON) {
             Text(
-                "App icon",
+                t("App icon"),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
@@ -94,15 +95,13 @@ internal fun IconSetCard(settings: SettingsState, state: AppState) {
                 PickerTile(style.displayName, appIcon == style, { state.setAppIconStyle(style) }, modifier) { AppIconSample(style) }
             }
             Text(
-                appIcon.description + " The home screen takes a moment to show the change, and an icon pinned there may need adding again.",
+                appIcon.description + t(" The home screen takes a moment to show the change, and an icon pinned there may need adding again."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
         }
         Text(
-            "Rounded, Outlined, Sharp and Two-tone are Google's Material icons (Apache License 2.0); Line is " +
-                "Lucide's (ISC License). The services' marks are Simple Icons' (CC0), each its service's trademark, " +
-                "there only to say which service a song is from.",
+            t("Rounded, Outlined, Sharp and Two-tone are Google's Material icons (Apache License 2.0); Line is Lucide's (ISC License). The services' marks are Simple Icons' (CC0), each its service's trademark, there only to say which service a song is from."),
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .8f),
             fontSize = 10.sp,
             modifier = Modifier.padding(top = 8.dp),
@@ -159,13 +158,12 @@ private fun BadgeSample(style: ServiceBadgeStyle) {
 internal fun PlaylistLayoutCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.VIEW_COLUMN.image, "Playlist layout")
+        CardHeading(Glyph.VIEW_COLUMN.image, t("Playlist layout"))
         Text(
             if (preferences.phone.nowPlayingLayout == PhoneNowPlayingLayout.PLAYLIST) {
-                "The queue as a table, with a visualiser beside the song and a status bar along the foot."
+                t("The queue as a table, with a visualiser beside the song and a status bar along the foot.")
             } else {
-                "These are for the Playlist layout, chosen above: the queue as a table, with a visualiser beside " +
-                    "the song and a status bar along the foot."
+                t("These are for the Playlist layout, chosen above: the queue as a table, with a visualiser beside the song and a status bar along the foot.")
             },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
@@ -173,20 +171,20 @@ internal fun PlaylistLayoutCard(settings: SettingsState, state: AppState) {
         )
 
         SettingAnchor(SettingIds.VISUALISER) {
-            Text("Visualiser", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
+            Text(t("Visualiser"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
             PickerGrid(VisualiserStyle.entries, columns = 3) { style, modifier ->
                 PickerTile(style.displayName, preferences.visualiser == style, { state.setVisualiser(style) }, modifier) {
                     VisualiserPreview(style)
                 }
             }
             Text(
-                preferences.visualiser.description + " Drawn from the sound itself, so it rests while nothing plays, " +
-                    "and has nothing to draw while a song plays in Spotify's own app.",
+                preferences.visualiser.description + t(" Drawn from the sound itself, so it rests while nothing plays, ") +
+                    t("and has nothing to draw while a song plays in Spotify's own app."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 6.dp),
             )
-            Text("Where on Now playing", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
+            Text(t("Where on Now playing"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 app.noctorium.settings.VisualiserPlace.entries.forEach { place ->
                     SkinnedFilterChip(selected = preferences.visualiserPlace == place, onClick = { state.setVisualiserPlace(place) }, label = { Text(place.displayName, fontSize = 11.sp) })
@@ -196,9 +194,9 @@ internal fun PlaylistLayoutCard(settings: SettingsState, state: AppState) {
         }
 
         SettingAnchor(SettingIds.QUEUE_COLUMNS) {
-            Text("Columns", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(t("Columns"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Which the table has, in their order. The title is always there.",
+                t("Which the table has, in their order. The title is always there."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 4.dp),
@@ -212,8 +210,8 @@ internal fun PlaylistLayoutCard(settings: SettingsState, state: AppState) {
 
         SettingAnchor(SettingIds.STATUS_BAR) {
             Toggle(
-                "Status bar",
-                "What is playing -- \"Opus, stereo, 48 kHz, 128 kbit/s\" -- and how far into the queue, along the foot.",
+                t("Status bar"),
+                t("What is playing -- \"Opus, stereo, 48 kHz, 128 kbit/s\" -- and how far into the queue, along the foot."),
                 preferences.statusBar,
                 onChange = state::setStatusBar,
             )
@@ -233,15 +231,15 @@ private fun ColumnRow(column: QueueColumn, columns: List<QueueColumn>, state: Ap
             modifier = Modifier.weight(1f).alpha(if (shown) 1f else DISABLED_ALPHA),
         )
         IconButton({ state.setQueueColumns(columnsMoved(columns, column, -1)) }, Modifier.size(40.dp), enabled = shown && at > 0) {
-            Icon(Glyph.KEYBOARD_ARROW_UP.image, "Move ${column.displayName} earlier", Modifier.size(20.dp))
+            Icon(Glyph.KEYBOARD_ARROW_UP.image, t("Move {0} earlier", column.displayName), Modifier.size(20.dp))
         }
         IconButton({ state.setQueueColumns(columnsMoved(columns, column, 1)) }, Modifier.size(40.dp), enabled = shown && at < columns.lastIndex) {
-            Icon(Glyph.KEYBOARD_ARROW_DOWN.image, "Move ${column.displayName} later", Modifier.size(20.dp))
+            Icon(Glyph.KEYBOARD_ARROW_DOWN.image, t("Move {0} later", column.displayName), Modifier.size(20.dp))
         }
         Spacer(Modifier.width(6.dp))
         if (column == QueueColumn.TITLE) {
             // Always there, which a switch that cannot be moved said less plainly than this.
-            Text("Always", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 8.dp))
+            Text(t("Always"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 8.dp))
         } else {
             SkinnedSwitch(shown, { state.setQueueColumns(columnsWith(columns, column, it)) })
         }

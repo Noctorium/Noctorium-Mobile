@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -74,7 +75,7 @@ internal fun ExperimentalCard(state: AppState) {
                 state.unlockShadowChaosTheme()
                 takeover = true
             }
-            null -> answer = if (typed.isBlank()) null else "Nothing happens. Not yet, anyway."
+            null -> answer = if (typed.isBlank()) null else t("Nothing happens. Not yet, anyway.")
         }
         typed = ""
     }
@@ -85,10 +86,10 @@ internal fun ExperimentalCard(state: AppState) {
         }
     }
     SettingsCardShell(anchor = SettingIds.EXPERIMENTAL) {
-        CardHeading(Glyph.TERMINAL.image, "Codes")
+        CardHeading(Glyph.TERMINAL.image, t("Codes"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Things that are not settings yet. Type a code and press Enter.",
+            t("Things that are not settings yet. Type a code and press Enter."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
@@ -98,13 +99,13 @@ internal fun ExperimentalCard(state: AppState) {
                 typed,
                 { typed = it.take(64); answer = null },
                 Modifier.weight(1f),
-                label = { Text("Code") },
+                label = { Text(t("Code")) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { enter() }),
             )
             Spacer(Modifier.width(8.dp))
-            SkinnedTextButton(enter, enabled = typed.isNotBlank()) { Text("Enter") }
+            SkinnedTextButton(enter, enabled = typed.isNotBlank()) { Text(t("Enter")) }
         }
         answer?.let {
             Spacer(Modifier.height(8.dp))
@@ -135,30 +136,30 @@ internal fun ShadowPictureCard(picture: String, state: AppState) {
         }
     }
     SettingsCardShell(anchor = "shadow-picture") {
-        CardHeading(Glyph.PALETTE.image, "Your picture")
+        CardHeading(Glyph.PALETTE.image, t("Your picture"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Put a picture of your own behind this theme. It is copied into Noctorium on this phone and goes nowhere else.",
+            t("Put a picture of your own behind this theme. It is copied into Noctorium on this phone and goes nowhere else."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             SkinnedTextButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                Text(if (picture.isBlank()) "Add a picture" else "Change picture")
+                Text(if (picture.isBlank()) t("Add a picture") else t("Change picture"))
             }
             if (picture.isNotBlank()) {
                 SkinnedTextButton({
                     ShadowPicture.forget()
                     state.setShadowPicture("")
                     refused = false
-                }) { Text("Remove") }
+                }) { Text(t("Remove")) }
             }
         }
         if (refused) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "That is not a picture Noctorium can use: a PNG, JPEG, WebP or GIF of 25 MB or less.",
+                t("That is not a picture Noctorium can use: a PNG, JPEG, WebP or GIF of 25 MB or less."),
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp,
             )

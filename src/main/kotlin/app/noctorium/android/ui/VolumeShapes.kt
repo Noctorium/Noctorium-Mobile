@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -100,9 +101,9 @@ internal fun VolumeFace(
             dial(colours, style, level)
         }
         VolumeShape.NUMBER -> Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            StepButton("−", "Quieter", colours, style, enabled && level > 0f) { change(look.stepped(level, -1)) }
+            StepButton("−", t("Quieter"), colours, style, enabled && level > 0f) { change(look.stepped(level, -1)) }
             Face(look, level, muted, enabled, change, { at, size -> along(at.x, size.width) }, Modifier.weight(1f).height(64.dp), drag = false) {}
-            StepButton("+", "Louder", colours, style, enabled && level < 1f) { change(look.stepped(level, 1)) }
+            StepButton("+", t("Louder"), colours, style, enabled && level < 1f) { change(look.stepped(level, 1)) }
         }
     }
 }
@@ -143,8 +144,8 @@ private fun Face(
     Box(
         modifier
             .semantics {
-                contentDescription = "Volume"
-                stateDescription = if (muted) "Muted" else "${(level * 100).roundToInt()}%"
+                contentDescription = t("Volume")
+                stateDescription = if (muted) t("Muted") else "${(level * 100).roundToInt()}%"
                 progressBarRangeInfo = ProgressBarRangeInfo(level, 0f..1f)
                 if (enabled) setProgress { asked -> tell(asked.coerceIn(0f, 1f)); true }
             }
@@ -186,7 +187,7 @@ private fun Face(
             val big = look.shape == VolumeShape.NUMBER
             if (big || look.percentage) {
                 Text(
-                    if (muted) "Muted" else "${(level * 100).roundToInt()}" + if (big) "%" else "",
+                    if (muted) t("Muted") else "${(level * 100).roundToInt()}" + if (big) "%" else "",
                     color = LocalVolumeInk.current,
                     fontSize = if (big && !muted) 44.sp else 26.sp,
                     fontWeight = FontWeight.Bold,

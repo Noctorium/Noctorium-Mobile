@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.Context
@@ -92,14 +93,14 @@ internal fun whyInWords(exit: Exit): String {
     val note = exit.description.orEmpty().lowercase()
     val byMaker = POWER_MANAGER_NOTES.any(note::contains)
     return when (exit.reason) {
-        ApplicationExitInfo.REASON_LOW_MEMORY -> "the phone ran short of memory"
-        ApplicationExitInfo.REASON_SIGNALED -> if (byMaker) "killed by the phone maker's power manager" else "killed by the system or the phone maker's power manager"
-        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "closed for using too much of the battery in the background"
-        ApplicationExitInfo.REASON_FREEZER -> "closed while Android held it frozen"
-        ApplicationExitInfo.REASON_USER_REQUESTED -> "force-stopped by the phone maker's power manager"
-        ApplicationExitInfo.REASON_OTHER -> if (byMaker) "closed by the phone maker's power manager" else "closed by the system"
-        ApplicationExitInfo.REASON_ANR -> "it stopped responding"
-        ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE -> "it crashed"
+        ApplicationExitInfo.REASON_LOW_MEMORY -> t("the phone ran short of memory")
+        ApplicationExitInfo.REASON_SIGNALED -> if (byMaker) t("killed by the phone maker's power manager") else t("killed by the system or the phone maker's power manager")
+        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> t("closed for using too much of the battery in the background")
+        ApplicationExitInfo.REASON_FREEZER -> t("closed while Android held it frozen")
+        ApplicationExitInfo.REASON_USER_REQUESTED -> t("force-stopped by the phone maker's power manager")
+        ApplicationExitInfo.REASON_OTHER -> if (byMaker) t("closed by the phone maker's power manager") else t("closed by the system")
+        ApplicationExitInfo.REASON_ANR -> t("it stopped responding")
+        ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE -> t("it crashed")
         else -> "closed"
     }
 }
@@ -129,7 +130,7 @@ internal fun summarise(exits: List<Exit>, nowMs: Long): ExitSummary {
 internal fun timesInWords(count: Int): String = when (count) {
     1 -> "once"
     2 -> "twice"
-    else -> "$count times"
+    else -> t("{0} times", count)
 }
 
 /** When [atMs] was, said from [nowMs]: "today at 14:02", "yesterday at 09:15", "on Monday at 22:40", "on 3 October at 08:00". */
@@ -139,23 +140,36 @@ internal fun whenInWords(atMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDe
     val time = at.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
     val day: LocalDate = at.toLocalDate()
     return when {
-        day == today -> "today at $time"
-        day == today.minusDays(1) -> "yesterday at $time"
-        day.isAfter(today.minusDays(7)) -> "on ${at.format(DateTimeFormatter.ofPattern("EEEE", locale))} at $time"
-        else -> "on ${at.format(DateTimeFormatter.ofPattern("d MMMM", locale))} at $time"
+        day == today -> t("today at {0}", time)
+        day == today.minusDays(1) -> t("yesterday at {0}", time)
+        day.isAfter(today.minusDays(7)) -> t("on {0} at {1}", at.format(DateTimeFormatter.ofPattern("EEEE", locale)), time)
+        else -> t("on {0} at {1}", at.format(DateTimeFormatter.ofPattern("d MMMM", locale)), time)
     }
 }
 
 /** The section's line about it, or null with nothing to say. */
 internal fun stoppedInWords(summary: ExitSummary, nowMs: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String? {
     val last = summary.lastStopped ?: return null
-    return "Stopped in the background ${timesInWords(summary.stopped)} in the last week. The last time, " +
-        "${whenInWords(last.atMs, nowMs, zone, locale)}: ${whyInWords(last)}."
+    return t("Stopped in the background {0} in the last week. The last time, {1}: {2}.", timesInWords(summary.stopped), whenInWords(last.atMs, nowMs, zone, locale), whyInWords(last))
 }
 
 /** The section's line about crashes, said apart, since they are not the phone's doing. */
 internal fun crashesInWords(summary: ExitSummary): String? = summary.crashed.takeIf { it > 0 }?.let {
-    "Noctorium also crashed ${timesInWords(it)} in the last week. That was Noctorium, not the phone."
+    t("Noctorium also crashed {0} in the last week. That was Noctorium, not the phone.", timesInWords(it))
+}
+
+/**
+ * Has the crash log tell of a last run that ended in a way it could not see itself: in a system library, or by not
+ * answering. Only the newest end counts, and only within a day: an older one was somebody's yesterday.
+ */
+internal fun tellOfACrashOutsideTheCode(exits: List<Exit>, nowMs: Long = System.currentTimeMillis()) {
+    val last = exits.maxByOrNull(Exit::atMs)?.takeIf { nowMs - it.atMs in 0..24 * 60 * 60 * 1_000L } ?: return
+    val reason = when (last.reason) {
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> t("A crash in a system library")
+        ApplicationExitInfo.REASON_ANR -> t("It stopped answering")
+        else -> return
+    }
+    app.noctorium.diagnostics.CrashLog.fromSystem(Instant.ofEpochMilli(last.atMs), reason)
 }
 
 /** Android's record of how Noctorium's process ended lately; nothing before Android 11, which keeps none. */

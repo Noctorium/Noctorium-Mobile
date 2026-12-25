@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -86,10 +87,9 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
     val preamp = heldPreamp ?: equalizer.preampDb.coerceIn(-PREAMP_RANGE_DB, PREAMP_RANGE_DB)
 
     SettingsCardShell(anchor = SettingIds.EQUALISER) {
-        CardHeading(Glyph.EQUALIZER.image, "Equaliser")
+        CardHeading(Glyph.EQUALIZER.image, t("Equaliser"))
         Text(
-            "Shapes everything Noctorium plays, through this phone's own equaliser. Its bands are not these " +
-                "ten, so each of them follows the curve.",
+            t("Shapes everything Noctorium plays, through this phone's own equaliser. Its bands are not these ten, so each of them follows the curve."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
@@ -97,15 +97,14 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
 
         if (!available) {
             Text(
-                "This phone does not offer an equaliser to apps.",
+                t("This phone does not offer an equaliser to apps."),
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp,
             )
         } else {
             if (onSpotify) {
                 Text(
-                    "This song is playing in your Spotify app, which Noctorium's equaliser cannot reach. It is back " +
-                        "with the next song this phone plays.",
+                    t("This song is playing in your Spotify app, which Noctorium's equaliser cannot reach. It is back with the next song this phone plays."),
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(bottom = 8.dp),
@@ -113,17 +112,17 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
             }
             // Not called "Equaliser" again: the card's heading says that already, right above it.
             Toggle(
-                "Shape the sound",
+                t("Shape the sound"),
                 if (equalizer.enabled) {
-                    "On. Switching it off leaves the curve here for next time."
+                    t("On. Switching it off leaves the curve here for next time.")
                 } else {
-                    "Off. Choosing a preset or moving a band switches it on."
+                    t("Off. Choosing a preset or moving a band switches it on.")
                 },
                 equalizer.enabled,
                 enabled = usable,
             ) { on -> state.updateEqualizer { copy(enabled = on) } }
 
-            OptionRow("Presets") {
+            OptionRow(t("Presets")) {
                 EqualizerPreset.entries.forEach { preset ->
                     SkinnedFilterChip(
                         selected = equalizer.preset == preset,
@@ -153,16 +152,16 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
                 }
             }
             Text(
-                "Drag a band to move it; double tap one to set it back to flat.",
+                t("Drag a band to move it; double tap one to set it back to flat."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Preamp", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(t("Preamp"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(
-                    "${decibelsLabel(preamp)} dB",
+                    t("{0} dB", decibelsLabel(preamp)),
                     color = if (preamp != 0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -179,8 +178,7 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
                 enabled = usable,
             )
             Text(
-                "A curve that lifts is already turned down by half its highest band, so it does not clip. This " +
-                    "turns everything further down, or up as far as the phone's equaliser reaches.",
+                t("A curve that lifts is already turned down by half its highest band, so it does not clip. This turns everything further down, or up as far as the phone's equaliser reaches."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(bottom = 10.dp),
@@ -189,14 +187,14 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
             SkinnedOutlinedButton(
                 onClick = { state.updateEqualizer { copy(preset = EqualizerPreset.FLAT, preampDb = 0f) } },
                 enabled = usable && (equalizer.preset != EqualizerPreset.FLAT || equalizer.preampDb != 0f),
-            ) { Text("Reset to flat") }
+            ) { Text(t("Reset to flat")) }
 
             // Voice down, for singing along: its own setting, whatever the phone's equaliser can do.
             var heldVoice by remember { mutableStateOf<Int?>(null) }
             val voice = heldVoice ?: equalizer.voiceDownPercent
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Voice down", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text(if (voice == 0) "Off" else "$voice%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(t("Voice down"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(if (voice == 0) t("Off") else "$voice%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
             SkinnedSlider(
                 value = voice.toFloat(),
@@ -208,7 +206,7 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
                 valueRange = 0f..100f,
             )
             Text(
-                "For singing along: takes out what is the same in both ears, which is the voice on most songs, not all.",
+                t("For singing along: takes out what is the same in both ears, which is the voice on most songs, not all."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
@@ -218,10 +216,10 @@ internal fun SoundCard(settings: SettingsState, state: AppState) {
 
 /** What the Sound tile says about the equaliser, in the few words a tile has room for. */
 internal fun equalizerSummary(equalizer: EqualizerSettings, available: Boolean): String = when {
-    !available -> "This phone has no equaliser for apps"
-    !equalizer.enabled -> "Equaliser off"
-    equalizer.preampDb != 0f -> "Equaliser: ${equalizer.preset.displayName} · preamp ${decibelsLabel(equalizer.preampDb)} dB"
-    else -> "Equaliser: ${equalizer.preset.displayName}"
+    !available -> t("This phone has no equaliser for apps")
+    !equalizer.enabled -> t("Equaliser off")
+    equalizer.preampDb != 0f -> t("Equaliser: {0} · preamp {1} dB", equalizer.preset.displayName, decibelsLabel(equalizer.preampDb))
+    else -> t("Equaliser: {0}", equalizer.preset.displayName)
 }
 
 /**
@@ -280,7 +278,7 @@ private fun BandSlider(
     Column(
         modifier.semantics(mergeDescendants = true) {
             contentDescription = spoken
-            stateDescription = "${decibelsLabel(gain)} decibels"
+            stateDescription = t("{0} decibels", decibelsLabel(gain))
             progressBarRangeInfo = ProgressBarRangeInfo(gain, -Equalizer.MAX_GAIN_DB..Equalizer.MAX_GAIN_DB)
             if (enabled) {
                 setProgress { target ->
@@ -364,4 +362,4 @@ internal fun decibelsLabel(value: Float): String {
 
 /** "1k" is fine to read and wrong to hear; a screen reader is given the frequency in words. */
 private fun spokenFrequency(hz: Int): String =
-    if (hz >= 1_000) "${hz / 1_000} kilohertz" else "$hz hertz"
+    if (hz >= 1_000) t("{0} kilohertz", hz / 1_000) else t("{0} hertz", hz)

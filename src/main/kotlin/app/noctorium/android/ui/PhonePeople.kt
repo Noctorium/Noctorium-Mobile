@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -36,19 +37,19 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
     var username by remember(mine) { mutableStateOf(mine) }
     LaunchedEffect(mine) { state.showPeople(PeopleList.FRIENDS) }
     SettingsCardShell {
-        CardHeading(Glyph.ACCOUNT_CIRCLE.image, "People")
+        CardHeading(Glyph.ACCOUNT_CIRCLE.image, t("People"))
         Spacer(Modifier.height(10.dp))
-        OutlinedTextField(username, { username = it.trim() }, label = { Text("Username") }, prefix = { Text("@") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(username, { username = it.trim() }, label = { Text(t("Username")) }, prefix = { Text("@") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
-        SkinnedButton({ state.changeNoctoriumProfile("username", mapOf("username" to username)) }, enabled = !busy && username.isNotBlank() && username != mine) { Text("Save username") }
+        SkinnedButton({ state.changeNoctoriumProfile("username", mapOf("username" to username)) }, enabled = !busy && username.isNotBlank() && username != mine) { Text(t("Save username")) }
         Row(
             Modifier.fillMaxWidth().toggleable(user.private, enabled = !busy, role = Role.Switch) { state.changeNoctoriumProfile("privacy", mapOf("private" to it.toString())) }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Private profile", fontSize = 13.sp)
+                Text(t("Private profile"), fontSize = 13.sp)
                 Text(
-                    if (user.private) "Only friends see the rest of your profile. People can still find you." else "Public: everyone on Noctorium sees your profile.",
+                    if (user.private) t("Only friends see the rest of your profile. People can still find you.") else t("Public: everyone on Noctorium sees your profile."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp,
                 )
             }
@@ -60,16 +61,27 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Share what I'm playing", fontSize = 13.sp)
+                Text(t("Share what I'm playing"), fontSize = 13.sp)
                 Text(
-                    "What you play now and played last, on your profile, for whoever can see it.",
+                    t("What you play now and played last, on your profile, for whoever can see it."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp,
                 )
             }
             Spacer(Modifier.width(12.dp))
             Switch(user.shareListening, onCheckedChange = null)
         }
-        OutlinedTextField(people.query, state::searchPeople, label = { Text("Find people by username or name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Row(
+            Modifier.fillMaxWidth().toggleable(user.friendsActivity, enabled = !busy, role = Role.Switch) { state.changeNoctoriumProfile("friends-activity", mapOf("friendsActivity" to it.toString())) }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(t("Show friends what I'm playing"), fontSize = 13.sp)
+                Text(app.noctorium.account.FRIENDS_ACTIVITY_ABOUT, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(user.friendsActivity, onCheckedChange = null)
+        }
+        OutlinedTextField(people.query, state::searchPeople, label = { Text(t("Find people by username or name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         if (!people.searching) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
                 PeopleList.entries.forEach { list ->
@@ -104,7 +116,7 @@ internal fun UsersResults(state: AppState) {
         }
         when {
             people.loading -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
-            !people.searching -> Text("Type a username or a name.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            !people.searching -> Text(t("Type a username or a name."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             people.found.isEmpty() && people.error == null -> Text(people.nobody, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             else -> people.found.forEach { PersonRow(it, state, 44.dp, opened = false) }
         }
@@ -117,12 +129,12 @@ internal fun PersonListening(person: Person, state: AppState) {
     if (!person.visible) return
     val plays = person.recentPlays
     if (plays == null) {
-        Text("${person.name} keeps what they listen to to themselves.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp))
+        Text(t("{0} keeps what they listen to to themselves.", person.name), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp))
         return
     }
     val now = person.nowPlaying
-    Text("Now playing", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
-    if (now == null) Text("Nothing right now.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+    Text(t("Now playing"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+    if (now == null) Text(t("Nothing right now."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
     else Row(verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(now.artworkUrl, null, Modifier.size(48.dp).clip(MaterialTheme.shapes.small), contentScale = ContentScale.Crop)
         Spacer(Modifier.width(10.dp))
@@ -130,10 +142,10 @@ internal fun PersonListening(person: Person, state: AppState) {
             Text(now.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(now.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        SkinnedTextButton({ state.playWhatTheyPlay(now) }) { Text("Play it here") }
+        SkinnedTextButton({ state.playWhatTheyPlay(now) }) { Text(t("Play it here")) }
     }
     if (plays.isNotEmpty()) {
-        Text("Recently played", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+        Text(t("Recently played"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
         plays.forEach { play ->
             Text("${play.title} · ${play.artist}", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(vertical = 2.dp))
         }
@@ -144,7 +156,7 @@ internal fun PersonListening(person: Person, state: AppState) {
 internal fun PersonRow(person: Person, state: AppState, size: Dp, opened: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).clickable(onClickLabel = if (opened) "Close" else "Open profile") { if (opened) state.closePerson() else state.openPerson(person.username) },
+            Modifier.weight(1f).clickable(onClickLabel = if (opened) t("Close") else t("Open profile")) { if (opened) state.closePerson() else state.openPerson(person.username) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val circle = Modifier.size(size).clip(CircleShape)
@@ -159,7 +171,7 @@ internal fun PersonRow(person: Person, state: AppState, size: Dp, opened: Boolea
         }
         // Taking a follower off is on their opened profile, where there is room for it.
         if (opened) {
-            if (person.followsYou) SkinnedTextButton({ state.removeFollower(person) }) { Text("Remove follower") }
+            if (person.followsYou) SkinnedTextButton({ state.removeFollower(person) }) { Text(t("Remove follower")) }
         } else if (person.following) SkinnedTextButton({ state.followPerson(person) }) { Text(person.followLabel) }
         else SkinnedButton({ state.followPerson(person) }) { Text(person.followLabel) }
     }

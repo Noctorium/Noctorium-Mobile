@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -182,4 +183,4 @@ private const val LEAST_CONTRAST = 1.6f
 
 /** The letters, as Base decides them beside each mark, but a file's, which the phone has always written FILE. */
 private fun ProviderType.badgeLabel(): String =
-    if (this == ProviderType.LOCAL) "FILE" else ServiceMarks.letters(this)
+    if (this == ProviderType.LOCAL) t("FILE") else ServiceMarks.letters(this)

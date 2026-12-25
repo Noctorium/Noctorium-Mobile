@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -118,12 +119,11 @@ internal fun KeepAliveCard(settings: SettingsState, state: AppState) {
     val on = settings.preferences.phone.keepAlive
 
     SettingsCardShell(anchor = SettingIds.KEEP_ALIVE) {
-        CardHeading(Glyph.MONITOR_HEART.image, "Keep Noctorium alive")
+        CardHeading(Glyph.MONITOR_HEART.image, t("Keep Noctorium alive"))
         Spacer(Modifier.height(6.dp))
         Toggle(
-            "Keep it running in the background",
-            "For phones that close apps in the background. Noctorium stays running with a quiet notification, starts " +
-                "again after the phone restarts, and carries on with a song it was stopped in the middle of.",
+            t("Keep it running in the background"),
+            t("For phones that close apps in the background. Noctorium stays running with a quiet notification, starts again after the phone restarts, and carries on with a song it was stopped in the middle of."),
             on,
         ) { state.updatePhone { copy(keepAlive = it) } }
 
@@ -134,57 +134,55 @@ internal fun KeepAliveCard(settings: SettingsState, state: AppState) {
             if (stopped != null) {
                 Line(Glyph.BATTERY_ALERT, stopped, warning = true)
             } else {
-                Line(Glyph.CHECK_CIRCLE, "Not stopped in the background in the last week.")
+                Line(Glyph.CHECK_CIRCLE, t("Not stopped in the background in the last week."))
             }
             crashesInWords(exits)?.let { Line(Glyph.ERROR_OUTLINE, it) }
         }
         // Whatever keep-alive is set to: these stop the music itself.
         if (facts.restricted) Line(Glyph.WARNING, RESTRICTED_WORDS, warning = true)
         if (facts.musicStopped > 0) {
-            Line(Glyph.BATTERY_ALERT, "Android stopped the music in the background ${timesInWords(facts.musicStopped)} in the last week.", warning = true)
+            Line(Glyph.BATTERY_ALERT, t("Android stopped the music in the background {0} in the last week.", timesInWords(facts.musicStopped)), warning = true)
         }
         if (on && facts.refusals > 0) {
             Line(
                 Glyph.WARNING,
-                "Android would not let it start again by itself ${timesInWords(facts.refusals)} in the last week. " +
-                    "Allowing it to run in the background, below, lets it.",
+                t("Android would not let it start again by itself {0} in the last week. Allowing it to run in the background, below, lets it.", timesInWords(facts.refusals)),
                 warning = !facts.unrestricted,
             )
         }
 
         if (on) {
             Spacer(Modifier.height(10.dp))
-            Text("What this phone needs", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(t("What this phone needs"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(2.dp))
             if (facts.asksAboutRestriction) {
                 Step(
                     done = !facts.restricted,
                     glyph = Glyph.BATTERY_FULL,
-                    title = if (facts.restricted) "Restricted in the background" else "Not restricted in the background",
-                    detail = "Restricted, the music stops when you switch apps, whatever else is allowed. Lifted in " +
-                        "Noctorium's battery usage: Unrestricted, or Allow background activity.",
-                    button = "Allow".takeIf { facts.restricted },
+                    title = if (facts.restricted) t("Restricted in the background") else t("Not restricted in the background"),
+                    detail = t("Restricted, the music stops when you switch apps, whatever else is allowed. Lifted in Noctorium's battery usage: Unrestricted, or Allow background activity."),
+                    button = t("Allow").takeIf { facts.restricted },
                 ) { BackgroundPlayback.openBackgroundActivity(context) }
             }
             Step(
                 done = facts.unrestricted,
                 glyph = Glyph.BATTERY_FULL,
-                title = if (facts.unrestricted) "Allowed to run in the background" else "Not yet allowed to run in the background",
+                title = if (facts.unrestricted) t("Allowed to run in the background") else t("Not yet allowed to run in the background"),
                 detail = if (facts.maker?.needsBackgroundExemption == true) {
-                    "Android's battery optimisation. Without it, Android will not let Noctorium start itself again once it is stopped."
+                    t("Android's battery optimisation. Without it, Android will not let Noctorium start itself again once it is stopped.")
                 } else {
-                    "Android's battery optimisation. Allowed, Noctorium may also start itself again after being stopped."
+                    t("Android's battery optimisation. Allowed, Noctorium may also start itself again after being stopped.")
                 },
-                button = "Allow".takeUnless { facts.unrestricted },
+                button = t("Allow").takeUnless { facts.unrestricted },
                 needed = facts.maker?.needsBackgroundExemption == true,
             ) { BackgroundPlayback.ask(context) }
             if (facts.asksForNotifications) {
                 Step(
                     done = facts.notificationsAllowed,
                     glyph = Glyph.CHECK_CIRCLE,
-                    title = if (facts.notificationsAllowed) "Notifications allowed" else "Notifications not allowed",
-                    detail = "So the quiet notification can show. Android's settings can hide just that one, by its name.",
-                    button = "Allow".takeUnless { facts.notificationsAllowed },
+                    title = if (facts.notificationsAllowed) t("Notifications allowed") else t("Notifications not allowed"),
+                    detail = t("So the quiet notification can show. Android's settings can hide just that one, by its name."),
+                    button = t("Allow").takeUnless { facts.notificationsAllowed },
                 ) { BackgroundPlayback.openNotificationSettings(context) }
             }
             val pages = facts.maker?.pages.orEmpty()
@@ -194,7 +192,7 @@ internal fun KeepAliveCard(settings: SettingsState, state: AppState) {
                     glyph = if (page.kind == MakerPageKind.BATTERY) Glyph.BATTERY_FULL else Glyph.PHONE_ANDROID,
                     title = page.title,
                     detail = page.detail,
-                    button = "Open",
+                    button = t("Open"),
                     needed = page.needed,
                 ) { BackgroundPlayback.openMakerPage(context, page) }
             }
@@ -202,26 +200,25 @@ internal fun KeepAliveCard(settings: SettingsState, state: AppState) {
                 Step(
                     done = null,
                     glyph = Glyph.PHONE_ANDROID,
-                    title = "Battery, on Noctorium's app info page",
-                    detail = "Where this phone keeps anything more about running in the background.",
-                    button = "Open",
+                    title = t("Battery, on Noctorium's app info page"),
+                    detail = t("Where this phone keeps anything more about running in the background."),
+                    button = t("Open"),
                 ) { BackgroundPlayback.openAppInfo(context) }
             }
             Step(
                 done = null,
                 glyph = Glyph.PUBLIC,
-                title = "How to, on dontkillmyapp.com",
-                detail = facts.maker?.let { "What else ${it.displayName} phones need, step by step." }
-                    ?: "What else phones like this one need, step by step.",
-                button = "Open",
+                title = t("How to, on dontkillmyapp.com"),
+                detail = facts.maker?.let { t("What else {0} phones need, step by step.", it.displayName) }
+                    ?: t("What else phones like this one need, step by step."),
+                button = t("Open"),
             ) { BackgroundPlayback.openWebPage(context, dontKillMyAppPage(facts.maker, facts.manufacturer)) }
             facts.maker?.tip?.let { Step(done = null, glyph = Glyph.LOCK, title = it, detail = null, button = null) {} }
         }
 
         Spacer(Modifier.height(8.dp))
         Text(
-            "A force stop, from Android's app settings or a phone maker's clean-up that force-stops, keeps any app off " +
-                "until it is opened again. Nothing can get round that; keep-alive comes back the next time Noctorium opens.",
+            t("A force stop, from Android's app settings or a phone maker's clean-up that force-stops, keeps any app off until it is opened again. Nothing can get round that; keep-alive comes back the next time Noctorium opens."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             lineHeight = 15.sp,
@@ -262,12 +259,12 @@ private fun Step(
         null -> glyph to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon.image, if (done == true) "Done" else null, Modifier.size(18.dp), tint = tint)
+        Icon(icon.image, if (done == true) t("Done") else null, Modifier.size(18.dp), tint = tint)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             if (needed) {
                 Text(
-                    "Needed on this phone",
+                    t("Needed on this phone"),
                     fontSize = 10.sp,
                     lineHeight = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -304,14 +301,14 @@ internal fun KeepAliveHint(settings: SettingsState, state: AppState, open: () ->
         if (picture == null) KeepAliveStore(context).hintDismissed = true
     }
     SettingsCardShell {
-        CardHeading(Glyph.MONITOR_HEART.image, "Keep Noctorium alive?")
+        CardHeading(Glyph.MONITOR_HEART.image, t("Keep Noctorium alive?"))
         Spacer(Modifier.height(6.dp))
         Text(
             (if (stopped > 0) {
-                "This phone stopped Noctorium in the background ${timesInWords(stopped)} in the last week. "
+                t("This phone stopped Noctorium in the background {0} in the last week. ", timesInWords(stopped))
             } else {
-                "${facts.maker?.displayName}'s phones often close apps in the background. "
-            }) + "Keep Noctorium alive keeps it running with a quiet notification, and brings it back when it is stopped.",
+                t("{0}'s phones often close apps in the background. ", facts.maker?.displayName)
+            }) + t("Keep Noctorium alive keeps it running with a quiet notification, and brings it back when it is stopped."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
             lineHeight = 17.sp,
@@ -322,8 +319,8 @@ internal fun KeepAliveHint(settings: SettingsState, state: AppState, open: () ->
                 put()
                 state.updatePhone { copy(keepAlive = true) }
                 open()
-            }) { Text("Turn on") }
-            SkinnedTextButton(put) { Text("Not now") }
+            }) { Text(t("Turn on")) }
+            SkinnedTextButton(put) { Text(t("Not now")) }
         }
     }
 }

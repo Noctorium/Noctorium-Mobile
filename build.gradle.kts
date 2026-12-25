@@ -322,5 +322,11 @@ if (screenshots) {
         systemProperty("roborazzi.test.record", "true")
         systemProperty("noctorium.screenshots.dir", screenshotDir)
         maxHeapSize = "3g"
+        // Robolectric takes its fonts from the first "fonts" folder it meets, and core has one too.
+        notCompatibleWithConfigurationCache("the classpath is put in order as it starts")
+        doFirst {
+            val all = classpath.files
+            classpath = files(all.filter { it.name.startsWith("nativeruntime") }, all.filterNot { it.name.startsWith("nativeruntime") })
+        }
     }
 }

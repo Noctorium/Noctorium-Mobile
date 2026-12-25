@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,7 +54,7 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
     val settings by state.settings.collectAsStateWithLifecycle()
     ScreenScaffold {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(state::closePlaylist) { Icon(Glyph.ARROW_BACK.image, "Back") }
+            IconButton(state::closePlaylist) { Icon(Glyph.ARROW_BACK.image, t("Back")) }
         }
         LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
             // Always an item, so a banner arriving later grows at the top rather than above where the list is held.
@@ -72,7 +73,7 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     ArtistPicture(artist.picture ?: artist.banner, playlist.tracks, Modifier.size(if (artist.banner != null) 112.dp else 150.dp))
                     Spacer(Modifier.height(14.dp))
-                    Text("ARTIST", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text(t("ARTIST"), color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Text(
                         artist.name,
                         fontSize = 30.sp,
@@ -83,8 +84,8 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                     )
                     Text(
                         listOfNotNull(
-                            "On ${artist.provider.displayName}",
-                            playlist.tracks.size.takeIf { it > 0 && !loading }?.let { if (it == 1) "1 song" else "$it songs" },
+                            t("On {0}", artist.provider.displayName),
+                            playlist.tracks.size.takeIf { it > 0 && !loading }?.let { if (it == 1) t("1 song") else t("{0} songs", it) },
                             artist.followersLine,
                         ).joinToString("  ·  "),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -105,13 +106,13 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button({ state.playPlaylist(playlist) }, enabled = playlist.tracks.isNotEmpty()) {
-                            Icon(Glyph.PLAY_ARROW.image, null); Spacer(Modifier.width(6.dp)); Text("Play")
+                            Icon(Glyph.PLAY_ARROW.image, null); Spacer(Modifier.width(6.dp)); Text(t("Play"))
                         }
                         FilledTonalButton({ state.shufflePlaylist(playlist) }, enabled = playlist.tracks.size > 1) {
-                            Icon(Glyph.SHUFFLE.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Shuffle")
+                            Icon(Glyph.SHUFFLE.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Shuffle"))
                         }
                         FilledTonalButton({ state.startArtistRadio(playlist.title) }) {
-                            Icon(Glyph.RADIO.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Radio")
+                            Icon(Glyph.RADIO.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Radio"))
                         }
                     }
                     artist.pageUrl?.let { page ->
@@ -126,7 +127,7 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
             // Their most played first, then their albums and playlists row by row, then the rest of their songs.
             val popular = if (loading) 0 else artist.popular.coerceAtMost(playlist.tracks.size)
             if (popular > 0) {
-                item(key = "artist:popular") { ArtistHeading("Popular") }
+                item(key = "artist:popular") { ArtistHeading(t("Popular")) }
                 itemsIndexed(playlist.tracks.take(popular), key = { _, track -> "popular:" + track.queueKey }) { index, track ->
                     NumberedTrack(index, track, playlist, state, playback.track?.queueKey == track.queueKey)
                 }
@@ -139,7 +140,7 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
             val rest = playlist.tracks.drop(popular)
             if (popular == 0 || rest.isNotEmpty()) item(key = "artist:songs") {
                 Box(Modifier.padding(top = if (popular > 0 || artist.sections.isNotEmpty()) 16.dp else 0.dp)) {
-                    ArtistHeading(if (popular > 0) "More songs" else "Songs")
+                    ArtistHeading(if (popular > 0) t("More songs") else t("Songs"))
                 }
             }
             when {
@@ -152,7 +153,7 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                     Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(20.dp))
                 }
                 playlist.tracks.isEmpty() -> item(key = "artist:empty") {
-                    EmptyNote("Nothing to play", "${artist.provider.displayName} has no songs by ${artist.name} to play.")
+                    EmptyNote(t("Nothing to play"), t("{0} has no songs by {1} to play.", artist.provider.displayName, artist.name))
                 }
                 else -> itemsIndexed(rest, key = { _, track -> track.queueKey }) { index, track ->
                     NumberedTrack(index, track, playlist, state, playback.track?.queueKey == track.queueKey)

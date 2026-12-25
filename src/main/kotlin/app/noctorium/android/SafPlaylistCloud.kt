@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
@@ -27,7 +28,7 @@ class SafPlaylistCloud(private val context: Context, private val tree: Uri) : Pl
     }
 
     override val description: String
-        get() = runCatching { root().name }.getOrNull()?.let { "$it › ${NoctoriumPlaylistFile.FOLDER}" } ?: "A folder on this phone"
+        get() = runCatching { root().name }.getOrNull()?.let { "$it › ${NoctoriumPlaylistFile.FOLDER}" } ?: t("A folder on this phone")
 
     override suspend fun list(): List<String> = withContext(Dispatchers.IO) {
         folder(create = false)?.listFiles()?.mapNotNull { it.name }.orEmpty()

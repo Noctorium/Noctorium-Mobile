@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -46,18 +47,18 @@ import app.noctorium.settings.SettingsState
 
 /** What a Noctorium playlist would be, in the dialog that makes one. */
 internal fun noctoriumPlaylistNote(sync: PlaylistSyncState): String = when {
-    sync.kind == PlaylistCloudKind.NONE -> "On every device you use Noctorium on. Choose where they are kept in Settings › Noctorium playlists."
-    sync.location != null -> "On every device you use Noctorium on, kept in ${sync.location}."
-    else -> "On every device you use Noctorium on."
+    sync.kind == PlaylistCloudKind.NONE -> t("On every device you use Noctorium on. Choose where they are kept in Settings › Noctorium playlists.")
+    sync.location != null -> t("On every device you use Noctorium on, kept in {0}.", sync.location)
+    else -> t("On every device you use Noctorium on.")
 }
 
 /** The settings tile's line: where they are kept, and how the last sync went. */
 internal fun noctoriumPlaylistsSubtitle(sync: PlaylistSyncState): String {
     val problem = sync.problem
     return when {
-        sync.kind == PlaylistCloudKind.NONE -> "Your playlists on every device"
+        sync.kind == PlaylistCloudKind.NONE -> t("Your playlists on every device")
         problem != null -> problem
-        else -> "In ${sync.location ?: sync.kind.displayName}"
+        else -> t("In {0}", sync.location ?: sync.kind.displayName)
     }
 }
 
@@ -79,69 +80,67 @@ internal fun NoctoriumPlaylistsCard(settings: SettingsState, state: AppState) {
     }
 
     SettingsCardShell(anchor = SettingIds.NOCTORIUM_PLAYLISTS) {
-        CardHeading(Glyph.CLOUD.image, "Noctorium playlists")
+        CardHeading(Glyph.CLOUD.image, t("Noctorium playlists"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "A Noctorium playlist is on every device you use Noctorium on -- this phone, your computer, Noctorium Rust -- " +
-                "kept in storage of your own. A local playlist stays on this phone. You choose which when you make one.",
+            t("A Noctorium playlist is on every device you use Noctorium on -- this phone, your computer, Noctorium Rust -- kept in storage of your own. A local playlist stays on this phone. You choose which when you make one."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         Spacer(Modifier.height(10.dp))
         StatusLine(sync, state)
         Spacer(Modifier.height(12.dp))
-        Text("Keep them in", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Text(t("Keep them in"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         Option(
             "Google Drive",
-            "Signed in to your Google Drive. Noctorium sees only the files it makes there. The way to reach Drive from a phone: its app does not lend whole folders to other apps.",
+            t("Signed in to your Google Drive. Noctorium sees only the files it makes there. The way to reach Drive from a phone: its app does not lend whole folders to other apps."),
             cloud.kind == PlaylistCloudKind.GOOGLE_DRIVE,
         ) { state.setPlaylistCloud(PlaylistCloudKind.GOOGLE_DRIVE) }
         if (cloud.kind == PlaylistCloudKind.GOOGLE_DRIVE) {
             Column(Modifier.padding(start = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (sync.googleSignedIn) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Signed in to Google Drive", Modifier.weight(1f), fontSize = 13.sp)
-                        SkinnedTextButton(state::signOutOfGoogleDrive) { Text("Sign out") }
+                        Text(t("Signed in to Google Drive"), Modifier.weight(1f), fontSize = 13.sp)
+                        SkinnedTextButton(state::signOutOfGoogleDrive) { Text(t("Sign out")) }
                     }
                 } else {
                     Text(
-                        "Needs an OAuth client of your own, the same one your computer uses: Google Cloud Console › Credentials › " +
-                            "OAuth client, \"Desktop app\" type, with the Google Drive API on. Paste its id and secret.",
+                        t("Needs an OAuth client of your own, the same one your computer uses: Google Cloud Console › Credentials › OAuth client, \"Desktop app\" type, with the Google Drive API on. Paste its id and secret."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
                     )
-                    OutlinedTextField(clientId, { clientId = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Client id") }, singleLine = true)
+                    OutlinedTextField(clientId, { clientId = it.trim() }, Modifier.fillMaxWidth(), label = { Text(t("Client id")) }, singleLine = true)
                     OutlinedTextField(
                         clientSecret,
                         { clientSecret = it.trim() },
                         Modifier.fillMaxWidth(),
-                        label = { Text(if (sync.googleAppReady) "Client secret (saved)" else "Client secret") },
+                        label = { Text(if (sync.googleAppReady) t("Client secret (saved)") else t("Client secret")) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (clientId != cloud.googleClientId || clientSecret.isNotBlank()) {
-                            SkinnedTextButton({ state.setGoogleDriveApp(clientId, clientSecret); clientSecret = "" }) { Text("Save") }
+                            SkinnedTextButton({ state.setGoogleDriveApp(clientId, clientSecret); clientSecret = "" }) { Text(t("Save")) }
                         }
                         SkinnedTextButton(state::signInToGoogleDrive, enabled = sync.googleAppReady && !sync.googleSigningIn) {
-                            if (sync.googleSigningIn) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Text("Sign in with Google")
+                            if (sync.googleSigningIn) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Text(t("Sign in with Google"))
                         }
                     }
                 }
             }
         }
         Option(
-            "A folder on this phone",
-            "Any folder the phone's file picker reaches -- its storage, an SD card, a folder Syncthing keeps in step with your computer.",
+            t("A folder on this phone"),
+            t("Any folder the phone's file picker reaches -- its storage, an SD card, a folder Syncthing keeps in step with your computer."),
             cloud.kind == PlaylistCloudKind.PHONE_FOLDER,
         ) { pickFolder.launch(null) }
         if (cloud.kind == PlaylistCloudKind.PHONE_FOLDER) {
-            SkinnedTextButton({ pickFolder.launch(null) }, modifier = Modifier.padding(start = 4.dp)) { Text("Choose another folder") }
+            SkinnedTextButton({ pickFolder.launch(null) }, modifier = Modifier.padding(start = 4.dp)) { Text(t("Choose another folder")) }
         }
         if (cloud.kind != PlaylistCloudKind.NONE) {
             Spacer(Modifier.height(6.dp))
-            SkinnedTextButton({ state.setPlaylistCloud(PlaylistCloudKind.NONE) }) { Text("Stop syncing") }
+            SkinnedTextButton({ state.setPlaylistCloud(PlaylistCloudKind.NONE) }) { Text(t("Stop syncing")) }
         }
     }
 }
@@ -150,16 +149,16 @@ internal fun NoctoriumPlaylistsCard(settings: SettingsState, state: AppState) {
 private fun StatusLine(sync: PlaylistSyncState, state: AppState) {
     val problem = sync.problem
     val text = when {
-        sync.kind == PlaylistCloudKind.NONE -> "Not set up: Noctorium playlists stay on this phone until you choose where to keep them."
+        sync.kind == PlaylistCloudKind.NONE -> t("Not set up: Noctorium playlists stay on this phone until you choose where to keep them.")
         problem != null -> problem
-        sync.syncing -> "Syncing…"
-        else -> "Kept in ${sync.location ?: sync.kind.displayName}."
+        sync.syncing -> t("Syncing…")
+        else -> t("Kept in {0}.", sync.location ?: sync.kind.displayName)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Glyph.CLOUD.image, null, Modifier.size(18.dp), tint = if (problem != null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(9.dp))
         Text(text, Modifier.weight(1f), fontSize = 12.sp)
-        if (sync.kind != PlaylistCloudKind.NONE) SkinnedTextButton(state::syncPlaylistsNow, enabled = !sync.syncing) { Text("Sync now") }
+        if (sync.kind != PlaylistCloudKind.NONE) SkinnedTextButton(state::syncPlaylistsNow, enabled = !sync.syncing) { Text(t("Sync now")) }
     }
 }
 

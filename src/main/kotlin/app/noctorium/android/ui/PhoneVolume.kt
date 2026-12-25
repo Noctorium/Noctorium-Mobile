@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import app.noctorium.settings.VolumeStyle
 import app.noctorium.settings.VolumeShape
 import app.noctorium.settings.VolumeOpens
@@ -140,9 +141,9 @@ internal fun boostAvailable(settings: SettingsState, playback: PlaybackState): B
 
 /** What the volume button is, said to somebody listening rather than looking. */
 private fun volumeDescription(playback: PlaybackState, boost: Int?): String = buildString {
-    append("Volume")
-    if (playback.isMuted) append(", muted")
-    if (boost != null) append(", boosted to ${VolumeBoost.percentLabel(boost)}")
+    append(t("Volume"))
+    if (playback.isMuted) append(t(", muted"))
+    if (boost != null) append(t(", boosted to {0}", VolumeBoost.percentLabel(boost)))
 }
 
 /** "×4", small, in the accent, at the foot of the volume icon. */
@@ -170,7 +171,7 @@ private fun BoostMark(percent: Int, modifier: Modifier = Modifier) {
 internal fun VolumeControls(playback: PlaybackState, state: AppState, settings: SettingsState, look: VolumeLook = VolumeLook()) {
     if (look.shape != VolumeShape.NUMBER) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Volume", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(t("Volume"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (look.percentage && look.shape != VolumeShape.DIAL) {
                 Text(
                     "${(playback.volume * 100).roundToInt()}%",
@@ -213,7 +214,7 @@ internal fun VolumeControls(playback: PlaybackState, state: AppState, settings: 
             SkinnedFilterChip(
                 selected = playback.isMuted,
                 onClick = state::toggleMute,
-                label = { Text(if (playback.isMuted) "Muted" else "Mute", fontSize = 12.sp) },
+                label = { Text(if (playback.isMuted) t("Muted") else t("Mute"), fontSize = 12.sp) },
                 modifier = Modifier.height(38.dp),
             )
         }
@@ -222,7 +223,7 @@ internal fun VolumeControls(playback: PlaybackState, state: AppState, settings: 
                 selected = on,
                 onClick = state::toggleVolumeBoost,
                 enabled = available,
-                label = { Text(if (on) "Boost ${VolumeBoost.timesLabel(level)}" else "Boost", fontSize = 12.sp) },
+                label = { Text(if (on) t("Boost {0}", VolumeBoost.timesLabel(level)) else t("Boost"), fontSize = 12.sp) },
                 leadingIcon = { Icon(Glyph.BOLT.image, null, Modifier.size(16.dp)) },
                 modifier = Modifier.height(38.dp),
             )
@@ -262,7 +263,7 @@ internal fun BoosterLevel(level: Int, available: Boolean, state: AppState) {
     val shown = held ?: level
     Spacer(Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Boost", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(t("Boost"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         Text(
             "${VolumeBoost.percentLabel(shown)} · ${VolumeBoost.timesLabel(shown)}",
             color = MaterialTheme.colorScheme.primary,
@@ -278,7 +279,7 @@ internal fun BoosterLevel(level: Int, available: Boolean, state: AppState) {
             held = null
         },
         valueRange = VolumeBoost.OFF_PERCENT.toFloat()..VolumeBoost.MAX_PERCENT.toFloat(),
-        modifier = Modifier.semantics { contentDescription = "Volume boost, ${VolumeBoost.percentLabel(shown)}" },
+        modifier = Modifier.semantics { contentDescription = t("Volume boost, {0}", VolumeBoost.percentLabel(shown)) },
     )
     if (VolumeBoost.isLoud(shown)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -299,24 +300,21 @@ internal fun VolumeBoosterCard(settings: SettingsState, state: AppState) {
     val level = settings.preferences.volumeBoostPercent
     val available = boostAvailable(settings, playback)
     SettingsCardShell {
-        CardHeading(Glyph.BOLT.image, "Volume booster")
+        CardHeading(Glyph.BOLT.image, t("Volume booster"))
         Text(
-            "Louder than the phone's loudest. It uses up Noctorium's own volume first, then rounds the loudest " +
-                "moments off so the rest can come up: a quiet song gets up to ten times louder, one already mastered " +
-                "loud gets denser rather than broken. It stays on until you switch it off, and the volume button says " +
-                "so while it is.",
+            t("Louder than the phone's loudest. It uses up Noctorium's own volume first, then rounds the loudest moments off so the rest can come up: a quiet song gets up to ten times louder, one already mastered loud gets denser rather than broken. It stays on until you switch it off, and the volume button says so while it is."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
         )
         SettingAnchor(SettingIds.VOLUME_BOOSTER) {
             Toggle(
-                "Boost the volume",
+                t("Boost the volume"),
                 if (VolumeBoost.isOn(level)) {
-                    "On, at ${VolumeBoost.percentLabel(level)}."
+                    t("On, at {0}.", VolumeBoost.percentLabel(level))
                 } else {
                     val next = VolumeBoost.clamp(settings.preferences.lastVolumeBoostPercent).takeIf(VolumeBoost::isOn) ?: VolumeBoost.FIRST_PERCENT
-                    "Off. Switched on, it goes to ${VolumeBoost.percentLabel(next)}."
+                    t("Off. Switched on, it goes to {0}.", VolumeBoost.percentLabel(next))
                 },
                 VolumeBoost.isOn(level),
                 enabled = available,

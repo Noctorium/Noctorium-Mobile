@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -104,9 +105,9 @@ internal fun AppState.connectSwitchedOn(): Boolean =
 /** What the Connect switch says Connect does, on or off: the desktop's words, with a phone in them. */
 internal fun connectSwitchLine(on: Boolean): String =
     if (on) {
-        "This phone finds your other devices, and they can find it."
+        t("This phone finds your other devices, and they can find it.")
     } else {
-        "Off: this phone is not looking for your other devices, and they cannot see it."
+        t("Off: this phone is not looking for your other devices, and they cannot see it.")
     }
 
 /**
@@ -115,8 +116,8 @@ internal fun connectSwitchLine(on: Boolean): String =
  * rest of the time.
  */
 internal fun connectSwitchEnds(connect: ConnectState): String? = when {
-    connect.target != null -> "Switching it off ends this phone's control of ${connect.target?.name}. The music plays on there."
-    connect.controlledBy != null -> "Switching it off ends ${connect.controlledBy}'s control of this phone."
+    connect.target != null -> t("Switching it off ends this phone's control of {0}. The music plays on there.", connect.target?.name)
+    connect.controlledBy != null -> t("Switching it off ends {0}'s control of this phone.", connect.controlledBy)
     else -> null
 }
 
@@ -213,8 +214,8 @@ internal fun AppState.playbackHere(): PlaybackState {
  * otherwise, and then there is no strip.
  */
 internal fun connectStrip(connect: ConnectState): String? = when {
-    connect.target != null -> "Playing on ${connect.target?.name}"
-    connect.controlledBy != null -> "Controlled from ${connect.controlledBy}"
+    connect.target != null -> t("Playing on {0}", connect.target?.name)
+    connect.controlledBy != null -> t("Controlled from {0}", connect.controlledBy)
     else -> null
 }
 
@@ -253,7 +254,7 @@ internal fun ConnectStrip(state: AppState, glass: Boolean, open: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .then(band)
-            .clickable(onClickLabel = "Open Connect", role = Role.Button, onClick = open)
+            .clickable(onClickLabel = t("Open Connect"), role = Role.Button, onClick = open)
             .height(STRIP_HEIGHT)
             .padding(start = if (glass) 24.dp else 14.dp, end = if (glass) 20.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -289,9 +290,9 @@ internal fun DeviceKind.glyph(): Glyph = when (this) {
 
 /** What a kind of device is called under its name. */
 internal fun kindName(kind: DeviceKind): String = when (kind) {
-    DeviceKind.DESKTOP -> "Computer"
-    DeviceKind.PHONE -> "Phone"
-    DeviceKind.TERMINAL -> "Terminal"
+    DeviceKind.DESKTOP -> t("Computer")
+    DeviceKind.PHONE -> t("Phone")
+    DeviceKind.TERMINAL -> t("Terminal")
 }
 
 /**
@@ -313,13 +314,13 @@ internal fun DevicesButton(state: AppState, haptics: Haptics, openConnect: () ->
         IconButton({ haptics.tick(); open = true }, Modifier.litWash(connect.target != null)) {
             Icon(
                 Glyph.DEVICES.image,
-                connectStrip(connect) ?: "Devices",
+                connectStrip(connect) ?: t("Devices"),
                 tint = if (connect.target != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             )
         }
         SkinnedDropdownMenu(open, { open = false }) {
             SkinnedDropdownMenuItem(
-                "This phone",
+                t("This phone"),
                 checked = place == MusicPlace.Here,
                 onClick = {
                     open = false
@@ -343,7 +344,7 @@ internal fun DevicesButton(state: AppState, haptics: Haptics, openConnect: () ->
                 )
             }
             if (LocalSkin.current == ThemeSkin.STANDARD) HorizontalDivider() else SkinSeparator(Modifier.padding(vertical = 3.dp))
-            SkinnedDropdownMenuItem("Open Connect", onClick = { open = false; openConnect() })
+            SkinnedDropdownMenuItem(t("Open Connect"), onClick = { open = false; openConnect() })
         }
     }
 }
@@ -364,14 +365,14 @@ internal fun canPlayOn(place: MusicPlace, peer: ConnectPeer, busy: Boolean): Boo
 
 /** "Lanterns Over the Harbour — The Quiet Hours", and "Paused · " before it while it is: what a device is playing. */
 internal fun deviceDetail(nowPlaying: NowPlaying?): String {
-    nowPlaying ?: return "Idle"
+    nowPlaying ?: return t("Idle")
     val song = listOf(nowPlaying.title, nowPlaying.artist).filter(String::isNotBlank).joinToString(" — ")
-    return if (nowPlaying.playing) song else "Paused · $song"
+    return if (nowPlaying.playing) song else t("Paused · {0}", song)
 }
 
 /** The same for this phone, from its own player. */
 internal fun deviceDetail(here: PlaybackState): String {
-    val track = here.track ?: return "Idle"
+    val track = here.track ?: return t("Idle")
     return deviceDetail(NowPlaying(track.title, track.artistLine, playing = here.isPlaying))
 }
 
@@ -380,16 +381,16 @@ internal fun deviceDetail(here: PlaybackState): String {
  * phone" in it rather than its name, which reads as somebody else's.
  */
 internal fun relationLine(peer: ConnectPeer, thisDeviceId: String): String? {
-    fun name(id: String, name: String) = if (id == thisDeviceId && thisDeviceId.isNotBlank()) "this phone" else name
-    peer.drivenBy?.let { return "Controlled from ${name(it.id, it.name)}" }
-    peer.driving?.let { return "Controlling ${name(it.id, it.name)}" }
+    fun name(id: String, name: String) = if (id == thisDeviceId && thisDeviceId.isNotBlank()) t("this phone") else name
+    peer.drivenBy?.let { return t("Controlled from {0}", name(it.id, it.name)) }
+    peer.driving?.let { return t("Controlling {0}", name(it.id, it.name)) }
     return null
 }
 
 /** The same for this phone: which device it is the remote control of, or which is driving it. */
 internal fun relationHere(connect: ConnectState): String? = when {
-    connect.target != null -> "Controlling ${connect.target?.name}"
-    connect.controlledBy != null -> "Controlled from ${connect.controlledBy}"
+    connect.target != null -> t("Controlling {0}", connect.target?.name)
+    connect.controlledBy != null -> t("Controlled from {0}", connect.controlledBy)
     else -> null
 }
 
@@ -438,11 +439,11 @@ internal fun ConnectCard(settings: SettingsState, state: AppState) {
             if (on) {
                 Text(
                     if (connect.available) {
-                        "Your devices on this Wi-Fi can hand the music to each other. This one appears as " +
+                        t("Your devices on this Wi-Fi can hand the music to each other. This one appears as ") +
                             "\"${connect.thisDevice}\". " +
-                            if (connect.devices.isEmpty()) "Nothing else is found yet." else "${pluralDevices(connect.devices.size)} found on this network."
+                            if (connect.devices.isEmpty()) t("Nothing else is found yet.") else t("{0} found on this network.", pluralDevices(connect.devices.size))
                     } else {
-                        "Sign in to your Noctorium account, and your devices will find each other on this Wi-Fi."
+                        t("Sign in to your Noctorium account, and your devices will find each other on this Wi-Fi.")
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
@@ -456,13 +457,13 @@ internal fun ConnectCard(settings: SettingsState, state: AppState) {
             OutlinedTextField(
                 name,
                 { name = it },
-                label = { Text("Name this phone") },
+                label = { Text(t("Name this phone")) },
                 placeholder = { Text(connect.thisDevice) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
-                SkinnedTextButton({ state.renameThisDevice(name) }) { Text("Save") }
+                SkinnedTextButton({ state.renameThisDevice(name) }) { Text(t("Save")) }
             }
         }
 
@@ -470,14 +471,13 @@ internal fun ConnectCard(settings: SettingsState, state: AppState) {
         SettingAnchor(SettingIds.CONNECT_TAB) {
             Spacer(Modifier.height(6.dp))
             Text(
-                "Where the music is, every device and what each is playing, and moving the music between them are on " +
-                    "the Connect tab.",
+                t("Where the music is, every device and what each is playing, and moving the music between them are on the Connect tab."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
             )
-            SkinnedTextButton({ state.navigate(app.noctorium.core.Destination.CONNECT) }) { Text("Open Connect") }
+            SkinnedTextButton({ state.navigate(app.noctorium.core.Destination.CONNECT) }) { Text(t("Open Connect")) }
         }
     }
 }
 
-internal fun pluralDevices(count: Int): String = if (count == 1) "1 device" else "$count devices"
+internal fun pluralDevices(count: Int): String = if (count == 1) t("1 device") else t("{0} devices", count)

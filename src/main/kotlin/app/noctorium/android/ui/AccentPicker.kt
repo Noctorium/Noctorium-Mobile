@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -92,7 +93,7 @@ internal fun AccentPicker(current: Long, apply: (Long) -> Unit) {
     }
 
     Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Your colour", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(t("Your colour"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         SaturationBrightnessSquare(hsv, onChange = ::preview, onDone = ::commit)
         HueStrip(hsv, onChange = ::preview, onDone = ::commit)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -111,12 +112,12 @@ internal fun AccentPicker(current: Long, apply: (Long) -> Unit) {
                     // typed one is left alone rather than guessed at.
                     parseHexColour(hex)?.let { argb -> if (argb != (current or 0xFF000000L)) apply(argb) }
                 },
-                label = { Text("Hex", fontSize = 11.sp) },
+                label = { Text(t("Hex"), fontSize = 11.sp) },
                 placeholder = { Text("#B47CFF") },
                 singleLine = true,
                 isError = parsed == null,
                 supportingText = if (parsed == null) {
-                    { Text("Six digits, like #B47CFF.", fontSize = 11.sp) }
+                    { Text(t("Six digits, like #B47CFF."), fontSize = 11.sp) }
                 } else {
                     null
                 },

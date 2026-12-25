@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Bitmap
@@ -220,32 +221,32 @@ internal fun VolumeFrame(look: VolumeLook, colours: VolumeColours, content: @Com
 internal fun VolumeLookCard(settings: SettingsState, state: AppState) {
     val look = settings.preferences.volumeLook
     SettingsCardShell {
-        CardHeading(Glyph.VOLUME_UP.image, "Volume pop-out")
-        Note("What the volume button opens: its shape, its own theme, and what is in it.")
+        CardHeading(Glyph.VOLUME_UP.image, t("Volume pop-out"))
+        Note(t("What the volume button opens: its shape, its own theme, and what is in it."))
         VolumePreview(look, settings.preferences)
         Spacer(Modifier.height(10.dp))
         SettingAnchor(SettingIds.VOLUME_SHAPE) {
-            OptionRow("Shape") { VolumeShape.entries.forEach { shape -> Chip(shape.displayName, look.shape == shape) { state.updateVolumeLook { copy(shape = shape) } } } }
+            OptionRow(t("Shape")) { VolumeShape.entries.forEach { shape -> Chip(shape.displayName, look.shape == shape) { state.updateVolumeLook { copy(shape = shape) } } } }
             Note(look.shape.description)
         }
         SettingAnchor(SettingIds.VOLUME_STYLE) {
-            OptionRow("Its own theme") { VolumeStyle.entries.forEach { style -> Chip(style.displayName, look.style == style) { state.updateVolumeLook { copy(style = style) } } } }
+            OptionRow(t("Its own theme")) { VolumeStyle.entries.forEach { style -> Chip(style.displayName, look.style == style) { state.updateVolumeLook { copy(style = style) } } } }
             Note(look.style.description)
         }
         SettingAnchor(SettingIds.VOLUME_OPENS) {
-            OptionRow("Opens") {
+            OptionRow(t("Opens")) {
                 // A finger has no way of pointing without touching.
-                Chip("On tap", look.opens != VolumeOpens.INLINE) { state.updateVolumeLook { copy(opens = VolumeOpens.CLICK) } }
+                Chip(t("On tap"), look.opens != VolumeOpens.INLINE) { state.updateVolumeLook { copy(opens = VolumeOpens.CLICK) } }
                 Chip(VolumeOpens.INLINE.displayName, look.opens == VolumeOpens.INLINE) { state.updateVolumeLook { copy(opens = VolumeOpens.INLINE) } }
             }
         }
         SettingAnchor(SettingIds.VOLUME_PARTS) {
-            Toggle("Percentage", "The volume as a figure.", look.percentage) { on -> state.updateVolumeLook { copy(percentage = on) } }
-            Toggle("Mute button", "Shown while muted even when off here.", look.mute) { on -> state.updateVolumeLook { copy(mute = on) } }
-            Toggle("Boost button", "Shown while boosted even when off here.", look.boost) { on -> state.updateVolumeLook { copy(boost = on) } }
-            Toggle("Speed", "The playback speed under the volume.", look.speed) { on -> state.updateVolumeLook { copy(speed = on) } }
-            Toggle("Quick levels", "25, 50, 75 and 100% as buttons.", look.quickLevels) { on -> state.updateVolumeLook { copy(quickLevels = on) } }
-            OptionRow("Step") { VolumeLook.STEPS.forEach { step -> Chip("$step%", look.step == step) { state.updateVolumeLook { copy(step = step) } } } }
+            Toggle(t("Percentage"), t("The volume as a figure."), look.percentage) { on -> state.updateVolumeLook { copy(percentage = on) } }
+            Toggle(t("Mute button"), t("Shown while muted even when off here."), look.mute) { on -> state.updateVolumeLook { copy(mute = on) } }
+            Toggle(t("Boost button"), t("Shown while boosted even when off here."), look.boost) { on -> state.updateVolumeLook { copy(boost = on) } }
+            Toggle(t("Speed"), t("The playback speed under the volume."), look.speed) { on -> state.updateVolumeLook { copy(speed = on) } }
+            Toggle(t("Quick levels"), t("25, 50, 75 and 100% as buttons."), look.quickLevels) { on -> state.updateVolumeLook { copy(quickLevels = on) } }
+            OptionRow(t("Step")) { VolumeLook.STEPS.forEach { step -> Chip("$step%", look.step == step) { state.updateVolumeLook { copy(step = step) } } } }
         }
     }
 }
@@ -292,25 +293,25 @@ internal val TOP_TOOLS = listOf(PlayerButton.DEVICES, PlayerButton.SPEED, Player
 internal fun ButtonLookCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.FAVORITE_BORDER.image, "Button looks")
+        CardHeading(Glyph.FAVORITE_BORDER.image, t("Button looks"))
         Spacer(Modifier.height(8.dp))
         SettingAnchor(SettingIds.LIKE_ICON) {
-            OptionRow("Like icon") { LikeIcon.entries.forEach { icon -> Chip(icon.displayName, preferences.likeIcon == icon) { state.setLikeIcon(icon) } } }
+            OptionRow(t("Like icon")) { LikeIcon.entries.forEach { icon -> Chip(icon.displayName, preferences.likeIcon == icon) { state.setLikeIcon(icon) } } }
         }
         SettingAnchor(SettingIds.BUTTON_SHAPE) {
-            OptionRow("Play button") { ButtonShape.entries.forEach { shape -> Chip(shape.displayName, preferences.buttonShape == shape) { state.setButtonShape(shape) } } }
+            OptionRow(t("Play button")) { ButtonShape.entries.forEach { shape -> Chip(shape.displayName, preferences.buttonShape == shape) { state.setButtonShape(shape) } } }
         }
         SettingAnchor(SettingIds.BUTTON_ORDER) {
-            Text("Order of the buttons at the top", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(t("Order of the buttons at the top"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             val shown = TOP_TOOLS.inOrder(preferences.playerButtonOrder)
             shown.forEachIndexed { i, button ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(button.displayName, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    SkinnedTextButton({ state.movePlayerButton(button, -placesTo(shown, i, -1, preferences.playerButtonOrder), shown) }, enabled = i > 0) { Text("Earlier", fontSize = 12.sp) }
-                    SkinnedTextButton({ state.movePlayerButton(button, placesTo(shown, i, 1, preferences.playerButtonOrder), shown) }, enabled = i < shown.lastIndex) { Text("Later", fontSize = 12.sp) }
+                    SkinnedTextButton({ state.movePlayerButton(button, -placesTo(shown, i, -1, preferences.playerButtonOrder), shown) }, enabled = i > 0) { Text(t("Earlier"), fontSize = 12.sp) }
+                    SkinnedTextButton({ state.movePlayerButton(button, placesTo(shown, i, 1, preferences.playerButtonOrder), shown) }, enabled = i < shown.lastIndex) { Text(t("Later"), fontSize = 12.sp) }
                 }
             }
-            SkinnedTextButton({ state.resetPlayerButtonOrder() }, enabled = preferences.playerButtonOrder.isNotEmpty()) { Text("As they were", fontSize = 12.sp) }
+            SkinnedTextButton({ state.resetPlayerButtonOrder() }, enabled = preferences.playerButtonOrder.isNotEmpty()) { Text(t("As they were"), fontSize = 12.sp) }
         }
     }
 }
@@ -329,17 +330,17 @@ internal fun placesTo(shown: List<PlayerButton>, index: Int, way: Int, order: Li
 internal fun DayAndNightCard(settings: SettingsState, state: AppState) {
     val both = settings.preferences.dayAndNight
     SettingsCardShell(anchor = SettingIds.DAY_AND_NIGHT) {
-        CardHeading(Glyph.BEDTIME.image, "Day and night")
+        CardHeading(Glyph.BEDTIME.image, t("Day and night"))
         Spacer(Modifier.height(8.dp))
-        OptionRow("When each theme is on") { ThemeMode.entries.forEach { mode -> Chip(mode.displayName, both.mode == mode) { state.updateDayAndNight { copy(mode = mode) } } } }
+        OptionRow(t("When each theme is on")) { ThemeMode.entries.forEach { mode -> Chip(mode.displayName, both.mode == mode) { state.updateDayAndNight { copy(mode = mode) } } } }
         Note(both.mode.description)
         if (both.mode != ThemeMode.ONE) {
-            OptionRow("By day") { offeredThemes.forEach { theme -> Chip(theme.displayName, both.day == theme) { state.updateDayAndNight { copy(day = theme) } } } }
-            OptionRow("By night") { offeredThemes.forEach { theme -> Chip(theme.displayName, both.night == theme) { state.updateDayAndNight { copy(night = theme) } } } }
+            OptionRow(t("By day")) { offeredThemes.forEach { theme -> Chip(theme.displayName, both.day == theme) { state.updateDayAndNight { copy(day = theme) } } } }
+            OptionRow(t("By night")) { offeredThemes.forEach { theme -> Chip(theme.displayName, both.night == theme) { state.updateDayAndNight { copy(night = theme) } } } }
         }
         if (both.mode == ThemeMode.CLOCK) {
-            HourRow("Day starts", both.dayStarts) { at -> state.updateDayAndNight { copy(dayStarts = at) } }
-            HourRow("Night starts", both.nightStarts) { at -> state.updateDayAndNight { copy(nightStarts = at) } }
+            HourRow(t("Day starts"), both.dayStarts) { at -> state.updateDayAndNight { copy(dayStarts = at) } }
+            HourRow(t("Night starts"), both.nightStarts) { at -> state.updateDayAndNight { copy(nightStarts = at) } }
         }
     }
 }
@@ -362,8 +363,8 @@ internal fun OwnThemesCard(settings: SettingsState, state: AppState) {
     var code by remember { mutableStateOf("") }
     var said by remember { mutableStateOf<String?>(null) }
     SettingsCardShell(anchor = SettingIds.OWN_THEMES) {
-        CardHeading(Glyph.PALETTE.image, "Your themes")
-        Note("Keep any theme's colours under a name of your own, and send one to somebody as a short code.")
+        CardHeading(Glyph.PALETTE.image, t("Your themes"))
+        Note(t("Keep any theme's colours under a name of your own, and send one to somebody as a short code."))
         preferences.savedThemes.forEach { theme ->
             val active = preferences.theme == ThemePreset.CUSTOM && preferences.customTheme == theme.colours
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -372,30 +373,30 @@ internal fun OwnThemesCard(settings: SettingsState, state: AppState) {
                     Spacer(Modifier.width(3.dp))
                 }
                 Text(theme.name, fontSize = 13.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f).padding(start = 5.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                SkinnedTextButton({ state.wearSavedTheme(theme) }, enabled = !active) { Text("Use", fontSize = 12.sp) }
+                SkinnedTextButton({ state.wearSavedTheme(theme) }, enabled = !active) { Text(t("Use"), fontSize = 12.sp) }
                 SkinnedTextButton({
-                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Noctorium theme", ThemeCode.write(theme)))
-                    said = "The code for ${theme.name} is copied."
-                }) { Text("Code", fontSize = 12.sp) }
-                IconButton({ state.forgetTheme(theme.name) }, Modifier.size(36.dp)) { Icon(Glyph.CLOSE.image, "Forget ${theme.name}", Modifier.size(16.dp)) }
+                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(t("Noctorium theme"), ThemeCode.write(theme)))
+                    said = t("The code for {0} is copied.", theme.name)
+                }) { Text(t("Code"), fontSize = 12.sp) }
+                IconButton({ state.forgetTheme(theme.name) }, Modifier.size(36.dp)) { Icon(Glyph.CLOSE.image, t("Forget {0}", theme.name), Modifier.size(16.dp)) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(name, { name = it.take(SavedTheme.LONGEST_NAME) }, label = { Text("Keep the theme in use as", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.weight(1f))
-            SkinnedTextButton({ state.saveTheme(name, preferences.themeColours()); name = "" }, enabled = name.isNotBlank()) { Text("Keep") }
+            OutlinedTextField(name, { name = it.take(SavedTheme.LONGEST_NAME) }, label = { Text(t("Keep the theme in use as"), fontSize = 11.sp) }, singleLine = true, modifier = Modifier.weight(1f))
+            SkinnedTextButton({ state.saveTheme(name, preferences.themeColours()); name = "" }, enabled = name.isNotBlank()) { Text(t("Keep")) }
         }
         Spacer(Modifier.height(6.dp))
         val read = remember(code) { ThemeCode.read(code) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(code, { code = it.take(240) }, label = { Text("Paste a theme code", fontSize = 11.sp) }, singleLine = true, isError = code.isNotBlank() && read == null, modifier = Modifier.weight(1f))
-            SkinnedTextButton({ state.takeThemeCode(code)?.let { said = "${it.name} is yours now."; code = "" } }, enabled = read != null) { Text("Use it") }
+            OutlinedTextField(code, { code = it.take(240) }, label = { Text(t("Paste a theme code"), fontSize = 11.sp) }, singleLine = true, isError = code.isNotBlank() && read == null, modifier = Modifier.weight(1f))
+            SkinnedTextButton({ state.takeThemeCode(code)?.let { said = t("{0} is yours now.", it.name); code = "" } }, enabled = read != null) { Text(t("Use it")) }
         }
-        if (code.isNotBlank() && read == null) Text("That is not a whole theme code. One starts with ${ThemeCode.PREFIX}", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+        if (code.isNotBlank() && read == null) Text(t("That is not a whole theme code. One starts with {0}", ThemeCode.PREFIX), color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
         read?.let { theme ->
             Box(Modifier.padding(top = 6.dp).background(Color(theme.colours.background), RoundedCornerShape(8.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Column {
                     Text(theme.name, color = Color(theme.colours.text), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Quieter writing", color = Color(theme.colours.subtext), fontSize = 11.sp)
+                    Text(t("Quieter writing"), color = Color(theme.colours.subtext), fontSize = 11.sp)
                     Box(Modifier.padding(top = 4.dp).width(64.dp).height(5.dp).background(Color(theme.colours.accent), CircleShape))
                 }
             }
@@ -424,16 +425,16 @@ internal fun PagePictureCard(settings: SettingsState, state: AppState) {
         }
     }
     SettingsCardShell(anchor = SettingIds.PAGE_PICTURE) {
-        CardHeading(Glyph.PALETTE.image, "Background picture")
-        Note("Your own picture behind the pages, with any theme. It is copied into Noctorium on this phone and goes nowhere else.")
+        CardHeading(Glyph.PALETTE.image, t("Background picture"))
+        Note(t("Your own picture behind the pages, with any theme. It is copied into Noctorium on this phone and goes nowhere else."))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SkinnedTextButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(if (backdrop.shown) "Change picture" else "Add a picture") }
-            if (backdrop.shown) SkinnedTextButton({ state.forgetPagePicture() }) { Text("Remove") }
+            SkinnedTextButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(if (backdrop.shown) t("Change picture") else t("Add a picture")) }
+            if (backdrop.shown) SkinnedTextButton({ state.forgetPagePicture() }) { Text(t("Remove")) }
         }
-        if (refused) Text("That is not a picture Noctorium can use: a PNG, JPEG, WebP or GIF of 25 MB or less.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+        if (refused) Text(t("That is not a picture Noctorium can use: a PNG, JPEG, WebP or GIF of 25 MB or less."), color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
         if (backdrop.shown) {
-            Amount("Blur", backdrop.blur, 0..PageBackdrop.MOST_BLUR) { blur -> state.updatePageBackdrop { copy(blur = blur) } }
-            Amount("Darkness", backdrop.dim, PageBackdrop.LEAST_DIM..95) { dim -> state.updatePageBackdrop { copy(dim = dim) } }
+            Amount(t("Blur"), backdrop.blur, 0..PageBackdrop.MOST_BLUR) { blur -> state.updatePageBackdrop { copy(blur = blur) } }
+            Amount(t("Darkness"), backdrop.dim, PageBackdrop.LEAST_DIM..95) { dim -> state.updatePageBackdrop { copy(dim = dim) } }
         }
     }
 }
@@ -461,19 +462,19 @@ internal fun WholeLooksCard(settings: SettingsState, state: AppState) {
         saving = null
         if (uri != null && look != null) scope.launch {
             val done = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openOutputStream(uri)!!.use { it.write(WholeLook.write(look).encodeToByteArray()) } }.isSuccess }
-            said = if (done) "${look.name} is saved." else "It could not be saved there."
+            said = if (done) t("{0} is saved.", look.name) else t("It could not be saved there.")
         }
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val text = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(64 * 1024 + 1) }?.decodeToString() }.getOrNull() }
             val look = text?.let(state::takeLookFile)
-            said = if (look == null) "That file is not a Noctorium look." else "${look.name} is kept with your looks."
+            said = if (look == null) t("That file is not a Noctorium look.") else t("{0} is kept with your looks.", look.name)
         }
     }
     SettingsCardShell(anchor = SettingIds.LOOKS) {
-        CardHeading(Glyph.PALETTE.image, "Looks")
-        Note("The theme, bars, seek bar, font, volume and lyrics together, in one tap. Only how Noctorium looks: never your accounts or files.")
+        CardHeading(Glyph.PALETTE.image, t("Looks"))
+        Note(t("The theme, bars, seek bar, font, volume and lyrics together, in one tap. Only how Noctorium looks: never your accounts or files."))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             WholeLook.BUILT_IN.forEach { look ->
                 val colours = look.theme?.colours ?: preferences.themeColours()
@@ -486,20 +487,20 @@ internal fun WholeLooksCard(settings: SettingsState, state: AppState) {
                 }
             }
         }
-        if (preferences.lookBefore != null) SkinnedTextButton({ state.undoLook() }) { Text("Undo the last look") }
+        if (preferences.lookBefore != null) SkinnedTextButton({ state.undoLook() }) { Text(t("Undo the last look")) }
         preferences.savedLooks.forEach { look ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(look.name, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                SkinnedTextButton({ state.wearLook(look) }) { Text("Use", fontSize = 12.sp) }
-                SkinnedTextButton({ saving = look; save.launch("${look.name.filter { it.isLetterOrDigit() || it in " -_" }.ifBlank { "look" }}.noctoriumlook.json") }) { Text("Export", fontSize = 12.sp) }
-                IconButton({ state.forgetLook(look.name) }, Modifier.size(36.dp)) { Icon(Glyph.CLOSE.image, "Forget ${look.name}", Modifier.size(16.dp)) }
+                SkinnedTextButton({ state.wearLook(look) }) { Text(t("Use"), fontSize = 12.sp) }
+                SkinnedTextButton({ saving = look; save.launch("${look.name.filter { it.isLetterOrDigit() || it in " -_" }.ifBlank { "look" }}.noctoriumlook.json") }) { Text(t("Export"), fontSize = 12.sp) }
+                IconButton({ state.forgetLook(look.name) }, Modifier.size(36.dp)) { Icon(Glyph.CLOSE.image, t("Forget {0}", look.name), Modifier.size(16.dp)) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(name, { name = it.take(SavedTheme.LONGEST_NAME) }, label = { Text("Keep how it looks now as", fontSize = 11.sp) }, singleLine = true, modifier = Modifier.weight(1f))
-            SkinnedTextButton({ state.saveLook(name); name = "" }, enabled = name.isNotBlank()) { Text("Keep") }
+            OutlinedTextField(name, { name = it.take(SavedTheme.LONGEST_NAME) }, label = { Text(t("Keep how it looks now as"), fontSize = 11.sp) }, singleLine = true, modifier = Modifier.weight(1f))
+            SkinnedTextButton({ state.saveLook(name); name = "" }, enabled = name.isNotBlank()) { Text(t("Keep")) }
         }
-        SkinnedTextButton({ open.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }) { Text("Import a look") }
+        SkinnedTextButton({ open.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }) { Text(t("Import a look")) }
         said?.let { Note(it) }
     }
 }

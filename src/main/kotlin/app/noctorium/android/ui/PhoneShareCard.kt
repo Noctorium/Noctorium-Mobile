@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -50,7 +51,7 @@ internal suspend fun shareCard(context: Context, state: AppState, track: Track) 
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         val share = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(share, "Share this song"))
+        context.startActivity(Intent.createChooser(share, t("Share this song")))
     }
 }
 

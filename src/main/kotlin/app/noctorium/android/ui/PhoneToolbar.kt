@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,34 +107,34 @@ internal fun ToolbarBar(
         }
         ToolbarSlider(playback, state)
         Row(Modifier.fillMaxWidth().height(TOOLBAR_ROW), verticalAlignment = Alignment.CenterVertically) {
-            ToolbarButton(Glyph.ADD.image, "Add to playlist") { haptics.tick(); adding = true }
-            ToolbarButton(Glyph.SKIP_PREVIOUS.image, "Previous track") { haptics.tick(); state.previous() }
+            ToolbarButton(Glyph.ADD.image, t("Add to playlist")) { haptics.tick(); adding = true }
+            ToolbarButton(Glyph.SKIP_PREVIOUS.image, t("Previous track")) { haptics.tick(); state.previous() }
             val resolving = playback.status == PlaybackStatus.RESOLVING
-            ToolbarButton(Glyph.PLAY_ARROW.image, "Play", lit = playback.isPlaying, busy = resolving) {
+            ToolbarButton(Glyph.PLAY_ARROW.image, t("Play"), lit = playback.isPlaying, busy = resolving) {
                 haptics.tick()
                 if (!playback.isPlaying) state.togglePlayback()
             }
-            ToolbarButton(Glyph.PAUSE.image, "Pause", lit = playback.status == PlaybackStatus.PAUSED) {
+            ToolbarButton(Glyph.PAUSE.image, t("Pause"), lit = playback.status == PlaybackStatus.PAUSED) {
                 haptics.tick()
                 if (playback.isPlaying || resolving) state.togglePlayback()
             }
             if (showsPlayerButton(hidden, PlayerButton.STOP, shown = phone.shownPlayerButtons, partOfLayout = true)) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { StopButton(state, size = TOOLBAR_ICON, flat = true) }
             }
-            ToolbarButton(Glyph.SKIP_NEXT.image, "Next track", enabled = hasNext) { haptics.tick(); state.next() }
+            ToolbarButton(Glyph.SKIP_NEXT.image, t("Next track"), enabled = hasNext) { haptics.tick(); state.next() }
             if (showsPlayerButton(hidden, PlayerButton.REPEAT)) {
                 ToolbarButton(
                     if (queue.repeatMode == RepeatMode.ONE) Glyph.REPEAT_ONE.image else Glyph.REPEAT.image,
                     when (queue.repeatMode) {
-                        RepeatMode.OFF -> "Repeat off"
-                        RepeatMode.ALL -> "Repeat all"
-                        RepeatMode.ONE -> "Repeat one"
+                        RepeatMode.OFF -> t("Repeat off")
+                        RepeatMode.ALL -> t("Repeat all")
+                        RepeatMode.ONE -> t("Repeat one")
                     },
                     lit = queue.repeatMode != RepeatMode.OFF,
                 ) { haptics.tick(); state.cycleRepeat() }
             }
             if (showsPlayerButton(hidden, PlayerButton.SHUFFLE)) {
-                ToolbarButton(Glyph.SHUFFLE.image, "Shuffle", lit = queue.shuffleEnabled) { haptics.tick(); state.toggleShuffle() }
+                ToolbarButton(Glyph.SHUFFLE.image, t("Shuffle"), lit = queue.shuffleEnabled) { haptics.tick(); state.toggleShuffle() }
             }
             if (showsPlayerButton(hidden, PlayerButton.VOLUME)) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { VolumeButton(playback, state, size = TOOLBAR_ICON, flat = true) }
@@ -190,7 +191,7 @@ internal fun Toolbar2Bar(
                             val liked = likes.isLiked(track)
                             // The heart pops as it fills, as it does on the full screen.
                             ToolbarButton(
-                                if (liked) "Remove from likes" else "Like",
+                                if (liked) t("Remove from likes") else t("Like"),
                                 lit = liked,
                                 enabled = likes.supports(track),
                                 onClick = { haptics.tick(); state.toggleLike(track) },
@@ -204,15 +205,15 @@ internal fun Toolbar2Bar(
                             }
                         }
                         Toolbar2Button.PREVIOUS ->
-                            ToolbarButton(Glyph.SKIP_PREVIOUS.image, "Previous track") { haptics.tick(); state.previous() }
+                            ToolbarButton(Glyph.SKIP_PREVIOUS.image, t("Previous track")) { haptics.tick(); state.previous() }
                         Toolbar2Button.PLAY -> {
                             // A song on its way is a spinner, and pressing it gives up on the song, as on every bar.
                             val resolving = playback.status == PlaybackStatus.RESOLVING
                             ToolbarButton(
                                 when {
-                                    resolving -> "Stop loading"
-                                    playback.isPlaying -> "Pause"
-                                    else -> "Play"
+                                    resolving -> t("Stop loading")
+                                    playback.isPlaying -> t("Pause")
+                                    else -> t("Play")
                                 },
                                 onClick = { haptics.tick(); state.togglePlayback() },
                             ) { ink ->
@@ -228,25 +229,25 @@ internal fun Toolbar2Bar(
                         Toolbar2Button.STOP ->
                             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { StopButton(state, size = TOOLBAR_ICON, flat = true) }
                         Toolbar2Button.NEXT ->
-                            ToolbarButton(Glyph.SKIP_NEXT.image, "Next track", enabled = hasNext) { haptics.tick(); state.next() }
+                            ToolbarButton(Glyph.SKIP_NEXT.image, t("Next track"), enabled = hasNext) { haptics.tick(); state.next() }
                         Toolbar2Button.QUEUE -> {
                             // The Queue tab -- the other device's queue while this phone is its remote -- latched
                             // while it is showing; pressed again, it goes back Home, as back would.
                             val open = ui.destination == Destination.QUEUE
-                            ToolbarButton(Glyph.QUEUE_MUSIC.image, "Queue", lit = open) {
+                            ToolbarButton(Glyph.QUEUE_MUSIC.image, t("Queue"), lit = open) {
                                 haptics.tick()
                                 state.navigate(if (open) Destination.HOME else Destination.QUEUE)
                             }
                         }
                         Toolbar2Button.SHUFFLE ->
-                            ToolbarButton(Glyph.SHUFFLE.image, "Shuffle", lit = queue.shuffleEnabled) { haptics.tick(); state.toggleShuffle() }
+                            ToolbarButton(Glyph.SHUFFLE.image, t("Shuffle"), lit = queue.shuffleEnabled) { haptics.tick(); state.toggleShuffle() }
                         Toolbar2Button.REPEAT ->
                             ToolbarButton(
                                 if (queue.repeatMode == RepeatMode.ONE) Glyph.REPEAT_ONE.image else Glyph.REPEAT.image,
                                 when (queue.repeatMode) {
-                                    RepeatMode.OFF -> "Repeat off"
-                                    RepeatMode.ALL -> "Repeat all"
-                                    RepeatMode.ONE -> "Repeat one"
+                                    RepeatMode.OFF -> t("Repeat off")
+                                    RepeatMode.ALL -> t("Repeat all")
+                                    RepeatMode.ONE -> t("Repeat one")
                                 },
                                 lit = queue.repeatMode != RepeatMode.OFF,
                             ) { haptics.tick(); state.cycleRepeat() }
@@ -316,7 +317,7 @@ private val TOOLBAR_2_GIVES_WAY = listOf(
  * has no length: "LIVE · 12:04", how long it has been listened to.
  */
 internal fun toolbarTime(positionMs: Long, durationMs: Long, display: app.noctorium.settings.TimeDisplay, live: Boolean = false): String =
-    if (live) "LIVE · " + formatDuration(positionMs.coerceAtLeast(0))
+    if (live) t("LIVE · {0}", formatDuration(positionMs.coerceAtLeast(0)))
     else formatDuration(positionMs.coerceAtLeast(0)) + " / " + trailingTimeFor(positionMs, durationMs, display)
 
 /** The Slider, thin, across the bar: it seeks where it is tapped or dragged, and a drag on it never skips a song. */
@@ -466,7 +467,7 @@ private fun Modifier.described(description: String): Modifier = semantics { cont
 internal fun StopButton(state: AppState, size: Dp = 24.dp, flat: Boolean = false) {
     val haptics = rememberHaptics(state)
     val stopAfter by state.stopAfterCurrent.collectAsStateWithLifecycle()
-    val description = if (stopAfter) "Stop. Stopping after this song" else "Stop"
+    val description = if (stopAfter) t("Stop. Stopping after this song") else t("Stop")
     val content: @Composable (Color) -> Unit = { ink ->
         Icon(if (stopAfter) Glyph.STOP_AFTER.image else Glyph.STOP.image, null, Modifier.size(size), tint = ink)
     }
@@ -475,7 +476,7 @@ internal fun StopButton(state: AppState, size: Dp = 24.dp, flat: Boolean = false
             description,
             lit = stopAfter,
             enabled = true,
-            longDescription = if (stopAfter) "Keep playing after this song" else "Stop after this song",
+            longDescription = if (stopAfter) t("Keep playing after this song") else t("Stop after this song"),
             onLongClick = { haptics.tick(); state.toggleStopAfterCurrent() },
             onClick = { haptics.tick(); state.stop() },
             content = content,
@@ -492,8 +493,8 @@ internal fun StopButton(state: AppState, size: Dp = 24.dp, flat: Boolean = false
                 indication = if (skin == ThemeSkin.STANDARD) ripple(bounded = false, radius = 24.dp) else null,
                 interactionSource = remember { MutableInteractionSource() },
                 role = Role.Button,
-                onClickLabel = "Stop",
-                onLongClickLabel = if (stopAfter) "Keep playing after this song" else "Stop after this song",
+                onClickLabel = t("Stop"),
+                onLongClickLabel = if (stopAfter) t("Keep playing after this song") else t("Stop after this song"),
                 onLongClick = { haptics.tick(); state.toggleStopAfterCurrent() },
                 onClick = { haptics.tick(); state.stop() },
             )

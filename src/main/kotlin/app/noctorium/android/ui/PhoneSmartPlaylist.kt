@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,27 +72,27 @@ internal fun SmartPlaylistDialog(title: String, initialName: String, initial: Sm
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (readyMade) {
-                    OutlinedTextField(name, { name = it.take(120) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Chips("Start from", SmartPlaylists.READY_MADE, null, { it.first }) { (made, madeRules) -> name = made; rules = madeRules }
+                    OutlinedTextField(name, { name = it.take(120) }, label = { Text(t("Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Chips(t("Start from"), SmartPlaylists.READY_MADE, null, { it.first }) { (made, madeRules) -> name = made; rules = madeRules }
                 }
-                Chips("Songs that match", listOf(true, false), rules.matchAll, { if (it) "Every rule" else "Any rule" }) { rules = rules.copy(matchAll = it) }
+                Chips(t("Songs that match"), listOf(true, false), rules.matchAll, { if (it) t("Every rule") else t("Any rule") }) { rules = rules.copy(matchAll = it) }
                 rules.rules.forEachIndexed { index, rule ->
                     RuleRow(rule, { changed -> rules = rules.copy(rules = rules.rules.toMutableList().also { it[index] = changed }) }) {
                         rules = rules.copy(rules = rules.rules.filterIndexed { at, _ -> at != index })
                     }
                 }
                 AddRule { kind -> rules = rules.copy(rules = rules.rules + kind.fresh()) }
-                Chips("At most", listOf(25, 50, 100, 200, SmartPlaylists.MAX_LIMIT), rules.limit, { "$it" }) { rules = rules.copy(limit = it) }
-                Chips("In order", SmartOrder.entries, rules.order, SmartOrder::label) { rules = rules.copy(order = it) }
+                Chips(t("At most"), listOf(25, 50, 100, 200, SmartPlaylists.MAX_LIMIT), rules.limit, { "$it" }) { rules = rules.copy(limit = it) }
+                Chips(t("In order"), SmartOrder.entries, rules.order, SmartOrder::label) { rules = rules.copy(order = it) }
                 Text(
-                    "Chosen from the songs played on this phone and the songs in your playlists, again each time it is opened.",
+                    t("Chosen from the songs played on this phone and the songs in your playlists, again each time it is opened."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                 )
             }
         },
-        confirmButton = { Button({ finish(name, rules) }, enabled = name.isNotBlank()) { Text(if (readyMade) "Create" else "Save") } },
-        dismissButton = { OutlinedButton({ finish(null, null) }) { Text("Cancel") } },
+        confirmButton = { Button({ finish(name, rules) }, enabled = name.isNotBlank()) { Text(if (readyMade) t("Create") else t("Save")) } },
+        dismissButton = { OutlinedButton({ finish(null, null) }) { Text(t("Cancel")) } },
     )
 }
 
@@ -111,11 +112,11 @@ private fun RuleRow(rule: SmartRule, change: (SmartRule) -> Unit, remove: () -> 
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(rule.kind.label.replace("…", "").trim(), Modifier.weight(1f), fontSize = 13.sp)
-            IconButton(remove, Modifier.size(32.dp)) { Icon(Glyph.CLOSE.image, "Remove this rule", Modifier.size(16.dp)) }
+            IconButton(remove, Modifier.size(32.dp)) { Icon(Glyph.CLOSE.image, t("Remove this rule"), Modifier.size(16.dp)) }
         }
         when (rule.kind) {
             SmartRuleKind.LIKED, SmartRuleKind.NOT_LIKED -> Unit
-            SmartRuleKind.ARTIST -> OutlinedTextField(rule.text, { change(rule.copy(text = it.take(80))) }, singleLine = true, placeholder = { Text("Name") }, modifier = Modifier.fillMaxWidth())
+            SmartRuleKind.ARTIST -> OutlinedTextField(rule.text, { change(rule.copy(text = it.take(80))) }, singleLine = true, placeholder = { Text(t("Name")) }, modifier = Modifier.fillMaxWidth())
             SmartRuleKind.SERVICE -> {
                 var open by remember { mutableStateOf(false) }
                 Box {
@@ -139,7 +140,7 @@ private fun RuleRow(rule: SmartRule, change: (SmartRule) -> Unit, remove: () -> 
 private fun AddRule(add: (SmartRuleKind) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton({ open = true }) { Icon(Glyph.ADD.image, null, Modifier.size(18.dp)); Text("Add a rule") }
+        TextButton({ open = true }) { Icon(Glyph.ADD.image, null, Modifier.size(18.dp)); Text(t("Add a rule")) }
         DropdownMenu(open, { open = false }) {
             SmartRuleKind.entries.forEach { kind -> DropdownMenuItem({ Text(kind.label) }, { open = false; add(kind) }) }
         }

@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -53,7 +54,7 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 @Composable
 internal fun TogetherScreen(state: AppState) {
     ScreenScaffold {
-        ScreenTitle("Listen together", "The same song at the same moment as your friends", close = { state.navigate(Destination.HOME) })
+        ScreenTitle(t("Listen together"), t("The same song at the same moment as your friends"), close = { state.navigate(Destination.HOME) })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) { TogetherCard(state) }
     }
 }
@@ -67,14 +68,14 @@ internal fun TogetherCard(state: AppState) {
     val together by state.together.collectAsStateWithLifecycle()
     val signedIn = state.account.collectAsStateWithLifecycle().value.signedIn
     SettingsCardShell {
-        CardHeading(Glyph.DEVICES.image, "Listen together")
-        Line(if (signedIn || together.inRoom) together.says else "Rooms are for people with a Noctorium account.")
+        CardHeading(Glyph.DEVICES.image, t("Listen together"))
+        Line(if (signedIn || together.inRoom) together.says else t("Rooms are for people with a Noctorium account."))
         together.message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
         Spacer(Modifier.height(8.dp))
         when {
             together.inRoom -> InTheRoom(together, state)
             signedIn -> MakeOrJoin(together.busy, state)
-            else -> SkinnedButton({ state.navigate(Destination.ACCOUNT) }) { Text("Sign in") }
+            else -> SkinnedButton({ state.navigate(Destination.ACCOUNT) }) { Text(t("Sign in")) }
         }
     }
 }
@@ -87,12 +88,12 @@ private fun Line(text: String) {
 @Composable
 private fun MakeOrJoin(busy: Boolean, state: AppState) {
     var code by remember { mutableStateOf("") }
-    SkinnedButton(state::startRoom, enabled = !busy) { Text("Start a room") }
+    SkinnedButton(state::startRoom, enabled = !busy) { Text(t("Start a room")) }
     Spacer(Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(code, { code = it.take(80) }, label = { Text("Room code or link") }, singleLine = true, modifier = Modifier.weight(1f))
+        OutlinedTextField(code, { code = it.take(80) }, label = { Text(t("Room code or link")) }, singleLine = true, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
-        SkinnedButton({ state.joinRoom(code) }, enabled = !busy && code.isNotBlank()) { Text("Join") }
+        SkinnedButton({ state.joinRoom(code) }, enabled = !busy && code.isNotBlank()) { Text(t("Join")) }
     }
 }
 
@@ -108,7 +109,7 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
                     AsyncImage(it, null, Modifier.size(24.dp).clip(CircleShape))
                     Spacer(Modifier.width(7.dp))
                 }
-                Text(if (member.host) "${member.name} (host)" else member.name, fontSize = 13.sp)
+                Text(if (member.host) t("{0} (host)", member.name) else member.name, fontSize = 13.sp)
             }
         }
     }
@@ -118,7 +119,7 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
             Modifier.fillMaxWidth().toggleable(everyone, role = Role.Switch, onValueChange = state::setRoomForEveryone).padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Everyone can play, pause and skip", fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(t("Everyone can play, pause and skip"), fontSize = 13.sp, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
             Switch(everyone, onCheckedChange = null)
         }
@@ -128,8 +129,8 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Party", fontSize = 13.sp)
-                Text("Friends with a Noctorium account add songs from their phone's browser, no app needed", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(t("Party"), fontSize = 13.sp)
+                Text(t("Friends with a Noctorium account add songs from their phone's browser, no app needed"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(12.dp))
             Switch(party, onCheckedChange = null)
@@ -138,7 +139,7 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
     together.partyLink?.let { link ->
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             QrCode(link, Modifier.size(200.dp))
-            Text("Scan to add songs: ${link.substringAfter("://")}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            Text(t("Scan to add songs: {0}", link.substringAfter("://")), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         }
     }
     Row {
@@ -147,9 +148,9 @@ private fun InTheRoom(together: TogetherState, state: AppState) {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, together.link)
                 runCatching { context.startActivity(Intent.createChooser(send, null)) }
             },
-        ) { Text("Send the link") }
+        ) { Text(t("Send the link")) }
         Spacer(Modifier.width(8.dp))
-        SkinnedTextButton(state::leaveRoom) { Text("Leave") }
+        SkinnedTextButton(state::leaveRoom) { Text(t("Leave")) }
     }
 }
 

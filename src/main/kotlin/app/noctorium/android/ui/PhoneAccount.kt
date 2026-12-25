@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,14 +38,14 @@ import java.io.ByteArrayOutputStream
 @Composable
 internal fun AccountPicture(state: AppState, size: Dp, open: () -> Unit) {
     val user = state.account.collectAsStateWithLifecycle().value.user
-    val circle = Modifier.size(size).clip(CircleShape).clickable(onClickLabel = "Account", onClick = open)
+    val circle = Modifier.size(size).clip(CircleShape).clickable(onClickLabel = t("Account"), onClick = open)
     when {
-        user?.avatarUrl != null -> AsyncImage(user.avatarUrl, "Account", circle, contentScale = ContentScale.Crop)
+        user?.avatarUrl != null -> AsyncImage(user.avatarUrl, t("Account"), circle, contentScale = ContentScale.Crop)
         user != null -> Box(circle.background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Text(user.displayName.take(1).uppercase(), fontWeight = FontWeight.Bold, fontSize = (size.value * .42f).sp)
         }
         else -> Box(circle, contentAlignment = Alignment.Center) {
-            Icon(Glyph.ACCOUNT_CIRCLE.image, "Account", Modifier.fillMaxSize(.8f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Glyph.ACCOUNT_CIRCLE.image, t("Account"), Modifier.fillMaxSize(.8f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -54,7 +55,7 @@ internal fun AccountPicture(state: AppState, size: Dp, open: () -> Unit) {
 internal fun AccountScreen(state: AppState) {
     val account by state.account.collectAsStateWithLifecycle()
     ScreenScaffold {
-        ScreenTitle("Account", close = { state.navigate(Destination.HOME) })
+        ScreenTitle(t("Account"), close = { state.navigate(Destination.HOME) })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             NoctoriumAccountCard(state)
             account.user?.let { PhoneProfileCards(state, it, account) }
@@ -94,39 +95,39 @@ private fun PhoneProfileCards(state: AppState, user: NoctoriumUser, account: app
     }
 
     SettingsCardShell {
-        CardHeading(Glyph.ACCOUNT_CIRCLE.image, "Profile")
+        CardHeading(Glyph.ACCOUNT_CIRCLE.image, t("Profile"))
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             AccountPicture(state, 64.dp) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             Spacer(Modifier.width(12.dp))
             Column {
                 SkinnedTextButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) {
-                    Text("Choose a picture")
+                    Text(t("Choose a picture"))
                 }
-                if (user.linked.discord) SkinnedTextButton({ state.changeNoctoriumProfile("avatar-discord") }, enabled = !busy) { Text("Use Discord's") }
-                if (user.linked.telegram) SkinnedTextButton({ state.changeNoctoriumProfile("avatar-telegram") }, enabled = !busy) { Text("Use Telegram's") }
-                if (user.avatarUrl != null) SkinnedTextButton({ state.changeNoctoriumProfile("avatar-remove") }, enabled = !busy) { Text("Remove") }
+                if (user.linked.discord) SkinnedTextButton({ state.changeNoctoriumProfile("avatar-discord") }, enabled = !busy) { Text(t("Use Discord's")) }
+                if (user.linked.telegram) SkinnedTextButton({ state.changeNoctoriumProfile("avatar-telegram") }, enabled = !busy) { Text(t("Use Telegram's")) }
+                if (user.avatarUrl != null) SkinnedTextButton({ state.changeNoctoriumProfile("avatar-remove") }, enabled = !busy) { Text(t("Remove")) }
             }
         }
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(name, { name = it }, label = { Text(t("Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         SkinnedButton({ state.changeNoctoriumProfile("name", mapOf("name" to name)) }, enabled = !busy && name.isNotBlank() && name != user.displayName) {
-            Text("Save name")
+            Text(t("Save name"))
         }
     }
     PeopleCard(state, user, busy)
     SettingsCardShell {
-        CardHeading(Glyph.LOCK.image, "Email and password")
+        CardHeading(Glyph.LOCK.image, t("Email and password"))
         Text(
-            "Changing either signs your other devices out. This phone stays signed in.",
+            t("Changing either signs your other devices out. This phone stays signed in."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         Spacer(Modifier.height(8.dp))
         if (user.hasPassword) {
             OutlinedTextField(
-                proofPassword, { proofPassword = it }, label = { Text("Current password") }, singleLine = true,
+                proofPassword, { proofPassword = it }, label = { Text(t("Current password")) }, singleLine = true,
                 visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(6.dp))
@@ -134,21 +135,21 @@ private fun PhoneProfileCards(state: AppState, user: NoctoriumUser, account: app
         if (twoStep) {
             OutlinedTextField(
                 code, { code = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                label = { Text(if (user.twoStep.totp) "Code from your authenticator app" else "Code from Telegram") },
+                label = { Text(if (user.twoStep.totp) t("Code from your authenticator app") else t("Code from Telegram")) },
             )
-            if (user.twoStep.telegram) SkinnedTextButton(state::sendNoctoriumProfileTelegramCode) { Text("Send me a code on Telegram") }
+            if (user.twoStep.telegram) SkinnedTextButton(state::sendNoctoriumProfileTelegramCode) { Text(t("Send me a code on Telegram")) }
             Spacer(Modifier.height(6.dp))
         }
-        OutlinedTextField(email, { email = it.trim() }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(email, { email = it.trim() }, label = { Text(t("Email")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         SkinnedButton({ state.changeNoctoriumProfile("email", proof() + ("email" to email)); sent() }, enabled = !busy && email.isNotBlank() && email != user.email) {
-            Text("Change email")
+            Text(t("Change email"))
         }
         if (user.hasPassword) {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
-                newPassword, { newPassword = it }, label = { Text("New password") }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(), supportingText = { Text("At least 10 characters.") },
+                newPassword, { newPassword = it }, label = { Text(t("New password")) }, singleLine = true,
+                visualTransformation = PasswordVisualTransformation(), supportingText = { Text(t("At least 10 characters.")) },
                 modifier = Modifier.fillMaxWidth(),
             )
             SkinnedButton(
@@ -157,13 +158,13 @@ private fun PhoneProfileCards(state: AppState, user: NoctoriumUser, account: app
                     sent()
                 },
                 enabled = !busy && newPassword.isNotBlank() && proofPassword.isNotBlank(),
-            ) { Text("Change password") }
+            ) { Text(t("Change password")) }
         }
     }
     SettingsCardShell {
-        CardHeading(Glyph.DELETE.image, "Delete the account")
+        CardHeading(Glyph.DELETE.image, t("Delete the account"))
         Text(
-            "Deletes the account and everything it counted, for good. Type \"delete my account\"; the password and code above prove it is you.",
+            t("Deletes the account and everything it counted, for good. Type \"delete my account\"; the password and code above prove it is you."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
@@ -173,13 +174,13 @@ private fun PhoneProfileCards(state: AppState, user: NoctoriumUser, account: app
         SkinnedButton(
             { state.changeNoctoriumProfile("delete", proof() + ("confirm" to confirm)); sent() },
             enabled = !busy && confirm.trim().equals("delete my account", ignoreCase = true),
-        ) { Text("Delete my account") }
+        ) { Text(t("Delete my account")) }
     }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
     account.profileError?.let { message ->
         SettingsCardShell {
             Text(message, fontSize = 12.sp)
-            SkinnedTextButton(state::clearNoctoriumProfileError) { Text("OK") }
+            SkinnedTextButton(state::clearNoctoriumProfileError) { Text(t("OK")) }
         }
     }
 }

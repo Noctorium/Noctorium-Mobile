@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import app.noctorium.net.networkFailureMessage
 import app.noctorium.net.retryingTransientFailures
 import app.noctorium.playback.AddressVerdict
@@ -298,7 +299,7 @@ class NewPipeBackend(
         serviceStreams?.streamFor(sourceUrl)?.let { stream -> return stream.address }
         if (providerOf(sourceUrl) == ProviderType.SOUNDCLOUD && secretOf(sourceUrl) != null) {
             return privateSoundCloudStream?.invoke(sourceUrl)
-                ?: throw BackendException("SoundCloud would not give Noctorium the audio of this private track.")
+                ?: throw BackendException(t("SoundCloud would not give Noctorium the audio of this private track."))
         }
         // The data saver wants the smallest audio, and the engine always finds the best.
         if (!small) engine.audio(sourceUrl)?.let { return it.address }
@@ -322,8 +323,7 @@ class NewPipeBackend(
         // Twice refused with a freshly fetched player is not a stale signature any more. Saying so is
         // better than handing the player an address it is about to fail on with a codec error.
         throw BackendException(
-            "This track's audio was refused by the service twice over. It may be blocked in your " +
-                "country, or available only to members of the channel.",
+            t("This track's audio was refused by the service twice over. It may be blocked in your country, or available only to members of the channel."),
         )
     }
 
@@ -341,7 +341,7 @@ class NewPipeBackend(
     private suspend fun readPage(sourceUrl: String, small: Boolean): String = withContext(Dispatchers.IO) {
         val provider = providerOf(sourceUrl)
         val service = serviceFor(provider)
-            ?: throw BackendException("Noctorium cannot play this address on Android yet.")
+            ?: throw BackendException(t("Noctorium cannot play this address on Android yet."))
         val startedAt = System.nanoTime()
         val extractor = attempt("resolve $sourceUrl") {
             retryingTransientFailures { service.getStreamExtractor(sourceUrl).also { OkHttpNewPipeDownloader.audioOnly { it.fetchPage() } } }
@@ -358,9 +358,9 @@ class NewPipeBackend(
         val stream = chooseAudioStream(attempt("read the streams of $sourceUrl") { extractor.audioStreams }, smallest = small)
             ?: throw if (providerOf(sourceUrl) == ProviderType.SOUNDCLOUD) {
                 // SoundCloud lists only locked streams for a DRM track, and none of them is one the player can read.
-                BackendException("SoundCloud would not hand over this track's audio: it may be locked to SoundCloud's own app.", unavailableHere = true)
+                BackendException(t("SoundCloud would not hand over this track's audio: it may be locked to SoundCloud's own app."), unavailableHere = true)
             } else {
-                BackendException("No audio stream came back for this track. It may be unavailable in your region.")
+                BackendException(t("No audio stream came back for this track. It may be unavailable in your region."))
             }
         stream.content
     }
@@ -410,11 +410,11 @@ class NewPipeBackend(
                     if (!response.isSuccessful) {
                         // 416 means the last chunk asked for a range past the end, which is simply done.
                         if (response.code == 416 && written > 0) return@use true
-                        throw BackendException("The service refused the download (HTTP ${response.code}).")
+                        throw BackendException(t("The service refused the download (HTTP {0}).", response.code))
                     }
                     if (total < 0) total = response.totalLength()
 
-                    val body = response.body ?: throw BackendException("The service sent no audio.")
+                    val body = response.body ?: throw BackendException(t("The service sent no audio."))
                     var chunk = 0L
                     body.byteStream().use { input ->
                         val buffer = ByteArray(64 * 1024)
@@ -435,7 +435,7 @@ class NewPipeBackend(
             }
         }
 
-        if (written == 0L) throw BackendException("The service sent no audio.")
+        if (written == 0L) throw BackendException(t("The service sent no audio."))
         // Moved into place only once it is whole, so an interrupted download never leaves a file that
         // looks playable and is not.
         Files.move(candidate, destination, StandardCopyOption.REPLACE_EXISTING)
@@ -503,14 +503,14 @@ class NewPipeBackend(
         if ("soundcloud.com" !in what) return null
         return when (error) {
             is org.schabi.newpipe.extractor.exceptions.SoundCloudGoPlusContentException ->
-                "This is a SoundCloud Go+ track, so only subscribers can hear it on SoundCloud."
+                t("This is a SoundCloud Go+ track, so only subscribers can hear it on SoundCloud.")
             is org.schabi.newpipe.extractor.exceptions.GeographicRestrictionException ->
-                "SoundCloud does not offer this track in your country."
+                t("SoundCloud does not offer this track in your country.")
             is org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException ->
-                "This track is no longer on SoundCloud."
+                t("This track is no longer on SoundCloud.")
             is org.schabi.newpipe.extractor.exceptions.ExtractionException -> when {
                 error.message.orEmpty().contains("any stream", ignoreCase = true) ->
-                    "SoundCloud would not hand over this track's audio: it may be locked to SoundCloud's own app."
+                    t("SoundCloud would not hand over this track's audio: it may be locked to SoundCloud's own app.")
                 else -> soundCloudRefusal(error.message.orEmpty())
             }
             else -> null
@@ -526,19 +526,19 @@ class NewPipeBackend(
      */
     private fun explain(error: Throwable): String = when {
         error is org.schabi.newpipe.extractor.exceptions.SoundCloudGoPlusContentException ->
-            "This is a SoundCloud Go+ track, so only subscribers can hear it."
+            t("This is a SoundCloud Go+ track, so only subscribers can hear it.")
         error is org.schabi.newpipe.extractor.exceptions.GeographicRestrictionException ->
-            "This track is not available in your country."
+            t("This track is not available in your country.")
         error is org.schabi.newpipe.extractor.exceptions.AgeRestrictedContentException ->
-            "This track is age-restricted, which needs a signed-in account."
+            t("This track is age-restricted, which needs a signed-in account.")
         error is org.schabi.newpipe.extractor.exceptions.PrivateContentException ->
-            "This track is private."
+            t("This track is private.")
         // No signal is the commonest failure there is and it arrived as a Google hostname. Said plainly,
         // before anything else gets a chance to pass the raw text through -- and said the way the phone
         // sees it when it can: a phone that is online but has cut this app off is not "no internet".
         else -> networkFailureMessage(error)?.let { plain -> networkProblem() ?: plain }
             ?: error.message?.takeIf { it.isNotBlank() }?.take(160)
-            ?: "This track could not be played (${error::class.java.simpleName})."
+            ?: t("This track could not be played ({0}).", error::class.java.simpleName)
     }
 
     private fun serviceFor(provider: ProviderType): StreamingService? = when (provider) {

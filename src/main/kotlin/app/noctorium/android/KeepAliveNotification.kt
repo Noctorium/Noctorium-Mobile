@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
@@ -28,10 +29,9 @@ internal object KeepAliveNotification {
     fun channel(context: Context) {
         NotificationManagerCompat.from(context).createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName("Keep Noctorium alive")
+                .setName(t("Keep Noctorium alive"))
                 .setDescription(
-                    "The quiet notification shown while Noctorium is kept alive with nothing playing. Turning this off " +
-                        "hides it; Noctorium is still kept alive.",
+                    t("The quiet notification shown while Noctorium is kept alive with nothing playing. Turning this off hides it; Noctorium is still kept alive."),
                 )
                 .setShowBadge(false)
                 .setVibrationEnabled(false)
@@ -42,16 +42,16 @@ internal object KeepAliveNotification {
 
     /** What it says: ready to play, and reachable over Connect when the listener's other devices can find this phone. */
     fun text(reachable: Boolean): String =
-        if (reachable) "Ready to play, and reachable over Noctorium Connect" else "Ready to play"
+        if (reachable) t("Ready to play, and reachable over Noctorium Connect") else t("Ready to play")
 
     fun build(context: Context, reachable: Boolean = KeepAlive.host(context)?.reachableOverConnect == true): Notification {
         channel(context)
         return NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Keep Noctorium alive")
+            .setContentTitle(t("Keep Noctorium alive"))
             .setContentText(text(reachable))
             .setContentIntent(openNoctorium(context))
-            .addAction(0, "Turn off", turnOff(context))
+            .addAction(0, t("Turn off"), turnOff(context))
             .setOngoing(true)
             .setSilent(true)
             .setShowWhen(false)

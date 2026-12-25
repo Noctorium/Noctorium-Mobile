@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -137,11 +138,11 @@ internal fun SettingsSearchField(query: String, onQuery: (String) -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = { onQuery(it.take(60)) },
-        placeholder = { Text("Search settings") },
+        placeholder = { Text(t("Search settings")) },
         leadingIcon = { Icon(Glyph.SEARCH.image, null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
-                IconButton({ onQuery("") }) { Icon(Glyph.CLOSE.image, "Clear the search") }
+                IconButton({ onQuery("") }) { Icon(Glyph.CLOSE.image, t("Clear the search")) }
             }
         },
         singleLine = true,
@@ -160,16 +161,16 @@ internal const val SEARCH_TAG = "settings-search"
  * name -- the other word it goes by ("dark mode"), or that it only shows once something is so.
  */
 internal fun resultDetail(setting: PhoneSetting, match: SettingMatch): String = listOfNotNull(
-    setting.tab?.let { "${tabName(it)} tab" } ?: setting.page.path,
-    match.keyword?.takeIf { match.kind == SettingMatchKind.KEYWORD }?.let { "also “$it”" },
-    setting.whenShown,
+    setting.tab?.let { t("{0} tab", tabName(it)) } ?: setting.page.path,
+    match.keyword?.takeIf { match.kind == SettingMatchKind.KEYWORD }?.let { t("also “{0}”", it) },
+    setting.whenShown?.let { t(it) },
 ).joinToString(" · ")
 
 /** The results, or a note when there are none. */
 @Composable
 internal fun NoSettingsFound(query: String) {
     Text(
-        "Nothing in Settings matches “${query.trim()}”. Try another word for it.",
+        t("Nothing in Settings matches “{0}”. Try another word for it.", query.trim()),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 13.sp,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp),

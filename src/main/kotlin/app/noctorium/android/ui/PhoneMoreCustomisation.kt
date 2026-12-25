@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -268,10 +269,10 @@ internal fun UiSoundsEffect(state: AppState) {
 internal fun MovingBackgroundCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.WAVES.image, "Moving scenery")
+        CardHeading(Glyph.WAVES.image, t("Moving scenery"))
         Spacer(Modifier.height(10.dp))
         SettingAnchor(SettingIds.PAGE_MOTION) {
-            ChoiceRow("Behind the pages") {
+            ChoiceRow(t("Behind the pages")) {
                 PageMotion.entries.forEach { motion ->
                     SkinnedFilterChip(
                         selected = preferences.pageMotion == motion,
@@ -284,15 +285,15 @@ internal fun MovingBackgroundCard(settings: SettingsState, state: AppState) {
         }
         if (preferences.pageMotion != PageMotion.NONE) {
             SettingAnchor(SettingIds.MOTION_BEAT) {
-                Toggle("Move with the beat", "It swells a little with the music.", preferences.motionWithBeat, onChange = state::setMotionWithBeat)
+                Toggle(t("Move with the beat"), t("It swells a little with the music."), preferences.motionWithBeat, onChange = state::setMotionWithBeat)
             }
         }
         SettingAnchor(SettingIds.SEASONS) {
             val now = state.seasonNow()
             Toggle(
-                "Seasonal themes",
-                now?.let { (season, until) -> "Now: ${season.displayName}, until ${until.dayOfMonth} ${until.month.name.lowercase().replaceFirstChar(Char::uppercase)}." }
-                    ?: "Snow in winter, orange and purple at Halloween; your own theme comes back after.",
+                t("Seasonal themes"),
+                now?.let { (season, until) -> t("Now: {0}, until {1}.", season.displayName, app.noctorium.language.dateFormat("d MMMM").format(until)) }
+                    ?: t("Snow in winter, orange and purple at Halloween; your own theme comes back after."),
                 preferences.seasons,
                 onChange = state::setSeasons,
             )
@@ -305,10 +306,10 @@ internal fun MovingBackgroundCard(settings: SettingsState, state: AppState) {
 internal fun DensityCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     SettingsCardShell {
-        CardHeading(Glyph.TEXT_FIELDS.image, "Density")
+        CardHeading(Glyph.TEXT_FIELDS.image, t("Density"))
         Spacer(Modifier.height(10.dp))
         SettingAnchor(SettingIds.DENSITY) {
-            ChoiceRow("How close together") {
+            ChoiceRow(t("How close together")) {
                 LayoutDensity.entries.forEach { density ->
                     SkinnedFilterChip(
                         selected = preferences.density == density,
@@ -320,7 +321,7 @@ internal fun DensityCard(settings: SettingsState, state: AppState) {
             Note(preferences.density.description)
         }
         SettingAnchor(SettingIds.QUEUE_COVERS) {
-            Toggle("Covers in the queue", "Each song in the queue with its cover. Off: a plain list.", preferences.queueCovers, onChange = state::setQueueCovers)
+            Toggle(t("Covers in the queue"), t("Each song in the queue with its cover. Off: a plain list."), preferences.queueCovers, onChange = state::setQueueCovers)
         }
     }
 }
@@ -330,9 +331,9 @@ internal fun DensityCard(settings: SettingsState, state: AppState) {
 internal fun UiSoundsCard(settings: SettingsState, state: AppState) {
     val look = settings.preferences.uiSounds
     SettingsCardShell(anchor = SettingIds.UI_SOUNDS) {
-        CardHeading(Glyph.MUSIC_NOTE.image, "Button sounds")
+        CardHeading(Glyph.MUSIC_NOTE.image, t("Button sounds"))
         Spacer(Modifier.height(10.dp))
-        ChoiceRow("Sounds") {
+        ChoiceRow(t("Sounds")) {
             UiSoundPack.entries.forEach { pack ->
                 SkinnedFilterChip(
                     selected = look.pack == pack,
@@ -346,8 +347,8 @@ internal fun UiSoundsCard(settings: SettingsState, state: AppState) {
         }
         Note(look.pack.description)
         if (look.pack != UiSoundPack.NONE) {
-            Amount("Volume", look.volume, 0..100) { volume -> state.updateUiSounds { copy(volume = volume) } }
-            Toggle("A sound at start-up", "A short one each time Noctorium opens.", look.startup) { on -> state.updateUiSounds { copy(startup = on) } }
+            Amount(t("Volume"), look.volume, 0..100) { volume -> state.updateUiSounds { copy(volume = volume) } }
+            Toggle(t("A sound at start-up"), t("A short one each time Noctorium opens."), look.startup) { on -> state.updateUiSounds { copy(startup = on) } }
         }
     }
 }
@@ -358,16 +359,16 @@ internal fun TabOrderCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     val ordered = orderedTabs(preferences.sidebar.order)
     SettingsCardShell(anchor = SettingIds.TAB_ORDER) {
-        CardHeading(Glyph.TAB.image, "Order of the tabs")
-        Note("Settings stays at the end.")
+        CardHeading(Glyph.TAB.image, t("Order of the tabs"))
+        Note(t("Settings stays at the end."))
         ordered.forEachIndexed { index, destination ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(tabName(destination), fontSize = 13.sp, modifier = Modifier.weight(1f))
                 IconButton({ state.updateSidebar { copy(order = movedTab(ordered, destination, -1)) } }, enabled = index > 0) {
-                    Icon(Glyph.KEYBOARD_ARROW_UP.image, "Move ${tabName(destination)} up", Modifier.size(20.dp))
+                    Icon(Glyph.KEYBOARD_ARROW_UP.image, t("Move {0} up", tabName(destination)), Modifier.size(20.dp))
                 }
                 IconButton({ state.updateSidebar { copy(order = movedTab(ordered, destination, 1)) } }, enabled = index < ordered.lastIndex) {
-                    Icon(Glyph.KEYBOARD_ARROW_DOWN.image, "Move ${tabName(destination)} down", Modifier.size(20.dp))
+                    Icon(Glyph.KEYBOARD_ARROW_DOWN.image, t("Move {0} down", tabName(destination)), Modifier.size(20.dp))
                 }
             }
         }
@@ -380,13 +381,13 @@ internal fun NowPlayingMotionCard(settings: SettingsState, state: AppState) {
     val preferences = settings.preferences
     val chosen = preferences.desktop.nowPlaying.backdrop.takeIf { it.moving }
     SettingsCardShell(anchor = SettingIds.NP_MOTION) {
-        CardHeading(Glyph.WAVES.image, "Scenery behind now playing")
+        CardHeading(Glyph.WAVES.image, t("Scenery behind now playing"))
         Spacer(Modifier.height(10.dp))
-        ChoiceRow("Behind now playing") {
+        ChoiceRow(t("Behind now playing")) {
             SkinnedFilterChip(
                 selected = chosen == null,
                 onClick = { state.setNowPlayingBackdrop(if (preferences.ambientBackdrop) NowPlayingBackdrop.WASH else NowPlayingBackdrop.PLAIN) },
-                label = { Text("Still", fontSize = 11.sp) },
+                label = { Text(t("Still"), fontSize = 11.sp) },
             )
             NowPlayingBackdrop.entries.filter { it.moving }.forEach { backdrop ->
                 SkinnedFilterChip(
@@ -396,7 +397,7 @@ internal fun NowPlayingMotionCard(settings: SettingsState, state: AppState) {
                 )
             }
         }
-        Note(chosen?.description ?: "The ambient backdrop or the page, as above.")
+        Note(chosen?.description ?: t("The ambient backdrop or the page, as above."))
     }
 }
 

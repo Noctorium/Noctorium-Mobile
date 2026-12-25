@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,7 @@ import app.noctorium.settings.ThemeSkin
  */
 
 /** What the warning says. */
-internal const val RESTRICTED_WORDS = "Your phone restricts Noctorium in the background, so the music stops when you switch apps."
+internal val RESTRICTED_WORDS: String get() = t("Your phone restricts Noctorium in the background, so the music stops when you switch apps.")
 
 /**
  * The screenshots' made-up phone: whether it restricts Noctorium in the background, and what happened lately while
@@ -111,7 +112,7 @@ internal fun BackgroundRestrictedBanner(modifier: Modifier = Modifier) {
         Spacer(Modifier.width(10.dp))
         Text(RESTRICTED_WORDS, Modifier.weight(1f), color = ink, fontSize = 12.sp, lineHeight = 16.sp)
         Spacer(Modifier.width(6.dp))
-        SkinnedTextButton({ BackgroundPlayback.openBackgroundActivity(context) }) { Text("Allow") }
+        SkinnedTextButton({ BackgroundPlayback.openBackgroundActivity(context) }) { Text(t("Allow")) }
     }
 }
 
@@ -122,11 +123,9 @@ internal fun worthSaying(unseen: List<Interrupted>): List<Interrupted> = unseen.
 internal fun interruptionWords(said: List<Interrupted>): String {
     val times = if (said.size > 1) " ${timesInWords(said.size)}" else ""
     return if (said.any { it.why == Interruption.RESTRICTED }) {
-        "Android stopped Noctorium's music in the background$times, because your phone restricts it there. Allow " +
-            "background activity, and the music keeps playing when you switch apps."
+        t("Android stopped Noctorium's music in the background{0}, because your phone restricts it there. Allow background activity, and the music keeps playing when you switch apps.", times)
     } else {
-        "Android took Noctorium's music out of the foreground$times while you were in another app, where the phone " +
-            "can stop it. Letting Noctorium run in the background keeps it playing."
+        t("Android took Noctorium's music out of the foreground{0} while you were in another app, where the phone can stop it. Letting Noctorium run in the background keeps it playing.", times)
     }
 }
 
@@ -171,15 +170,15 @@ internal fun BackgroundPlayNotices(playing: Boolean) {
         val restrictedThen = said.any { it.why == Interruption.RESTRICTED }
         SkinnedAlertDialog(
             onDismissRequest = done,
-            title = "The music was stopped in the background",
+            title = t("The music was stopped in the background"),
             text = { Text(interruptionWords(said)) },
             confirmButton = {
                 SkinnedTextButton({
                     done()
                     if (restrictedThen) BackgroundPlayback.openBackgroundActivity(context) else BackgroundPlayback.ask(context)
-                }) { Text(if (restrictedThen) "Allow background activity" else "Allow") }
+                }) { Text(if (restrictedThen) t("Allow background activity") else t("Allow")) }
             },
-            dismissButton = { SkinnedTextButton(done) { Text("Not now") } },
+            dismissButton = { SkinnedTextButton(done) { Text(t("Not now")) } },
         )
         return
     }
@@ -187,13 +186,13 @@ internal fun BackgroundPlayNotices(playing: Boolean) {
         val done = { warnNow = false }
         SkinnedAlertDialog(
             onDismissRequest = done,
-            title = "The music will stop when you switch apps",
+            title = t("The music will stop when you switch apps"),
             text = {
                 Column {
                     Text(RESTRICTED_WORDS)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Allow background activity in Noctorium's battery usage, and it keeps playing.",
+                        t("Allow background activity in Noctorium's battery usage, and it keeps playing."),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -203,9 +202,9 @@ internal fun BackgroundPlayNotices(playing: Boolean) {
                 SkinnedTextButton({
                     done()
                     BackgroundPlayback.openBackgroundActivity(context)
-                }) { Text("Allow background activity") }
+                }) { Text(t("Allow background activity")) }
             },
-            dismissButton = { SkinnedTextButton(done) { Text("Not now") } },
+            dismissButton = { SkinnedTextButton(done) { Text(t("Not now")) } },
         )
     }
 }

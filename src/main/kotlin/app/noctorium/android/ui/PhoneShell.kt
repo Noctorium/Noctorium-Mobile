@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
@@ -813,7 +814,7 @@ internal fun ClassicBar(track: Track, playback: PlaybackState, state: AppState, 
         TrackLines(track, playback, onSpotify, Modifier.weight(1f))
         PlayPauseButton(playback, state)
         IconButton({ haptics.tick(); state.next() }, enabled = hasNext) {
-            Icon(Glyph.SKIP_NEXT.image, "Next track")
+            Icon(Glyph.SKIP_NEXT.image, t("Next track"))
         }
     }
 }
@@ -901,24 +902,24 @@ private fun SlimControls(playback: PlaybackState, state: AppState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (showsPlayerButton(hidden, PlayerButton.SHUFFLE)) {
             IconButton({ haptics.tick(); state.toggleShuffle() }, Modifier.size(SLIM_BUTTON).litWash(queue.shuffleEnabled)) {
-                Icon(Glyph.SHUFFLE.image, "Shuffle", Modifier.size(19.dp), tint = if (queue.shuffleEnabled) lit else quiet)
+                Icon(Glyph.SHUFFLE.image, t("Shuffle"), Modifier.size(19.dp), tint = if (queue.shuffleEnabled) lit else quiet)
             }
         }
         IconButton({ haptics.tick(); state.previous() }, Modifier.size(SLIM_BUTTON)) {
-            Icon(Glyph.SKIP_PREVIOUS.image, "Previous track", Modifier.size(22.dp))
+            Icon(Glyph.SKIP_PREVIOUS.image, t("Previous track"), Modifier.size(22.dp))
         }
         Box(Modifier.size(SLIM_BUTTON), contentAlignment = Alignment.Center) { PlayPauseButton(playback, state, size = 24.dp) }
         IconButton({ haptics.tick(); state.next() }, Modifier.size(SLIM_BUTTON), enabled = queue.hasNext) {
-            Icon(Glyph.SKIP_NEXT.image, "Next track", Modifier.size(22.dp))
+            Icon(Glyph.SKIP_NEXT.image, t("Next track"), Modifier.size(22.dp))
         }
         if (showsPlayerButton(hidden, PlayerButton.REPEAT)) {
             IconButton({ haptics.tick(); state.cycleRepeat() }, Modifier.size(SLIM_BUTTON).litWash(queue.repeatMode != RepeatMode.OFF)) {
                 Icon(
                     if (queue.repeatMode == RepeatMode.ONE) Glyph.REPEAT_ONE.image else Glyph.REPEAT.image,
                     when (queue.repeatMode) {
-                        RepeatMode.OFF -> "Repeat off"
-                        RepeatMode.ALL -> "Repeat all"
-                        RepeatMode.ONE -> "Repeat one"
+                        RepeatMode.OFF -> t("Repeat off")
+                        RepeatMode.ALL -> t("Repeat all")
+                        RepeatMode.ONE -> t("Repeat one")
                     },
                     Modifier.size(19.dp),
                     tint = if (queue.repeatMode != RepeatMode.OFF) lit else quiet,
@@ -955,11 +956,11 @@ private fun ControlsBar(
             Spacer(Modifier.width(11.dp))
             TrackLines(track, playback, onSpotify, Modifier.weight(1f))
             IconButton({ haptics.tick(); state.previous() }) {
-                Icon(Glyph.SKIP_PREVIOUS.image, "Previous track")
+                Icon(Glyph.SKIP_PREVIOUS.image, t("Previous track"))
             }
             PlayPauseButton(playback, state)
             IconButton({ haptics.tick(); state.next() }, enabled = hasNext) {
-                Icon(Glyph.SKIP_NEXT.image, "Next track")
+                Icon(Glyph.SKIP_NEXT.image, t("Next track"))
             }
         }
         Box(Modifier.padding(horizontal = if (glass) 14.dp else 4.dp)) {
@@ -1012,7 +1013,7 @@ private fun SpotlightBar(track: Track, playback: PlaybackState, state: AppState,
             }
         }
         IconButton({ haptics.tick(); state.next() }, enabled = hasNext) {
-            Icon(Glyph.SKIP_NEXT.image, "Next track")
+            Icon(Glyph.SKIP_NEXT.image, t("Next track"))
         }
     }
 }
@@ -1077,11 +1078,11 @@ internal fun TrackLines(track: Track, playback: PlaybackState, onSpotify: Boolea
  */
 internal fun barDetail(track: Track, playback: PlaybackState, onSpotify: Boolean): AnnotatedString {
     playback.errorMessage?.let { return AnnotatedString(it) }
-    val artist = track.artistLine.ifBlank { "Unknown artist" }
+    val artist = track.artistLine.ifBlank { t("Unknown artist") }
     if (!onSpotify) return AnnotatedString(artist)
     return buildAnnotatedString {
         withStyle(SpanStyle(color = ProviderType.SPOTIFY.badgeColour(), fontWeight = FontWeight.SemiBold)) {
-            append("On Spotify")
+            append(t("On Spotify"))
         }
         append(" · $artist")
     }
@@ -1104,7 +1105,7 @@ internal fun PlayPauseIcon(playing: Boolean, size: Dp, tint: Color = LocalConten
     MotionContent(playing, kind = MotionKind.ICON, contentAlignment = Alignment.Center) { isPlaying ->
         Icon(
             if (isPlaying) Glyph.PAUSE.image else Glyph.PLAY_ARROW.image,
-            if (isPlaying) "Pause" else "Play",
+            if (isPlaying) t("Pause") else t("Play"),
             Modifier.size(size),
             tint = tint,
         )
@@ -1290,7 +1291,7 @@ private fun TrackRowLine(
             // On a white accent the title playing is the colour of every other title, so it is marked as playing too.
             if (isCurrent && accentIsWriting()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Glyph.GRAPHIC_EQ.image, "Playing", Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(Glyph.GRAPHIC_EQ.image, t("Playing"), Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(5.dp))
                     title()
                 }
@@ -1301,9 +1302,9 @@ private fun TrackRowLine(
                 // An empty artist line means the service did not say. Shown as such rather than filled in
                 // with the provider's name, which is how a track once came to be credited to "YouTube Music".
                 listOfNotNull(
-                    track.artistLine.ifBlank { "Unknown artist" },
+                    track.artistLine.ifBlank { t("Unknown artist") },
                     track.provider.displayName,
-                    if (track.isRadio) "LIVE" else track.durationMs?.let(::formatDuration),
+                    if (track.isRadio) t("LIVE") else track.durationMs?.let(::formatDuration),
                 ).joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,

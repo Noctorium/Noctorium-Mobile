@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -30,10 +31,8 @@ import androidx.compose.ui.unit.sp
 private const val PLAYER_HOME = "app.noctorium.android.LauncherActivity"
 
 /** The warning Player mode is turned on past, kept with the launcher's own (Noctorium-Mp3-Like-Player-Android-Launcher-). */
-internal const val PLAYER_MODE_WARNING =
-    "Player mode makes Noctorium this phone's home screen: the phone becomes a music player, and your other apps are " +
-        "no longer on its home screen. Use it on a phone you keep for music, not on the phone you use every day. " +
-        "You can leave Player mode at any time by holding the clock, or from Android's Settings, under Default apps."
+internal val PLAYER_MODE_WARNING: String get() =
+    t("Player mode makes Noctorium this phone's home screen: the phone becomes a music player, and your other apps are no longer on its home screen. Use it on a phone you keep for music, not on the phone you use every day. You can leave Player mode at any time by holding the clock, or from Android's Settings, under Default apps.")
 
 private fun Context.playerHome() = ComponentName(packageName, PLAYER_HOME)
 
@@ -79,36 +78,35 @@ internal fun PlayerModeCard() {
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },
-            title = { Text("Use a spare phone") },
+            title = { Text(t("Use a spare phone")) },
             text = { Text(PLAYER_MODE_WARNING) },
             confirmButton = {
                 TextButton({
                     asking = false
                     context.setPlayerMode(true)
                     on = true
-                }) { Text("Turn on") }
+                }) { Text(t("Turn on")) }
             },
-            dismissButton = { TextButton({ asking = false }) { Text("Not on this phone") } },
+            dismissButton = { TextButton({ asking = false }) { Text(t("Not on this phone")) } },
         )
     }
 
     SettingsCardShell(anchor = SettingIds.PLAYER_MODE) {
-        CardHeading(Glyph.PHONE_ANDROID.image, "Player mode")
+        CardHeading(Glyph.PHONE_ANDROID.image, t("Player mode"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Turns this phone into a music player: Noctorium becomes its home screen, with the clock, the song playing " +
-                "and big buttons, and nothing else. For a phone kept for music, not the one you use every day.",
+            t("Turns this phone into a music player: Noctorium becomes its home screen, with the clock, the song playing and big buttons, and nothing else. For a phone kept for music, not the one you use every day."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
         Spacer(Modifier.height(10.dp))
         Row {
             if (on) {
-                Text("On", fontWeight = FontWeight.SemiBold, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterVertically))
+                Text(t("On"), fontWeight = FontWeight.SemiBold, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterVertically))
                 Spacer(Modifier.width(12.dp))
-                OutlinedButton({ context.setPlayerMode(false); on = false }) { Text("Turn off") }
+                OutlinedButton({ context.setPlayerMode(false); on = false }) { Text(t("Turn off")) }
             } else {
-                Button({ asking = true }) { Text("Turn on…") }
+                Button({ asking = true }) { Text(t("Turn on…")) }
             }
         }
     }

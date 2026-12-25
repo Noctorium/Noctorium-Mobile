@@ -1,5 +1,7 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
+
 /*
  * The phone makers whose own power managers stop apps that Android itself would leave running, and where on each of
  * their phones the listener lets Noctorium off.
@@ -48,7 +50,7 @@ internal data class MakerPage(
     val needed: Boolean = false,
 )
 
-private const val AUTOSTART_DETAIL = "Lets Noctorium start by itself after the phone restarts, and again when it is stopped."
+private val AUTOSTART_DETAIL: String get() = t("Lets Noctorium start by itself after the phone restarts, and again when it is stopped.")
 
 /** ColorOS's start-up list, which Oppo, realme and the later OnePlus phones share. */
 private val COLOR_OS_STARTUP = listOf(
@@ -63,10 +65,10 @@ private val COLOR_OS_STARTUP = listOf(
  * ColorOS's "Allow background activity", in Noctorium's battery usage, which Oppo, realme and OnePlus phones share:
  * off, it is Android's background restriction, and the music stops the moment Noctorium is left.
  */
-private val COLOR_OS_BACKGROUND_ACTIVITY = MakerPage(
+private val COLOR_OS_BACKGROUND_ACTIVITY get() = MakerPage(
     MakerPageKind.BATTERY,
-    "Allow background activity (App info › Battery usage)",
-    "Off, the phone takes the music out of the foreground when you switch apps, and stops it.",
+    t("Allow background activity (App info › Battery usage)"),
+    t("Off, the phone takes the music out of the foreground when you switch apps, and stops it."),
     listOf(MakerTarget(null, action = ACTION_POWER_USAGE_DETAIL, packageData = true)),
 )
 
@@ -94,7 +96,7 @@ private fun autostart(title: String, targets: List<MakerTarget>, detail: String 
  * the one thing on its phones no page can be opened for.
  */
 internal enum class PhoneMaker(
-    val displayName: String,
+    displayName: String,
     val names: Set<String>,
     val guide: String,
     val pages: List<MakerPage> = emptyList(),
@@ -292,6 +294,9 @@ internal enum class PhoneMaker(
     // Android's own settings are all there is on a Motorola; the guide says which of them matter.
     MOTOROLA("Motorola", setOf("motorola"), "motorola"),
     ;
+
+    private val displayNameInEnglish = displayName
+    val displayName: String get() = t(displayNameInEnglish)
 
     /** The page of [kind], if this maker has one. */
     fun page(kind: MakerPageKind): MakerPage? = pages.firstOrNull { it.kind == kind }

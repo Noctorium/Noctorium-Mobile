@@ -91,7 +91,7 @@ internal fun NoctoriumTheme(
         colorScheme = if (m3) expressiveColours(context, ownColours) else ownColours,
         // The Windows themes bring their own corners: none at all for 98, and Luna's few pixels for XP.
         shapes = if (m3) ExpressiveShapes else skinShapes(skin) ?: noctoriumShapes(preferences.cornerStyle),
-        typography = remember(preferences.font) { noctoriumTypography(preferences.font) },
+        typography = remember(preferences.font.drawn) { noctoriumTypography(preferences.font) },
     ) {
         /*
          * Text size, applied to the density rather than to the typography.
@@ -103,7 +103,7 @@ internal fun NoctoriumTheme(
          * is what somebody who set both meant.
          */
         CompositionLocalProvider(
-            LocalDensity provides Density(density.density, density.fontScale * preferences.textSize.scale * preferences.font.scale),
+            LocalDensity provides Density(density.density, density.fontScale * preferences.textSize.scale * preferences.font.drawn.scale),
             LocalDensityLook provides preferences.density,
             // Android's battery saver stills everything that moves by itself, whatever the setting says.
             LocalMotion provides (preferences.animations && !saving),

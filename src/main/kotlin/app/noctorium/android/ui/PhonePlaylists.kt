@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,7 +93,7 @@ private fun SoundCloudPlaylistControls(playlist: Playlist, notice: String?, stat
     }
 
     if (renaming) {
-        PlaylistNameDialog("Rename on ${playlist.provider.displayName}", playlist.title, "Rename") { title ->
+        PlaylistNameDialog(t("Rename on {0}", playlist.provider.displayName), playlist.title, t("Rename")) { title ->
             renaming = false
             title?.let { state.renameSoundCloudPlaylist(playlist.id, it) }
         }
@@ -113,7 +114,7 @@ private fun SoundCloudPlaylistControls(playlist: Playlist, notice: String?, stat
             SkinnedFilterChip(
                 selected = playlist.isPublic == isPublic,
                 onClick = { setPublic(isPublic) },
-                label = { Text(if (isPublic) "Public" else "Private") },
+                label = { Text(if (isPublic) t("Public") else t("Private")) },
                 leadingIcon = {
                     if (asked == isPublic) {
                         CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
@@ -125,20 +126,20 @@ private fun SoundCloudPlaylistControls(playlist: Playlist, notice: String?, stat
         }
         AssistChip(
             onClick = { renaming = true },
-            label = { Text("Rename") },
+            label = { Text(t("Rename")) },
             leadingIcon = { Icon(Glyph.EDIT.image, null, Modifier.size(16.dp)) },
         )
         AssistChip(
             onClick = { deleting = true },
-            label = { Text("Delete") },
+            label = { Text(t("Delete")) },
             leadingIcon = { Icon(Glyph.DELETE.image, null, Modifier.size(16.dp)) },
         )
     }
     Text(
         when (playlist.isPublic) {
-            true -> "Anyone can find it on your ${playlist.provider.displayName} profile."
-            false -> "Only you can see it, and anyone you send its link to."
-            null -> "${playlist.provider.displayName} has not said who can see it. Choose one to set it."
+            true -> t("Anyone can find it on your {0} profile.", playlist.provider.displayName)
+            false -> t("Only you can see it, and anyone you send its link to.")
+            null -> t("{0} has not said who can see it. Choose one to set it.", playlist.provider.displayName)
         },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 11.sp,
@@ -206,7 +207,7 @@ private fun YouTubePlaylistControls(playlist: Playlist, notice: String?, state: 
         }
     }
     Text(
-        visibility?.let { "${privacyNote(it)}." } ?: "YouTube has not said who can see it. Choose one to set it.",
+        visibility?.let { "${privacyNote(it)}." } ?: t("YouTube has not said who can see it. Choose one to set it."),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 11.sp,
         modifier = Modifier.padding(horizontal = 20.dp),
@@ -218,12 +219,12 @@ private fun YouTubePlaylistControls(playlist: Playlist, notice: String?, state: 
     ) {
         AssistChip(
             onClick = { editing = true },
-            label = { Text("Edit") },
+            label = { Text(t("Edit")) },
             leadingIcon = { Icon(Glyph.EDIT.image, null, Modifier.size(16.dp)) },
         )
         AssistChip(
             onClick = { deleting = true },
-            label = { Text("Delete") },
+            label = { Text(t("Delete")) },
             leadingIcon = { Icon(Glyph.DELETE.image, null, Modifier.size(16.dp)) },
         )
     }
@@ -231,9 +232,9 @@ private fun YouTubePlaylistControls(playlist: Playlist, notice: String?, state: 
 
 /** What choosing [visibility] means, in YouTube's own words for it -- the desktop's, the same. */
 internal fun privacyNote(visibility: PlaylistVisibility): String = when (visibility) {
-    PlaylistVisibility.PUBLIC -> "Anyone can search for and view"
-    PlaylistVisibility.UNLISTED -> "Anyone with the link can view"
-    PlaylistVisibility.PRIVATE -> "Only you can view"
+    PlaylistVisibility.PUBLIC -> t("Anyone can search for and view")
+    PlaylistVisibility.UNLISTED -> t("Anyone with the link can view")
+    PlaylistVisibility.PRIVATE -> t("Only you can view")
 }
 
 /** The world for public, a link for unlisted, a padlock for private. */
@@ -259,7 +260,7 @@ internal fun YouTubePlaylistEditDialog(playlist: Playlist, finish: (PlaylistEdit
 
     SkinnedAlertDialog(
         onDismissRequest = { finish(null) },
-        title = "Edit on ${playlist.provider.displayName}",
+        title = t("Edit on {0}", playlist.provider.displayName),
         text = {
             // A description of a few lines and three choices can outgrow a small phone held sideways.
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -267,7 +268,7 @@ internal fun YouTubePlaylistEditDialog(playlist: Playlist, finish: (PlaylistEdit
                     name,
                     { name = it.take(150) },
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(t("Name")) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(10.dp))
@@ -276,11 +277,11 @@ internal fun YouTubePlaylistEditDialog(playlist: Playlist, finish: (PlaylistEdit
                     { description = it.take(5_000) },
                     minLines = 3,
                     maxLines = 5,
-                    label = { Text("Description") },
+                    label = { Text(t("Description")) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(14.dp))
-                Text("Privacy", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(t("Privacy"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 PlaylistVisibility.entries.forEach { option ->
                     Row(
                         Modifier
@@ -306,7 +307,7 @@ internal fun YouTubePlaylistEditDialog(playlist: Playlist, finish: (PlaylistEdit
                 }
                 if (playlist.shownVisibility == null) {
                     Text(
-                        "YouTube did not say who can see this playlist now. Choose one to set it, or leave it as it is.",
+                        t("YouTube did not say who can see this playlist now. Choose one to set it, or leave it as it is."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 6.dp),
@@ -315,9 +316,9 @@ internal fun YouTubePlaylistEditDialog(playlist: Playlist, finish: (PlaylistEdit
             }
         },
         confirmButton = {
-            SkinnedTextButton(enabled = name.isNotBlank() && !edit.isEmpty, onClick = { finish(edit) }) { Text("Save") }
+            SkinnedTextButton(enabled = name.isNotBlank() && !edit.isEmpty, onClick = { finish(edit) }) { Text(t("Save")) }
         },
-        dismissButton = { SkinnedTextButton({ finish(null) }) { Text("Cancel") } },
+        dismissButton = { SkinnedTextButton({ finish(null) }) { Text(t("Cancel")) } },
     )
 }
 
@@ -326,8 +327,7 @@ internal fun YouTubePlaylistEditDialog(playlist: Playlist, finish: (PlaylistEdit
 private fun DeleteFromServiceDialog(playlist: Playlist, dismiss: () -> Unit, delete: () -> Unit) {
     DeletePlaylistDialog(
         title = playlist.title,
-        detail = "This removes it from your ${playlist.provider.displayName} account, not just from Noctorium. " +
-            "The tracks themselves are untouched.",
+        detail = t("This removes it from your {0} account, not just from Noctorium. The tracks themselves are untouched.", playlist.provider.displayName),
         dismiss = dismiss,
         delete = delete,
     )
@@ -366,18 +366,18 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
     var deleting by remember { mutableStateOf(false) }
     var rulesOpen by remember { mutableStateOf(false) }
     val smart = playlist.smart
-    val subtitle = (if (smart != null) "Smart · ${pluralTracks(playlist.tracks.size)} now" else pluralTracks(playlist.trackCount)) +
+    val subtitle = (if (smart != null) t("Smart · {0} now", pluralTracks(playlist.tracks.size)) else pluralTracks(playlist.trackCount)) +
         " · " + localPlaylistOrigin(playlist, short = false)
 
     if (rulesOpen && smart != null) {
-        SmartPlaylistDialog("Edit rules", playlist.title, smart, readyMade = false) { _, rules ->
+        SmartPlaylistDialog(t("Edit rules"), playlist.title, smart, readyMade = false) { _, rules ->
             rulesOpen = false
             rules?.let { state.setSmartRules(playlist.id, it) }
         }
     }
 
     if (renaming) {
-        PlaylistNameDialog("Rename", playlist.title, "Rename") { title ->
+        PlaylistNameDialog(t("Rename"), playlist.title, t("Rename")) { title ->
             renaming = false
             title?.let { state.renamePlaylist(playlist.id, it) }
         }
@@ -386,10 +386,9 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
         DeletePlaylistDialog(
             title = playlist.title,
             detail = if (playlist.fromSpotifyImport) {
-                "It came from Spotify's data download, so it goes from Noctorium, and your playlist on Spotify is " +
-                    "untouched. Importing the file again brings it back."
+                t("It came from Spotify's data download, so it goes from Noctorium, and your playlist on Spotify is untouched. Importing the file again brings it back.")
             } else {
-                "It was made here, so it is gone from Noctorium for good. The tracks themselves are untouched."
+                t("It was made here, so it is gone from Noctorium for good. The tracks themselves are untouched.")
             },
             dismiss = { deleting = false },
         ) {
@@ -401,19 +400,19 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
     ScreenScaffold {
         val actions: @Composable () -> Unit = {
             if (playlist.tracks.isNotEmpty()) {
-                IconButton({ state.playLocalPlaylist(playlist) }) { Icon(Glyph.PLAY_ARROW.image, "Play this playlist") }
+                IconButton({ state.playLocalPlaylist(playlist) }) { Icon(Glyph.PLAY_ARROW.image, t("Play this playlist")) }
             }
             Box {
-                IconButton({ menu = true }) { Icon(Glyph.MORE_VERT.image, "Playlist actions") }
+                IconButton({ menu = true }) { Icon(Glyph.MORE_VERT.image, t("Playlist actions")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Rename") },
+                        text = { Text(t("Rename")) },
                         leadingIcon = { Icon(Glyph.EDIT.image, null) },
                         onClick = { menu = false; renaming = true },
                     )
                     if (smart != null) {
                         DropdownMenuItem(
-                            text = { Text("Edit rules") },
+                            text = { Text(t("Edit rules")) },
                             leadingIcon = { Icon(Glyph.TUNE.image, null) },
                             onClick = { menu = false; rulesOpen = true },
                         )
@@ -422,7 +421,7 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                     // picked out here, since a Bandcamp song sent along to YouTube would arrive as a video id.
                     services.takeIf { smart == null }.orEmpty().forEach { service ->
                         DropdownMenuItem(
-                            text = { Text("Copy to ${service.displayName}") },
+                            text = { Text(t("Copy to {0}", service.displayName)) },
                             leadingIcon = { Icon(Glyph.CLOUD_UPLOAD.image, null) },
                             onClick = {
                                 menu = false
@@ -437,12 +436,12 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                     }
                     // Which kind it is, and the way to make it the other.
                     DropdownMenuItem(
-                        text = { Text(if (playlist.synced) "Keep on this phone only" else "Make it a Noctorium playlist") },
+                        text = { Text(if (playlist.synced) t("Keep on this phone only") else t("Make it a Noctorium playlist")) },
                         leadingIcon = { Icon((if (playlist.synced) Glyph.PHONE_ANDROID else Glyph.CLOUD).image, null) },
                         onClick = { menu = false; state.setPlaylistNoctorium(playlist.id, !playlist.synced) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete") },
+                        text = { Text(t("Delete")) },
                         leadingIcon = { Icon(Glyph.DELETE.image, null) },
                         onClick = { menu = false; deleting = true },
                     )
@@ -459,7 +458,7 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(state::closeLocalPlaylist) { Icon(Glyph.ARROW_BACK.image, "Back to the library") }
+                IconButton(state::closeLocalPlaylist) { Icon(Glyph.ARROW_BACK.image, t("Back to the library")) }
                 Column(Modifier.weight(1f)) {
                     Text(playlist.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -477,9 +476,9 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
         }
 
         if (playlist.tracks.isEmpty() && smart != null) {
-            EmptyNote("No songs match yet", "Its songs come from what you play and your playlists. Play more, or change its rules.")
+            EmptyNote(t("No songs match yet"), t("Its songs come from what you play and your playlists. Play more, or change its rules."))
         } else if (playlist.tracks.isEmpty()) {
-            EmptyNote("Nothing in here yet", "Add songs from the menu on any track, under Add to playlist.")
+            EmptyNote(t("Nothing in here yet"), t("Add songs from the menu on any track, under Add to playlist."))
         } else {
             LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
                 itemsIndexed(playlist.tracks, key = { _, track -> track.queueKey }) { index, track ->
@@ -493,15 +492,15 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                             trailing = if (smart != null) null else {
                                 { Row(verticalAlignment = Alignment.CenterVertically) {
                                     IconButton({ state.moveInLocalPlaylist(playlist.id, index, index - 1) }, enabled = index > 0, modifier = Modifier.size(34.dp)) {
-                                        Icon(Glyph.KEYBOARD_ARROW_UP.image, "Move up")
+                                        Icon(Glyph.KEYBOARD_ARROW_UP.image, t("Move up"))
                                     }
                                     IconButton(
                                         { state.moveInLocalPlaylist(playlist.id, index, index + 1) },
                                         enabled = index < playlist.tracks.lastIndex,
                                         modifier = Modifier.size(34.dp),
-                                    ) { Icon(Glyph.KEYBOARD_ARROW_DOWN.image, "Move down") }
+                                    ) { Icon(Glyph.KEYBOARD_ARROW_DOWN.image, t("Move down")) }
                                     IconButton({ state.removeTrackFromPlaylist(playlist.id, track.queueKey) }, modifier = Modifier.size(34.dp)) {
-                                        Icon(Glyph.REMOVE_CIRCLE_OUTLINE.image, "Take out of this playlist", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Icon(Glyph.REMOVE_CIRCLE_OUTLINE.image, t("Take out of this playlist"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 } }
                             },
@@ -521,12 +520,12 @@ internal fun PlaylistNameDialog(title: String, initial: String, confirm: String,
         onDismissRequest = { finish(null) },
         title = title,
         text = {
-            OutlinedTextField(name, { name = it.take(100) }, singleLine = true, label = { Text("Name") })
+            OutlinedTextField(name, { name = it.take(100) }, singleLine = true, label = { Text(t("Name")) })
         },
         confirmButton = {
             SkinnedTextButton(enabled = name.isNotBlank() && name.trim() != initial, onClick = { finish(name.trim()) }) { Text(confirm) }
         },
-        dismissButton = { SkinnedTextButton({ finish(null) }) { Text("Cancel") } },
+        dismissButton = { SkinnedTextButton({ finish(null) }) { Text(t("Cancel")) } },
     )
 }
 
@@ -534,10 +533,10 @@ internal fun PlaylistNameDialog(title: String, initial: String, confirm: String,
 private fun DeletePlaylistDialog(title: String, detail: String, dismiss: () -> Unit, delete: () -> Unit) {
     SkinnedAlertDialog(
         onDismissRequest = dismiss,
-        title = "Delete \"$title\"?",
+        title = t("Delete \"{0}\"?", title),
         text = { Text(detail) },
-        confirmButton = { SkinnedTextButton(delete) { Text("Delete", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { SkinnedTextButton(dismiss) { Text("Keep") } },
+        confirmButton = { SkinnedTextButton(delete) { Text(t("Delete"), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { SkinnedTextButton(dismiss) { Text(t("Keep")) } },
     )
 }
 

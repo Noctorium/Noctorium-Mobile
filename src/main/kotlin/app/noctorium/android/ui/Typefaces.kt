@@ -6,11 +6,11 @@ import androidx.compose.ui.text.font.FontFamily
 import app.noctorium.settings.FontChoice
 
 /** The family each choice means on a phone: the three every Android has, or one of core's built-in files. */
-internal fun FontChoice.family(): FontFamily = when (this) {
+internal fun FontChoice.family(): FontFamily = when (val font = drawn) {
     FontChoice.DEFAULT -> FontFamily.Default
     FontChoice.SERIF -> FontFamily.Serif
     FontChoice.MONO -> FontFamily.Monospace
-    else -> builtInFamily()
+    else -> font.builtInFamily()
 }
 
 /**

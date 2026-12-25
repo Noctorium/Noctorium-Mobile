@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -710,7 +711,7 @@ class Media3PlaybackEngine(
                 withContext(Dispatchers.Main) { runCatching { player.stop() } }
                 mutableState.update { it.copy(
                     status = PlaybackStatus.ERROR,
-                    errorMessage = error.message ?: "Could not find an audio stream for this track.",
+                    errorMessage = error.message ?: t("Could not find an audio stream for this track."),
                 ) }
                 return
             }
@@ -735,8 +736,7 @@ class Media3PlaybackEngine(
             android.util.Log.w(PLAYER_LOG_TAG, "Could not start $source", error)
             mutableState.update { it.copy(
                 status = PlaybackStatus.ERROR,
-                errorMessage = "This track could not be played: " +
-                    (error.message?.take(160) ?: error::class.java.simpleName),
+                errorMessage = t("This track could not be played: {0}", (error.message?.take(160) ?: error::class.java.simpleName)),
             ) }
             return
         }
@@ -863,7 +863,7 @@ class Media3PlaybackEngine(
                 player.playWhenReady = false
                 mutableState.update { it.copy(
                     status = PlaybackStatus.ERROR,
-                    errorMessage = "This song stopped loading, and starting it again did not help. Press play to try once more.",
+                    errorMessage = t("This song stopped loading, and starting it again did not help. Press play to try once more."),
                 ) }
                 return@launch
             }
@@ -923,7 +923,7 @@ class Media3PlaybackEngine(
         android.util.Log.i(
             PLAYER_LOG_TAG,
             if (!VolumeBoost.isOn(boostPercent)) {
-                "Volume boost off"
+                t("Volume boost off")
             } else {
                 "Volume boost $boostPercent%: gain ${VolumeBoost.gain(boostPercent, mutableState.value.volume)}, " +
                     "drive ${VolumeBoost.drive(boostPercent)}"
@@ -1213,14 +1213,14 @@ class Media3PlaybackEngine(
     private fun describePlayerError(error: PlaybackException): String = when (error.errorCode) {
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-            networkProblem() ?: "No internet connection. Check your connection and press play again."
+            networkProblem() ?: t("No internet connection. Check your connection and press play again.")
         PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
-            "The service refused this track's stream twice. Try it again in a minute."
+            t("The service refused this track's stream twice. Try it again in a minute.")
         PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-            "The audio for this track has gone missing."
+            t("The audio for this track has gone missing.")
         else -> networkFailureMessage(error)
             ?: error.message?.takeIf { it.isNotBlank() }?.take(160)
-            ?: "This track could not be played (${error.errorCodeName})."
+            ?: t("This track could not be played ({0}).", error.errorCodeName)
     }
 
     override suspend fun stop() = withContext(Dispatchers.Main) {

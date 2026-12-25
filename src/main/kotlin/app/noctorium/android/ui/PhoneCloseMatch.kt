@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,7 +55,7 @@ internal fun PhoneCloseMatchNote(result: LyricsResult?, trackKey: String, state:
             Icon(Icons.Default.Info, null, Modifier.size(14.dp), tint = tint)
             Spacer(Modifier.width(7.dp))
             Text(
-                "Close match: “${match.title}” by ${match.artist}. May not be this song's lyrics.",
+                t("Close match: “{0}” by {1}. May not be this song's lyrics.", match.title, match.artist),
                 Modifier.weight(1f).padding(vertical = 6.dp),
                 fontSize = 11.sp,
                 maxLines = 2,
@@ -62,9 +63,21 @@ internal fun PhoneCloseMatchNote(result: LyricsResult?, trackKey: String, state:
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             IconButton({ CloseMatchNotes.closed += trackKey }, Modifier.size(36.dp)) {
-                Icon(Icons.Default.Close, "Hide this note for this song", Modifier.size(14.dp))
+                Icon(Icons.Default.Close, t("Hide this note for this song"), Modifier.size(14.dp))
             }
         }
+    }
+}
+
+/** Settings › Lyrics: how each line sounds, under lyrics in another script. */
+@Composable
+internal fun LatinLettersCard(settings: SettingsState, state: AppState) {
+    SettingsCardShell(anchor = SettingIds.LYRICS_IN_LATIN) {
+        Toggle(
+            t("Lyrics in Latin letters too"),
+            t("Under each line in another script, how it sounds. The lines are sent to Noctorium's server, which keeps nothing. Readings of Japanese can be wrong now and then."),
+            settings.preferences.lyricsInLatin, onChange = state::setLyricsInLatin,
+        )
     }
 }
 
@@ -74,11 +87,10 @@ internal fun CloseMatchCard(settings: SettingsState, state: AppState) {
     SettingsCardShell(anchor = SettingIds.LYRICS_CLOSE_MATCH) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                CardHeading(Icons.Default.Info, "Warn when lyrics are a close match")
+                CardHeading(Icons.Default.Info, t("Warn when lyrics are a close match"))
                 Spacer(Modifier.size(6.dp))
                 Text(
-                    "When a song has no lyrics under its own name -- uploaded by somebody else, or \"slowed + reverb\" -- " +
-                        "the closest song that has some is shown, with a small note that they may not be right. Off hides the note.",
+                    t("When a song has no lyrics under its own name -- uploaded by somebody else, or \"slowed + reverb\" -- the closest song that has some is shown, with a small note that they may not be right. Off hides the note."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                 )

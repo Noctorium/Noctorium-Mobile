@@ -1,5 +1,6 @@
 package app.noctorium.android.ui
 
+import app.noctorium.language.t
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -131,7 +132,7 @@ internal fun SkinTitleBar(
 internal fun SkinScreenTitle(title: String, subtitle: String?, close: (() -> Unit)?, action: @Composable (() -> Unit)?) {
     Column(Modifier.fillMaxWidth()) {
         SkinTitleBar(title) {
-            if (close != null) CaptionButton(Caption.CLOSE, "Close", close)
+            if (close != null) CaptionButton(Caption.CLOSE, t("Close"), close)
         }
         if (subtitle != null || action != null) {
             Row(
@@ -268,8 +269,8 @@ internal fun SkinWindow(
         },
     ) {
         SkinTitleBar(title) {
-            if (minimise != null) CaptionButton(Caption.MINIMISE, "Minimise", minimise)
-            if (close != null) CaptionButton(Caption.CLOSE, "Close", close)
+            if (minimise != null) CaptionButton(Caption.MINIMISE, t("Minimise"), minimise)
+            if (close != null) CaptionButton(Caption.CLOSE, t("Close"), close)
         }
         Column(Modifier.background(face)) {
             if (toolbar != null) {
@@ -538,7 +539,7 @@ internal fun SkinTaskbar(
         val start = name + if (xp) START_AROUND_XP else START_AROUND_98
         val roomy = (maxWidth - start - tray - gaps) / others.size.coerceAtLeast(1) >= NARROWEST_BUTTON
         TaskbarStrip {
-            StartButton(pressed = home, named = roomy, description = "Home") { go(Destination.HOME) }
+            StartButton(pressed = home, named = roomy, description = t("Home")) { go(Destination.HOME) }
             Row(
                 Modifier.weight(1f).fillMaxHeight().padding(horizontal = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(TASKBAR_GAP),

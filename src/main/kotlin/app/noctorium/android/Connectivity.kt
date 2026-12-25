@@ -1,5 +1,6 @@
 package app.noctorium.android
 
+import app.noctorium.language.t
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -42,17 +43,14 @@ internal fun Context.describeNetworkProblem(): String? {
     if (network == null) {
         val restricted = manager.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
         return if (restricted) {
-            "Noctorium has been cut off from the network. Data Saver is on and Noctorium is not allowed " +
-                "unrestricted data, so it cannot reach the service in the background."
+            t("Noctorium has been cut off from the network. Data Saver is on and Noctorium is not allowed unrestricted data, so it cannot reach the service in the background.")
         } else {
-            "No internet connection. Check your connection and try again."
+            t("No internet connection. Check your connection and try again.")
         }
     }
     val capabilities = manager.getNetworkCapabilities(network) ?: return null
     if (!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
-        return "This connection has no internet access right now. If it is Wi-Fi, it may need a sign-in " +
-            "page, or its own connection may be down."
+        return t("This connection has no internet access right now. If it is Wi-Fi, it may need a sign-in page, or its own connection may be down.")
     }
-    return "The service could not be reached, though this phone is online. Try again in a moment. If it " +
-        "keeps happening, check that Noctorium is allowed to use data in this phone's settings."
+    return t("The service could not be reached, though this phone is online. Try again in a moment. If it keeps happening, check that Noctorium is allowed to use data in this phone's settings.")
 }
