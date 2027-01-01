@@ -68,6 +68,7 @@ import app.noctorium.lyrics.LyricsProviderId
 import app.noctorium.lyrics.LyricsProviderOutcome
 import app.noctorium.lyrics.LyricsProviderStatus
 import app.noctorium.lyrics.LyricsUiState
+import app.noctorium.lyrics.isLyricsPage
 import kotlinx.coroutines.delay
 
 /**
@@ -86,6 +87,8 @@ import kotlinx.coroutines.delay
 internal fun LyricsPane(lyrics: LyricsUiState, positionMs: Long, track: Track, state: AppState) {
     val selected = lyrics.outcomes.firstOrNull { it.provider == lyrics.selectedProvider }
     val result = selected?.result
+    val pageHere by state.lyricsPageHere.collectAsStateWithLifecycle()
+    val opensHere = result?.sourceUrl?.let(::isLyricsPage) == true && result.lines.isEmpty()
 
     Column(Modifier.fillMaxSize()) {
         LyricsSources(lyrics, refresh = { state.loadLyrics(track, forceRefresh = true) }, choose = state::selectLyricsProvider)
@@ -93,6 +96,9 @@ internal fun LyricsPane(lyrics: LyricsUiState, positionMs: Long, track: Track, s
         // The gap underneath keeps the last line in view clear of the song's title, which sits right below.
         Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 14.dp), contentAlignment = Alignment.Center) {
             when {
+                // Kept through the search for the next song's lyrics, so the page is not put away in between.
+                pageHere && (opensHere || lyrics.loading) ->
+                    LyricsPageHere(result?.sourceUrl?.takeIf { opensHere && result.pageSought }, LyricsProviderId.GENIUS.displayName, state)
                 lyrics.loading && result == null -> CircularProgressIndicator(Modifier.padding(16.dp), strokeWidth = 3.dp)
                 result != null && result.lines.isNotEmpty() -> FollowingLyrics(result, positionMs, state)
                 result?.sourceUrl != null -> LyricsElsewhere(result, state)
@@ -214,7 +220,10 @@ private fun LyricsElsewhere(result: app.noctorium.lyrics.LyricsResult, state: Ap
         LyricsNote(result.message ?: t("{0} has these lyrics on its own site.", result.provider.displayName))
         Spacer(Modifier.height(12.dp))
         result.sourceUrl?.let { url ->
-            SkinnedTonalButton({ state.openExternalUrl(url) }) {
+            if (isLyricsPage(url)) {
+                SkinnedTonalButton({ state.showLyricsPageHere(true) }) { Text(t("Show it here")) }
+                SkinnedTextButton({ state.openExternalUrl(url) }) { Text(t("Open in browser")) }
+            } else SkinnedTonalButton({ state.openExternalUrl(url) }) {
                 Icon(Glyph.OPEN_IN_NEW.image, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(t("Open {0}", result.provider.displayName))
