@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.noctorium.core.AppState
 import app.noctorium.language.t
-import app.noctorium.lyrics.CLOSE_AD_GAPS
 import app.noctorium.lyrics.isLyricsPage
+import app.noctorium.lyrics.TIDY_LYRICS_PAGE
 import app.noctorium.lyrics.isPartOfLyricsPage
 import java.io.ByteArrayInputStream
 
@@ -87,7 +87,7 @@ internal fun LyricsPageHere(url: String?, source: String, state: AppState) {
                             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                                 if (isPartOfLyricsPage(request.url.toString())) null else WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
 
-                            override fun onPageFinished(view: WebView, url: String?) = view.evaluateJavascript(CLOSE_AD_GAPS, null)
+                            override fun onPageFinished(view: WebView, url: String?) = view.evaluateJavascript(TIDY_LYRICS_PAGE, null)
 
                             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) { canGoBack = view.canGoBack() }
 
