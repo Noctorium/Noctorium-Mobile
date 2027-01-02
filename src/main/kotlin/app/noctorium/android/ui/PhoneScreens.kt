@@ -616,11 +616,18 @@ internal fun PlaylistCarousel(
 }
 
 /**
- * A service's liked songs as the library heads them: a wide card in the theme's colours, a heart, the collection's name
+ * Liked songs as the library heads them, all of them or a service's: a wide card in the theme's colours, a heart, the collection's name
  * as the service calls it -- Liked Music, Liked tracks, Liked Songs -- and whose it is.
  */
+/** What the heart does to a song, said of the service it goes to, or of Noctorium's own Likes where it goes to none. */
+internal fun likeLabel(track: Track, liked: Boolean, likes: app.noctorium.core.LikeState): String = when {
+    liked -> t("Remove from likes")
+    likes.onService(track) -> t("Like on {0}", track.provider.displayName)
+    else -> t("Add to Likes")
+}
+
 @Composable
-private fun LikedCard(playlist: Playlist, open: () -> Unit) {
+internal fun LikedCard(title: String, about: List<String>, open: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Box(
         Modifier
@@ -640,11 +647,13 @@ private fun LikedCard(playlist: Playlist, open: () -> Unit) {
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(playlist.title, color = scheme.onPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, color = scheme.onPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    listOfNotNull(playlist.provider.displayName, playlist.trackCount?.let(::pluralTracks)).joinToString(" · "),
+                    about.joinToString(" · "),
                     color = scheme.onPrimary.copy(alpha = .85f),
                     fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Icon(Glyph.PLAY_ARROW.image, null, Modifier.size(24.dp), tint = scheme.onPrimary.copy(alpha = .9f))
@@ -1077,9 +1086,12 @@ private fun LibraryList(
         }
 
         LazyColumn(Modifier.skinList(), contentPadding = chromePadding(24.dp)) {
-            // Each service's liked songs first, as wide cards of their own: what is opened most, found first.
+            // Every liked song first, then each service's own, as wide cards: what is opened most, found first.
+            library.likes?.let { likes ->
+                item(key = "likes") { LikedCard(likes.title, listOf(pluralTracks(likes.trackCount), t("All in one place"))) { state.openLocalPlaylist(likes) } }
+            }
             library.playlists.filter { it.isLikedCollection() }.forEach { liked ->
-                item(key = "liked:" + liked.playlistKey) { LikedCard(liked) { state.openPlaylist(liked) } }
+                item(key = "liked:" + liked.playlistKey) { LikedCard(liked.title, listOfNotNull(liked.provider.displayName, liked.trackCount?.let(::pluralTracks))) { state.openPlaylist(liked) } }
             }
             if (downloads.entries.isNotEmpty() || downloads.active.isNotEmpty()) {
                 item { DownloadsCard(downloads, state) }
@@ -1097,9 +1109,9 @@ private fun LibraryList(
             }
 
             items(invites, key = { "invite:" + it.id }) { PlaylistInviteCard(it, state) }
-            if (library.localPlaylists.isNotEmpty()) {
+            if (library.madeHere.isNotEmpty()) {
                 item { SectionHeading(t("Made in Noctorium")) }
-                items(library.localPlaylists, key = { it.id }) { playlist ->
+                items(library.madeHere, key = { it.id }) { playlist ->
                     PlaylistRow(
                         title = playlist.title,
                         // A Noctorium playlist may have been made on another device, so "made here" is not said of one.
@@ -1482,7 +1494,7 @@ internal fun TrackMenuButton(
             if (likes.supports(track) && !sheet) {
                 val liked = likes.isLiked(track)
                 DropdownMenuItem(
-                    text = { Text(if (liked) t("Remove from likes") else t("Like on {0}", track.provider.displayName)) },
+                    text = { Text(likeLabel(track, liked, likes)) },
                     leadingIcon = { Icon(if (liked) Glyph.FAVORITE.image else Glyph.FAVORITE_BORDER.image, null) },
                     onClick = { state.toggleLike(track); open = false },
                 )
@@ -1693,8 +1705,8 @@ internal fun AddToPlaylistDialog(track: Track, state: AppState, dismiss: () -> U
     // something either service will accept, so offering it would only produce a failure at the end.
     val writable = playlistsToAddTo(track, library.playlists)
     // The playlists made in Noctorium take any song from any service, so they are always offered, first.
-    // Not a smart one: its songs are its rules' to choose.
-    val own = library.localPlaylists.filter { it.smart == null }
+    // Not a smart one, whose songs are its rules' to choose, nor Likes, which is the heart's.
+    val own = library.madeHere.filter { it.smart == null }
 
     SkinnedAlertDialog(
         onDismissRequest = dismiss,

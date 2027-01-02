@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
@@ -51,6 +52,9 @@ import app.noctorium.domain.editableOnService
 import app.noctorium.domain.shownVisibility
 import app.noctorium.domain.pluralTracks
 import app.noctorium.playlists.LocalPlaylist
+import app.noctorium.playlists.isLikes
+import app.noctorium.playlists.services
+import app.noctorium.playlists.shown
 
 /**
  * Who can see a playlist on the account it lives on, and renaming and deleting it there -- the desktop's
@@ -360,7 +364,11 @@ internal fun ServicePageAction(label: String, page: String, state: AppState) {
  * answered. This is that screen.
  */
 @Composable
-internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, services: List<ProviderType>, state: AppState) {
+internal fun LocalPlaylistScreen(kept: LocalPlaylist, notice: String?, services: List<ProviderType>, state: AppState) {
+    // Likes can be narrowed to one service; what is played is then that service's too.
+    val from = remember(kept.tracks) { if (kept.isLikes) kept.services() else emptyList() }
+    var only by remember(kept.id) { mutableStateOf<ProviderType?>(null) }
+    val playlist = remember(kept, only) { kept.shown(only.takeIf { it in from }) }
     val playback by state.playback.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
@@ -376,7 +384,7 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
         }
     }
     if (peopleOpen) SharedPeopleDialog(playlist, state, { peopleOpen = false })
-    val subtitle = if (shared != null) "${pluralTracks(playlist.trackCount)} · ${shared.line}" else (if (smart != null) t("Smart · {0} now", pluralTracks(playlist.tracks.size)) else pluralTracks(playlist.trackCount)) +
+    val subtitle = if (playlist.isLikes) pluralTracks(playlist.trackCount) else if (shared != null) "${pluralTracks(playlist.trackCount)} · ${shared.line}" else (if (smart != null) t("Smart · {0} now", pluralTracks(playlist.tracks.size)) else pluralTracks(playlist.trackCount)) +
         " · " + localPlaylistOrigin(playlist, short = false)
 
     if (rulesOpen && smart != null) {
@@ -416,7 +424,8 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                 IconButton({ state.playLocalPlaylist(playlist) }) { Icon(Glyph.PLAY_ARROW.image, t("Play this playlist")) }
             }
             if (shared != null) IconButton({ peopleOpen = true }) { Icon(Glyph.PERSON_ADD.image, if (shared.owned) t("Invite friends") else t("Who is in it")) }
-            Box {
+            // Likes is not renamed, shared or deleted: nothing for a menu to hold.
+            if (!playlist.isLikes) Box {
                 IconButton({ menu = true }) { Icon(Glyph.MORE_VERT.image, t("Playlist actions")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (shared == null && smart == null) DropdownMenuItem(
@@ -494,7 +503,28 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
             Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
         }
 
-        if (playlist.tracks.isEmpty() && smart != null) {
+        if (playlist.isLikes) {
+            if (from.size > 1) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(only !in from, { only = null }, label = { Text(t("All")) })
+                    from.forEach { service -> FilterChip(only == service, { only = service }, label = { Text(service.displayName) }) }
+                }
+            }
+            val sync by state.playlistSyncState.collectAsStateWithLifecycle()
+            if (sync.kind == app.noctorium.playlists.PlaylistCloudKind.NONE) Text(
+                t("To have them on all your devices, choose where they are kept in Settings › Noctorium playlists."),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+            )
+        }
+
+        if (playlist.tracks.isEmpty() && playlist.isLikes) {
+            EmptyNote(t("Nothing in here yet"), t("Press the heart on any song to keep it here."))
+        } else if (playlist.tracks.isEmpty() && smart != null) {
             EmptyNote(t("No songs match yet"), t("Its songs come from what you play and your playlists. Play more, or change its rules."))
         } else if (playlist.tracks.isEmpty()) {
             EmptyNote(t("Nothing in here yet"), t("Add songs from the menu on any track, under Add to playlist."))
@@ -509,7 +539,11 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                             isCurrent = playback.track?.queueKey == track.queueKey,
                             note = shared?.addedBy(track)?.let { t("Added by {0}", it) },
                             // A smart playlist's songs and order are its rules'.
-                            trailing = if (smart != null) null else {
+                            trailing = if (smart != null) null else if (playlist.isLikes) {
+                                { IconButton({ state.removeTrackFromPlaylist(playlist.id, track.queueKey) }, modifier = Modifier.size(34.dp)) {
+                                    Icon(Glyph.FAVORITE.image, t("Remove from likes"), tint = MaterialTheme.colorScheme.primary)
+                                } }
+                            } else {
                                 { Row(verticalAlignment = Alignment.CenterVertically) {
                                     IconButton({ state.moveInLocalPlaylist(playlist.id, index, index - 1) }, enabled = index > 0, modifier = Modifier.size(34.dp)) {
                                         Icon(Glyph.KEYBOARD_ARROW_UP.image, t("Move up"))
