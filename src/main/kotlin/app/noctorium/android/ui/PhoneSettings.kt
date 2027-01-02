@@ -739,6 +739,9 @@ internal fun NoctoriumAccountCard(state: AppState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
             )
+            state.server.collectAsStateWithLifecycle().value.current?.let {
+                Text(t("On {0}", if (it.name == it.address) it.name else "${it.name} (${it.address})"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            }
             Spacer(Modifier.height(8.dp))
             SkinnedOutlinedButton(state::signOutOfNoctorium) { Text(t("Sign out")) }
         } else if (account.verification != null) {
@@ -858,7 +861,11 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
     val busy = account.busy
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    val choice by state.server.collectAsStateWithLifecycle()
+    val other = choice.current
+    var inviteCode by remember(other) { mutableStateOf("") }
 
+    if (other != null) Text(t("Sign in to {0}", other.name), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     Text(
         t("Signing in counts what you listen to, on this phone and on the desktop together."),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -881,14 +888,18 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth(),
     )
+    if (other?.signups == "code") {
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(inviteCode, { inviteCode = it }, label = { Text(t("Invite code, for a new account")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    }
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SkinnedButton(
             { state.logInToNoctorium(email, password) },
             enabled = !busy && email.isNotBlank() && password.isNotBlank(),
         ) { Text(t("Sign in")) }
-        SkinnedOutlinedButton(
-            { state.signUpToNoctorium(email, password, email.substringBefore('@')) },
+        if (other?.signups != "closed") SkinnedOutlinedButton(
+            { state.signUpToNoctorium(email, password, email.substringBefore('@'), inviteCode) },
             enabled = !busy && email.isNotBlank() && password.isNotBlank(),
         ) { Text(t("Create account")) }
     }
@@ -896,7 +907,7 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
     val waiting = account.deviceSignIn
     if (waiting == null) {
         SkinnedOutlinedButton(state::startDeviceSignIn, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-            Text(t("Sign in with Discord or Telegram"))
+            Text(if (other == null) t("Sign in with Discord or Telegram") else t("Sign in with your browser"))
         }
     } else {
         Text(t("Allow this device in the browser. Check it shows this code:"), fontSize = 12.sp)
@@ -907,6 +918,7 @@ private fun NoctoriumAccountForm(state: AppState, account: app.noctorium.core.No
             androidx.compose.material3.TextButton(state::cancelDeviceSignIn) { Text(t("Cancel")) }
         }
     }
+    ServerChooser(state, choice)
 }
 
 /**

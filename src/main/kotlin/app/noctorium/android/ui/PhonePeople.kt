@@ -89,6 +89,7 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
             Column(Modifier.weight(1f)) {
                 Text(t("Let people on other servers find me"), fontSize = 13.sp)
                 Text(app.noctorium.account.FINDABLE_ABOUT, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
+                state.server.collectAsStateWithLifecycle().value.fullName(mine)?.let { Text(t("There you are {0}.", it), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp) }
             }
             Spacer(Modifier.width(12.dp))
             Switch(user.findable, onCheckedChange = null)
@@ -177,14 +178,15 @@ internal fun PersonRow(person: Person, state: AppState, size: Dp, opened: Boolea
             Spacer(Modifier.width(10.dp))
             Column {
                 Text(person.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(person.line, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(person.line, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = if (opened) 4 else 1, overflow = TextOverflow.Ellipsis)
                 if (opened && person.about.isNotEmpty()) Text(person.about, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
+                // Taking a follower off is on their opened profile, where there is room for it.
+                if (opened && person.followsYou) SkinnedTextButton({ state.removeFollower(person) }) { Text(t("Remove follower")) }
             }
         }
-        // Taking a follower off is on their opened profile, where there is room for it.
-        if (opened) {
-            if (person.followsYou) SkinnedTextButton({ state.removeFollower(person) }) { Text(t("Remove follower")) }
-        } else if (person.following) SkinnedTextButton({ state.followPerson(person) }) { Text(person.followLabel) }
+        if (opened) return@Row
+        Spacer(Modifier.width(8.dp))
+        if (person.following) SkinnedTextButton({ state.followPerson(person) }) { Text(person.followLabel) }
         else SkinnedButton({ state.followPerson(person) }) { Text(person.followLabel) }
     }
 }
