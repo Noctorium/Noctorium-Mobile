@@ -18,6 +18,7 @@ import app.noctorium.settings.BandcampConnectionState
 import app.noctorium.settings.DeezerConnectionState
 import app.noctorium.settings.HYBRID_SEARCH_SERVICES
 import app.noctorium.settings.HomePart
+import app.noctorium.settings.OWN_HOME_PARTS
 import app.noctorium.settings.NoctoriumPreferences
 import app.noctorium.settings.ScrobbleConnectionStatus
 import app.noctorium.settings.ScrobbleServiceState
@@ -489,9 +490,6 @@ internal fun scrobblingSummary(scrobbling: ScrobbleState): String {
         else -> t("Connect Last.fm, Libre.fm or ListenBrainz")
     }
 }
-
-/** The parts of Home that are the listener's own rather than a service's rows. */
-private val OWN_HOME_PARTS = setOf(HomePart.GREETING, HomePart.PINNED, HomePart.RECENT, HomePart.FRIENDS)
 
 /**
  * Whether every service's rows on Home are put away, so there is nothing to wait for from any of them.

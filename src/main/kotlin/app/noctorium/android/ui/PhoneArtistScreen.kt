@@ -5,7 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +51,7 @@ import coil.compose.AsyncImage
  * their name, the service, their songs and followers, what they say about themselves, Play, Shuffle and their page on
  * the service; then their songs, numbered. Back goes to wherever their name was tapped.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Boolean, error: String?, state: AppState) {
     val playback by state.playback.collectAsStateWithLifecycle()
@@ -77,6 +81,7 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                     Text(
                         artist.name,
                         fontSize = 30.sp,
+                        lineHeight = 36.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
@@ -104,7 +109,8 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                         )
                     }
                     Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // What does not fit beside the others goes on the next line.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
                         Button({ state.playPlaylist(playlist) }, enabled = playlist.tracks.isNotEmpty()) {
                             Icon(Glyph.PLAY_ARROW.image, null); Spacer(Modifier.width(6.dp)); Text(t("Play"))
                         }
@@ -115,11 +121,25 @@ internal fun ArtistScreen(playlist: Playlist, artist: ArtistDetails, loading: Bo
                             Icon(Glyph.RADIO.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(t("Radio"))
                         }
                     }
-                    artist.pageUrl?.let { page ->
-                        OutlinedButton({ state.openExternalUrl(page) }, Modifier.padding(top = 8.dp)) {
-                            Icon(Glyph.OPEN_IN_NEW.image, null, Modifier.size(17.dp)); Spacer(Modifier.width(6.dp))
-                            Text(openOnLabel(artist.provider), maxLines = 1)
+                    val follow by state.openArtistFollow.collectAsStateWithLifecycle()
+                    FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+                        follow?.let { known ->
+                            val content: @Composable RowScope.() -> Unit = {
+                                Icon(if (known.following) Glyph.CHECK.image else Glyph.PERSON_ADD.image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                                Text(known.label, maxLines = 1)
+                            }
+                            if (known.following) OutlinedButton(state::toggleFollowOpenArtist, content = content)
+                            else FilledTonalButton(state::toggleFollowOpenArtist, content = content)
                         }
+                        artist.pageUrl?.let { page ->
+                            OutlinedButton({ state.openExternalUrl(page) }) {
+                                Icon(Glyph.OPEN_IN_NEW.image, null, Modifier.size(17.dp)); Spacer(Modifier.width(6.dp))
+                                Text(openOnLabel(artist.provider), maxLines = 1)
+                            }
+                        }
+                    }
+                    follow?.note?.let { note ->
+                        Text(note, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
                     }
                     Spacer(Modifier.height(18.dp))
                 }

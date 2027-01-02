@@ -167,7 +167,7 @@ internal fun HomeScreen(state: AppState) {
     val sections = ui.homeSections.withoutHidden(hidden)
     val recent = if (HomePart.RECENT in hidden) emptyList() else ui.recentTracks
     val servicesHidden = serviceRowsAllHidden(hidden)
-    val everythingHidden = servicesHidden && HomePart.PINNED in hidden && HomePart.RECENT in hidden && HomePart.FRIENDS in hidden
+    val everythingHidden = hidden.containsAll(HomePart.entries - HomePart.GREETING)
     // Asked for only while Home is on the screen, and never with the row put away.
     val friends by state.friendsPlaying.collectAsStateWithLifecycle()
     val showFriends = HomePart.FRIENDS !in hidden

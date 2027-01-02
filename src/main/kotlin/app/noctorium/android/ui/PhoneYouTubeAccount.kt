@@ -150,17 +150,16 @@ internal fun PhoneYouTubeExtras(settings: SettingsState, likes: LikeState, state
     } }
 }
 
-/** Follow the playing song's artist on YouTube Music. Shown once the artist is known, for YouTube songs only. */
+/** Follow the artist of the YouTube or SoundCloud song that is playing, once they are known. */
 @Composable
 internal fun PhoneFollowArtistChip(track: Track, state: AppState, modifier: Modifier = Modifier) {
     val artist by state.artistFollow.collectAsStateWithLifecycle()
-    if (track.provider != ProviderType.YOUTUBE_MUSIC && track.provider != ProviderType.YOUTUBE_VIDEO) return
-    val known = artist ?: return
-    val following = known.following == true
+    val known = artist?.takeIf { track.provider != ProviderType.LOCAL && track.provider != ProviderType.RADIO } ?: return
+    val following = known.following
     SkinnedFilterChip(
         selected = following,
         onClick = state::toggleFollowArtist,
-        label = { Text(if (following) t("Following {0}", known.name) else t("Follow {0}", known.name)) },
+        label = { Text(known.labelWithName) },
         leadingIcon = { Icon(if (following) Glyph.CHECK.image else Glyph.PERSON_ADD.image, null, Modifier.size(18.dp)) },
         modifier = modifier,
     )

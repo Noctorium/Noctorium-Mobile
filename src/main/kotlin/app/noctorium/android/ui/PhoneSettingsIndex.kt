@@ -680,16 +680,16 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
         stores = listOf("crossfadeSeconds", "sameLoudness"),
     ),
     PhoneSetting(
-        SettingIds.RADIO_MIX, "Radio: your songs or new ones", SettingsPage.PLAYBACK, "playback",
+        SettingIds.RADIO_MIX, "Radio: your songs or new ones", SettingsPage.AUTOPLAY, "autoplay",
         "How much of a radio from a song, an artist or a mood is songs you already play and like.",
         listOf("radio", "mood", "mix", "familiar", "new", "discover"),
         stores = listOf("radioFamiliarPercent"),
     ),
     PhoneSetting(
-        SettingIds.TASTE, "Your taste and Discover weekly", SettingsPage.PLAYBACK, "playback",
+        SettingIds.TASTE, "Your taste and Discover weekly", SettingsPage.AUTOPLAY, "autoplay",
         "The artists and moods Home and your mixes are made from, a playlist of new songs each Monday, and the first-time setup again.",
-        listOf("taste", "artists", "moods", "discover weekly", "new music", "first-time setup", "setup", "onboarding", "welcome"),
-        stores = listOf("taste", "discoverWeekly", "discoverWeek"),
+        listOf("taste", "artists", "moods", "discover weekly", "new music", "new releases", "follow", "notification", "first-time setup", "setup", "onboarding", "welcome"),
+        stores = listOf("taste", "discoverWeekly", "discoverWeek", "followedArtists", "announceReleases"),
     ),
     PhoneSetting(
         SettingIds.SLEEP_FADE, "Sleep timer fade", SettingsPage.PLAYBACK, "playback",

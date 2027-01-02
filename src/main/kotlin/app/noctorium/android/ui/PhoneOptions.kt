@@ -313,6 +313,13 @@ internal fun AutoplayCard(settings: SettingsState, state: AppState) {
                 }
                 androidx.compose.material3.Switch(preferences.discoverWeekly, state::setDiscoverWeekly)
             }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(t("Say when an artist you follow has something new"), fontSize = 14.sp)
+                    Text(t("A notification with the song or album. It is on Home either way."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
+                androidx.compose.material3.Switch(preferences.announceReleases, state::setAnnounceReleases)
+            }
             androidx.compose.material3.TextButton(state::redoSetup) { Text(t("Redo first-time setup")) }
         }
 

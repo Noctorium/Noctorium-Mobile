@@ -402,7 +402,7 @@ internal fun stillState(
         val settled = state.shownQueue.value == state.queue.state.value && state.shownPlayback.value == state.playback.value &&
             // And the history, read in the background too.
             state.history.value.size == history.size
-        if (!ui.homeLoading && ui.homeSections.size == shelves.size && settled) break
+        if (!ui.homeLoading && ui.homeSections.size >= shelves.size && settled) break
         Thread.sleep(20)
     }
     return state

@@ -170,6 +170,7 @@ class NoctoriumApplication : Application(), ImageLoaderFactory, KeepAliveHost, P
         followTheScreen()
         keepAlive()
         NowPlayingWidgets.follow(this, state)
+        scope.launch { state.releaseNews.collect { ReleaseNotification.show(this@NoctoriumApplication, it) } }
     }
 
     /**
