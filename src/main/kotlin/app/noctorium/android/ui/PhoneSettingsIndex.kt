@@ -253,7 +253,7 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
     PhoneSetting(
         SettingIds.ACCOUNT, "Noctorium account", SettingsPage.ACCOUNT, "account",
         "Sign in to count what you listen to, on this phone and the desktop together.",
-        listOf("sign in", "log in", "login", "statistics", "stats", "streams", "email", "password"),
+        listOf("sign in", "log in", "login", "statistics", "stats", "streams", "email", "password", "server", "self-hosted"),
     ),
     PhoneSetting(
         SettingIds.YOUR_NAME, "Your name", SettingsPage.PROFILE, "name",
