@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -365,8 +366,17 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var rulesOpen by remember { mutableStateOf(false) }
+    var peopleOpen by remember { mutableStateOf(false) }
     val smart = playlist.smart
-    val subtitle = (if (smart != null) t("Smart · {0} now", pluralTracks(playlist.tracks.size)) else pluralTracks(playlist.trackCount)) +
+    val shared = playlist.shared
+    if (shared != null) {
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        androidx.compose.runtime.LaunchedEffect(playlist.id, owner) {
+            owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { state.followSharedPlaylist(playlist.id) }
+        }
+    }
+    if (peopleOpen) SharedPeopleDialog(playlist, state, { peopleOpen = false })
+    val subtitle = if (shared != null) "${pluralTracks(playlist.trackCount)} · ${shared.line}" else (if (smart != null) t("Smart · {0} now", pluralTracks(playlist.tracks.size)) else pluralTracks(playlist.trackCount)) +
         " · " + localPlaylistOrigin(playlist, short = false)
 
     if (rulesOpen && smart != null) {
@@ -385,7 +395,10 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
     if (deleting) {
         DeletePlaylistDialog(
             title = playlist.title,
-            detail = if (playlist.fromSpotifyImport) {
+            leaving = shared?.owned == false,
+            detail = if (shared != null) {
+                if (shared.owned) t("It goes for everybody in it. The tracks themselves are untouched.") else t("It goes from your library. What you added stays with the others.")
+            } else if (playlist.fromSpotifyImport) {
                 t("It came from Spotify's data download, so it goes from Noctorium, and your playlist on Spotify is untouched. Importing the file again brings it back.")
             } else {
                 t("It was made here, so it is gone from Noctorium for good. The tracks themselves are untouched.")
@@ -402,10 +415,16 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
             if (playlist.tracks.isNotEmpty()) {
                 IconButton({ state.playLocalPlaylist(playlist) }) { Icon(Glyph.PLAY_ARROW.image, t("Play this playlist")) }
             }
+            if (shared != null) IconButton({ peopleOpen = true }) { Icon(Glyph.PERSON_ADD.image, if (shared.owned) t("Invite friends") else t("Who is in it")) }
             Box {
                 IconButton({ menu = true }) { Icon(Glyph.MORE_VERT.image, t("Playlist actions")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(
+                    if (shared == null && smart == null) DropdownMenuItem(
+                        text = { Text(t("Make it together with friends")) },
+                        leadingIcon = { Icon(Glyph.PERSON_ADD.image, null) },
+                        onClick = { menu = false; state.createSharedPlaylist(playlist.title, playlist.tracks) },
+                    )
+                    if (shared?.owned != false) DropdownMenuItem(
                         text = { Text(t("Rename")) },
                         leadingIcon = { Icon(Glyph.EDIT.image, null) },
                         onClick = { menu = false; renaming = true },
@@ -435,13 +454,13 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                         )
                     }
                     // Which kind it is, and the way to make it the other.
-                    DropdownMenuItem(
+                    if (shared == null) DropdownMenuItem(
                         text = { Text(if (playlist.synced) t("Keep on this phone only") else t("Make it a Noctorium playlist")) },
                         leadingIcon = { Icon((if (playlist.synced) Glyph.PHONE_ANDROID else Glyph.CLOUD).image, null) },
                         onClick = { menu = false; state.setPlaylistNoctorium(playlist.id, !playlist.synced) },
                     )
                     DropdownMenuItem(
-                        text = { Text(t("Delete")) },
+                        text = { Text(if (shared?.owned == false) t("Leave") else t("Delete")) },
                         leadingIcon = { Icon(Glyph.DELETE.image, null) },
                         onClick = { menu = false; deleting = true },
                     )
@@ -488,6 +507,7 @@ internal fun LocalPlaylistScreen(playlist: LocalPlaylist, notice: String?, servi
                             track,
                             state,
                             isCurrent = playback.track?.queueKey == track.queueKey,
+                            note = shared?.addedBy(track)?.let { t("Added by {0}", it) },
                             // A smart playlist's songs and order are its rules'.
                             trailing = if (smart != null) null else {
                                 { Row(verticalAlignment = Alignment.CenterVertically) {
@@ -530,12 +550,12 @@ internal fun PlaylistNameDialog(title: String, initial: String, confirm: String,
 }
 
 @Composable
-private fun DeletePlaylistDialog(title: String, detail: String, dismiss: () -> Unit, delete: () -> Unit) {
+private fun DeletePlaylistDialog(title: String, detail: String, leaving: Boolean = false, dismiss: () -> Unit, delete: () -> Unit) {
     SkinnedAlertDialog(
         onDismissRequest = dismiss,
-        title = t("Delete \"{0}\"?", title),
+        title = if (leaving) t("Leave \"{0}\"?", title) else t("Delete \"{0}\"?", title),
         text = { Text(detail) },
-        confirmButton = { SkinnedTextButton(delete) { Text(t("Delete"), color = MaterialTheme.colorScheme.error) } },
+        confirmButton = { SkinnedTextButton(delete) { Text(if (leaving) t("Leave") else t("Delete"), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { SkinnedTextButton(dismiss) { Text(t("Keep")) } },
     )
 }

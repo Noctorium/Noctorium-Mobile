@@ -458,10 +458,12 @@ private fun NewPlaylistDialog(
     dismiss: () -> Unit,
     /** What a Noctorium playlist would be: where it is kept, or that somewhere has yet to be chosen. */
     noctoriumNote: String,
+    /** Whether there is a Noctorium account to make one on with friends. */
+    togetherReady: Boolean,
     create: (String, PlaylistChoice) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
-    val choices = listOf(PlaylistChoice.Noctorium, PlaylistChoice.Local) + services.map(PlaylistChoice::OnService)
+    val choices = listOfNotNull(PlaylistChoice.Noctorium, PlaylistChoice.Local, PlaylistChoice.Together.takeIf { togetherReady }) + services.map(PlaylistChoice::OnService)
     var choice by remember { mutableStateOf<PlaylistChoice>(PlaylistChoice.Noctorium) }
     SkinnedAlertDialog(
         onDismissRequest = dismiss,
@@ -492,6 +494,7 @@ private fun NewPlaylistDialog(
                     when (val chosen = choice) {
                         PlaylistChoice.Noctorium -> noctoriumNote
                         PlaylistChoice.Local -> t("Stays on this phone only, any service.")
+                        PlaylistChoice.Together -> t("You invite friends, and everybody adds songs.")
                         is PlaylistChoice.OnService -> t("Made on {0}, and private until you say otherwise.", chosen.service.displayName)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -515,6 +518,7 @@ internal sealed interface PlaylistChoice {
 
     data object Noctorium : PlaylistChoice { override val label get() = t("Noctorium playlist") }
     data object Local : PlaylistChoice { override val label get() = t("Local playlist") }
+    data object Together : PlaylistChoice { override val label get() = t("Together with friends") }
     data class OnService(val service: ProviderType) : PlaylistChoice { override val label get() = t("On {0}", service.displayName) }
 }
 
@@ -1034,6 +1038,7 @@ private fun LibraryList(
 ) {
     var naming by remember { mutableStateOf(false) }
     var smart by remember { mutableStateOf(false) }
+    val invites by state.playlistInvites.collectAsStateWithLifecycle()
     if (smart) {
         SmartPlaylistDialog(t("New smart playlist"), "", app.noctorium.playlists.SmartRules(), readyMade = true) { name, rules ->
             smart = false
@@ -1046,10 +1051,12 @@ private fun LibraryList(
             services = services,
             dismiss = { naming = false },
             noctoriumNote = noctoriumPlaylistNote(sync),
+            togetherReady = state.account.collectAsStateWithLifecycle().value.user != null,
             create = { name, choice ->
                 when (choice) {
                     PlaylistChoice.Noctorium -> state.createPlaylist(name, noctorium = true)
                     PlaylistChoice.Local -> state.createPlaylist(name)
+                    PlaylistChoice.Together -> state.createSharedPlaylist(name)
                     is PlaylistChoice.OnService -> state.createPlaylist(name, choice.service)
                 }
                 naming = false
@@ -1089,6 +1096,7 @@ private fun LibraryList(
                 }
             }
 
+            items(invites, key = { "invite:" + it.id }) { PlaylistInviteCard(it, state) }
             if (library.localPlaylists.isNotEmpty()) {
                 item { SectionHeading(t("Made in Noctorium")) }
                 items(library.localPlaylists, key = { it.id }) { playlist ->
@@ -1097,7 +1105,8 @@ private fun LibraryList(
                         // A Noctorium playlist may have been made on another device, so "made here" is not said of one.
                         detail = if (playlist.smart != null) t("Smart playlist{0}", (if (playlist.synced) t(" · Noctorium playlist") else ""))
                         else pluralTracks(playlist.trackCount) + " · " +
-                            if (playlist.synced && playlist.importedFrom == null) t("Noctorium playlist")
+                            if (playlist.shared != null) playlist.shared!!.line
+                            else if (playlist.synced && playlist.importedFrom == null) t("Noctorium playlist")
                             else (if (playlist.synced) t("Noctorium playlist · ") else "") + localPlaylistOrigin(playlist),
                         artworkUrl = null,
                         pinned = playlist.libraryKey in pinned,
@@ -1665,10 +1674,12 @@ internal fun AddToPlaylistDialog(track: Track, state: AppState, dismiss: () -> U
             services = playlistServices(state).filter { it == playlistAccountFor(track) },
             dismiss = { naming = false },
             noctoriumNote = noctoriumPlaylistNote(sync),
+            togetherReady = state.account.collectAsStateWithLifecycle().value.user != null,
             create = { name, choice ->
                 when (choice) {
                     PlaylistChoice.Noctorium -> state.createPlaylist(name, firstTrack = track, noctorium = true)
                     PlaylistChoice.Local -> state.createPlaylist(name, firstTrack = track)
+                    PlaylistChoice.Together -> state.createSharedPlaylist(name, listOf(track))
                     is PlaylistChoice.OnService -> state.createPlaylist(name, choice.service, listOf(track))
                 }
                 naming = false
@@ -1700,7 +1711,7 @@ internal fun AddToPlaylistDialog(track: Track, state: AppState, dismiss: () -> U
                 Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                     own.forEach { playlist ->
                         Text(
-                            playlist.title + if (playlist.synced) "  ☁" else "",
+                            playlist.title + if (playlist.synced) "  ☁" else if (playlist.shared != null) "  👥" else "",
                             fontSize = 15.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

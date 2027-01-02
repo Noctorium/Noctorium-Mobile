@@ -1251,12 +1251,14 @@ internal fun TrackRow(
     isCurrent: Boolean = false,
     showCover: Boolean = true,
     trailing: @Composable (() -> Unit)? = null,
+    /** A line of its own under the rest. */
+    note: String? = null,
     onClick: () -> Unit,
 ) {
     if (isCurrent && LocalSkin.current != ThemeSkin.STANDARD) {
-        SkinSelected { TrackRowLine(track, state, isCurrent, showCover, trailing, onClick) }
+        SkinSelected { TrackRowLine(track, state, isCurrent, showCover, trailing, note, onClick) }
     } else {
-        TrackRowLine(track, state, isCurrent, showCover, trailing, onClick)
+        TrackRowLine(track, state, isCurrent, showCover, trailing, note, onClick)
     }
 }
 
@@ -1267,6 +1269,7 @@ private fun TrackRowLine(
     isCurrent: Boolean,
     showCover: Boolean,
     trailing: @Composable (() -> Unit)?,
+    note: String?,
     onClick: () -> Unit,
 ) {
     Row(
@@ -1311,6 +1314,7 @@ private fun TrackRowLine(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            note?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         trailing?.invoke() ?: TrackMenuButton(track, state)
     }
