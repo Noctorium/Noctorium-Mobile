@@ -29,6 +29,7 @@ import coil.compose.AsyncImage
  * People, on the account screen: the listener's username and whether their profile is public, and finding and
  * following others. Two people who follow each other are friends.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
     // A service from before usernames has no people either.
@@ -81,9 +82,20 @@ internal fun PeopleCard(state: AppState, user: NoctoriumUser, busy: Boolean) {
             Spacer(Modifier.width(12.dp))
             Switch(user.friendsActivity, onCheckedChange = null)
         }
+        Row(
+            Modifier.fillMaxWidth().toggleable(user.findable, enabled = !busy, role = Role.Switch) { state.changeNoctoriumProfile("findable", mapOf("findable" to it.toString())) }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(t("Let people on other servers find me"), fontSize = 13.sp)
+                Text(app.noctorium.account.FINDABLE_ABOUT, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(user.findable, onCheckedChange = null)
+        }
         OutlinedTextField(people.query, state::searchPeople, label = { Text(t("Find people by username or name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         if (!people.searching) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
                 PeopleList.entries.forEach { list ->
                     FilterChip(people.list == list, { state.showPeople(list) }, label = { Text("${list.label} ${user.count(list)}", fontSize = 11.sp, maxLines = 1) })
                 }

@@ -747,7 +747,7 @@ internal val PHONE_SETTINGS: List<PhoneSetting> = listOf(
     ),
     PhoneSetting(
         SettingIds.NOCTORIUM_PLAYLISTS, "Noctorium playlists", SettingsPage.NOCTORIUM_PLAYLISTS, "noctorium-playlists",
-        "Playlists on every device you use Noctorium on, kept in your Google Drive or a folder.",
+        "Playlists on every device you use Noctorium on, kept on your Noctorium account, in your Google Drive or a folder.",
         listOf("sync", "cloud", "google drive", "backup", "computer", "every device", "cross platform"),
         stores = listOf("playlistCloud"),
     ),

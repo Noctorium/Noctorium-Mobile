@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +41,8 @@ import app.noctorium.playlists.PlaylistSyncState
 import app.noctorium.settings.SettingsState
 
 /*
- * Settings › You › Noctorium playlists on the phone: where the playlists every Noctorium shares are kept. A folder
+ * Settings › You › Noctorium playlists on the phone: where the playlists every Noctorium shares are kept. The
+ * listener's Noctorium account, a folder
  * the phone's own file picker chooses, or the listener's Google Drive, signed in to. The desktop's page, at a
  * phone's size, and with the phone's own way into a folder.
  */
@@ -67,6 +69,19 @@ internal fun NoctoriumPlaylistsCard(settings: SettingsState, state: AppState) {
     val sync by state.playlistSyncState.collectAsStateWithLifecycle()
     val cloud = settings.preferences.playlistCloud
     val context = LocalContext.current
+    val signedIn = state.account.collectAsStateWithLifecycle().value.user != null
+    val stopProblem by state.playlistCloudProblem.collectAsStateWithLifecycle()
+    var stopping by remember { mutableStateOf(false) }
+    if (stopping) AlertDialog(
+        onDismissRequest = { stopping = false },
+        title = { Text(t("Stop keeping playlists on your account?")) },
+        text = { Text(t("Your playlists stay on this phone either way. If you delete the copies on your account, another device that still uses it puts its own back.")) },
+        confirmButton = { SkinnedTextButton({ state.setPlaylistCloud(PlaylistCloudKind.NONE); stopping = false }) { Text(t("Stop, keep the copies")) } },
+        dismissButton = {
+            SkinnedTextButton({ stopping = false }) { Text(t("Cancel")) }
+            SkinnedTextButton({ state.deletePlaylistsFromAccount(); stopping = false }) { Text(t("Stop and delete them"), color = MaterialTheme.colorScheme.error) }
+        },
+    )
     var clientId by remember(cloud.googleClientId) { mutableStateOf(cloud.googleClientId) }
     var clientSecret by remember { mutableStateOf("") }
     // The system's folder picker. The permission it gives is kept, so the folder is still ours after a restart.
@@ -83,7 +98,7 @@ internal fun NoctoriumPlaylistsCard(settings: SettingsState, state: AppState) {
         CardHeading(Glyph.CLOUD.image, t("Noctorium playlists"))
         Spacer(Modifier.height(6.dp))
         Text(
-            t("A Noctorium playlist is on every device you use Noctorium on -- this phone, your computer, Noctorium Rust -- kept in storage of your own. A local playlist stays on this phone. You choose which when you make one."),
+            t("A Noctorium playlist is on every device you use Noctorium on: this phone, your computer, Noctorium Rust. You choose below where they are kept. A local playlist stays on this phone. You choose which when you make one."),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
         )
@@ -91,6 +106,13 @@ internal fun NoctoriumPlaylistsCard(settings: SettingsState, state: AppState) {
         StatusLine(sync, state)
         Spacer(Modifier.height(12.dp))
         Text(t("Keep them in"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Option(
+            t("Noctorium account"),
+            if (signedIn) t("With your Noctorium account, on its server. Nothing to set up: choose it on each device you are signed in on. Up to 300 playlists and 5 MB.") else t("With your Noctorium account, on its server. Sign in to your account first, in Settings › Noctorium account."),
+            cloud.kind == PlaylistCloudKind.ACCOUNT,
+            enabled = signedIn || cloud.kind == PlaylistCloudKind.ACCOUNT,
+        ) { state.setPlaylistCloud(PlaylistCloudKind.ACCOUNT) }
+        stopProblem?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         Option(
             "Google Drive",
             t("Signed in to your Google Drive. Noctorium sees only the files it makes there. The way to reach Drive from a phone: its app does not lend whole folders to other apps."),
@@ -140,7 +162,7 @@ internal fun NoctoriumPlaylistsCard(settings: SettingsState, state: AppState) {
         }
         if (cloud.kind != PlaylistCloudKind.NONE) {
             Spacer(Modifier.height(6.dp))
-            SkinnedTextButton({ state.setPlaylistCloud(PlaylistCloudKind.NONE) }) { Text(t("Stop syncing")) }
+            SkinnedTextButton({ if (cloud.kind == PlaylistCloudKind.ACCOUNT) stopping = true else state.setPlaylistCloud(PlaylistCloudKind.NONE) }) { Text(t("Stop syncing")) }
         }
     }
 }
@@ -157,15 +179,16 @@ private fun StatusLine(sync: PlaylistSyncState, state: AppState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Glyph.CLOUD.image, null, Modifier.size(18.dp), tint = if (problem != null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(9.dp))
-        Text(text, Modifier.weight(1f), fontSize = 12.sp)
-        if (sync.kind != PlaylistCloudKind.NONE) SkinnedTextButton(state::syncPlaylistsNow, enabled = !sync.syncing) { Text(t("Sync now")) }
+        Text(text, Modifier.weight(1f), fontSize = 12.sp, lineHeight = 17.sp)
     }
+    // Under the line, not beside it: in Russian the button alone takes half a narrow phone.
+    if (sync.kind != PlaylistCloudKind.NONE) SkinnedTextButton(state::syncPlaylistsNow, enabled = !sync.syncing) { Text(t("Sync now")) }
 }
 
 @Composable
-private fun Option(title: String, note: String, selected: Boolean, choose: () -> Unit) {
+private fun Option(title: String, note: String, selected: Boolean, enabled: Boolean = true, choose: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-        RadioButton(selected, choose)
+        RadioButton(selected, choose, enabled = enabled)
         Column(Modifier.weight(1f).padding(top = 12.dp)) {
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
